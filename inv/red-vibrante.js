@@ -288,11 +288,14 @@
       const source = validMedia(media[field]) || fallback;
       if (!source) return;
       const photo = document.createElement('img');
+      photo.id = 'rv-galeria-' + field;
       photo.dataset.rvGalleryPhoto = field;
       photo.alt = alt;
       photo.draggable = false;
       photo.hidden = media[field] === '__oculto__';
-      mediaImage(photo, source);
+      photo.loading = 'lazy';
+      photo.decoding = 'async';
+      photo.src = source;
       track.append(photo);
       slides.push(photo);
     });
