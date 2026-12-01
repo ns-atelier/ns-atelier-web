@@ -169,6 +169,76 @@
     else if(media.sello && !legacy.test(media.sello))
       image('footer > img',media.sello,rv);
   }
+  function styleNacarHeadings(root) {
+    const titles = root.querySelectorAll('main h1, main h2, section.w-full.py-16 > div > .flex > .font-display');
+    const subtitles = root.querySelectorAll('main h3, section.w-full.py-16 > div > .flex > .font-doulaise');
+    titles.forEach(title=>title.dataset.nacarHeading = 'title');
+    subtitles.forEach(subtitle=>subtitle.dataset.nacarHeading = 'subtitle');
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const observer = new IntersectionObserver(entries=>{
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const title = entry.target;
+        if (document.body.classList.contains('locked') || title.closest('.reveal:not(.is-visible)')) continue;
+        observer.unobserve(title);
+        if (!title.closest('.visual-editor')) animateNacarHeading(title);
+      }
+    }, {threshold:.15});
+    function observeTitles() {
+      observer.disconnect();
+      titles.forEach(title=>{
+        if (!title.hasAttribute('data-nacar-typed')) observer.observe(title);
+      });
+    }
+    observeTitles();
+    // The cover and the section reveal can change visibility without scrolling.
+    const visibility = new MutationObserver(observeTitles);
+    visibility.observe(document.body,{attributes:true,attributeFilter:['class']});
+    for (const section of root.querySelectorAll('.reveal')) {
+      visibility.observe(section,{attributes:true,attributeFilter:['class']});
+    }
+  }
+
+  function animateNacarHeading(title) {
+    title.dataset.nacarTyped = '';
+    const walker = document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
+    const runs = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.data.trim()) runs.push({node, text:node.data, letters:Array.from(node.data)});
+    }
+    const total = runs.reduce((count,run)=>count + run.letters.length,0);
+    if (!total) return;
+    for (const run of runs) {
+      run.ink = document.createTextNode('');
+      run.tail = document.createElement('span');
+      run.tail.className = 'nacar-typing-tail';
+      run.tail.textContent = run.text;
+      run.node.replaceWith(run.ink,run.tail);
+    }
+    title.classList.add('nacar-heading-enter');
+    const start = performance.now();
+    const duration = Math.min(1250,Math.max(460,total * 34));
+    function draw(now) {
+      let count = Math.floor(total * Math.min(1,(now - start) / duration));
+      for (const run of runs) {
+        const revealed = Math.max(0,count);
+        run.ink.data = run.letters.slice(0,revealed).join('');
+        run.tail.textContent = run.letters.slice(revealed).join('');
+        count -= run.letters.length;
+      }
+      if (now - start < duration && title.isConnected) requestAnimationFrame(draw);
+      else {
+        for (const run of runs) {
+          run.ink.replaceWith(run.node);
+          run.tail.remove();
+        }
+        title.classList.remove('nacar-heading-enter');
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
   window.renderNacar=async function renderNacar(data,template,media,payload) {
     const res=await fetch(window.nsSiteUrl('inv/nacar-template.html'),{cache:'force-cache'});
     if(!res.ok)throw Error('No se pudo cargar el HTML de Nácar.');
@@ -209,6 +279,7 @@
     if(typeof window.startNacarOriginal!=='function')
       throw Error('El motor de interacciones de Nácar no está disponible.');
     window.startNacarOriginal();
+    styleNacarHeadings(rv);
     // El audio ambiental original inicia con el mismo toque que abre la invitación.
     if (!media.musica) {
       document.getElementById('weiOverlay')?.addEventListener('click',() => {
