@@ -1238,3 +1238,136 @@ body.rv-mode { background:#66021f; }
     transition: none !important;
   }
 }
+
+/* Peonía Carmesí · Galería y animación ambiental */
+.rv-root .footer-photo-wrap.rv-gallery {
+  display: flex;
+  width: calc(100% - 24px);
+  max-width: 440px;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  overflow: auto hidden;
+  border: 1px solid #e2be835c;
+  border-radius: 10px;
+  background: #470a19;
+  box-shadow: 0 14px 32px #2b040d79, 0 0 0 4px #f6d7a313;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rv-root .rv-gallery::-webkit-scrollbar { display: none; }
+.rv-root .rv-gallery > img:not(.footer-photo-overlay),
+.rv-calligraphy .rv-root .footer-photo-wrap.rv-gallery > img:not(.footer-photo-overlay) {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  user-select: none;
+}
+.rv-root .rv-gallery .footer-photo-overlay { z-index: 1; }
+.rv-root .rv-gallery[hidden],
+.rv-root .rv-gallery > [hidden],
+.rv-root .rv-gallery > [data-rv-gallery-error],
+.rv-root .rv-gallery .rv-overlay-hidden,
+.rv-root .rv-gallery-controls[hidden] { display: none !important; }
+
+.rv-root .rv-gallery-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  margin-block: 9px 6px;
+  font: 600 12px/1 system-ui, sans-serif;
+  color: #ffefd3;
+}
+.rv-root .rv-gallery-controls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #efd09e67;
+  border-radius: 50%;
+  background: #4e1021;
+  color: inherit;
+  font: 28px/1 Georgia, serif;
+  cursor: pointer;
+}
+.rv-root .rv-gallery-controls button:disabled { opacity: .48; cursor: default; }
+.rv-root .rv-gallery:focus-visible,
+.rv-root .rv-gallery-controls button:focus-visible { outline: 2px solid #f9dfa7; outline-offset: 4px; }
+.rv-root .rv-gallery-count { min-width: 34px; font-variant-numeric: tabular-nums; text-align: center; }
+.rv-root .rv-gallery-controls:not([hidden]) + .footer-flowers { margin-top: -14px; }
+
+@media (min-width: 900px) and (min-height: 480px) {
+  .rv-calligraphy .rv-root .footer-section:has(.rv-gallery) {
+    grid-template-rows: 1fr 1fr auto auto;
+  }
+  .rv-calligraphy .rv-root .rv-gallery-controls { grid-area: 3 / 2; }
+  .rv-calligraphy .rv-root .rv-gallery-controls + .footer-flowers { grid-row: 4; }
+}
+
+.rv-root .rv-atmosphere {
+  position: fixed;
+  z-index: 9200;
+  inset: 0;
+  width: min(100%, var(--peonia-desktop-width, 440px));
+  margin-inline: auto;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rv-root .rv-atmosphere > div {
+  position: absolute;
+  inset: 0;
+  background-size: 0 0;
+  background-repeat: no-repeat;
+}
+.rv-root .rv-atmosphere [data-rv-particle] {
+  position: absolute;
+  left: var(--rv-x);
+  width: var(--rv-size);
+  aspect-ratio: 1;
+  background: inherit;
+  background-size: contain;
+  background-position: center;
+  opacity: 0;
+}
+.rv-root .rv-petal-field [data-rv-particle] { top: -32px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rv-root .rv-gallery > img:not(.footer-photo-overlay) {
+    filter: saturate(.86);
+    transition: filter .5s ease;
+  }
+  .rv-root .rv-gallery > .rv-current-photo { filter: saturate(1); }
+  .rv-root .rv-petal-field [data-rv-particle] {
+    animation: rv-petal-drift var(--rv-period) var(--rv-delay) linear infinite;
+  }
+  .rv-root .rv-heart-field [data-rv-particle] {
+    top: var(--rv-y);
+    animation: rv-heart-glow var(--rv-period) var(--rv-delay) ease-in-out infinite;
+  }
+}
+body.locked .rv-root .rv-atmosphere { visibility: hidden; }
+body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: paused; }
+.visual-editor .rv-root .rv-atmosphere [data-rv-particle] { display: none; animation: none; }
+.visual-editor .rv-root .rv-atmosphere [data-rv-particle]:first-child {
+  display: block;
+  top: 23%;
+  opacity: .75;
+}
+
+@keyframes rv-petal-drift {
+  0% { transform: translate3d(0,0,0) rotate(0deg); opacity: 0; }
+  12% { opacity: .62; }
+  52% { transform: translate3d(var(--rv-drift),52dvh,0) rotate(var(--rv-turn)); }
+  88% { opacity: .62; }
+  100% { transform: translate3d(0,calc(100dvh + 40px),0) rotate(140deg); opacity: 0; }
+}
+@keyframes rv-heart-glow {
+  0%, 48%, 70%, 100% { opacity: 0; transform: scale(.74); }
+  56% { opacity: .24; transform: scale(1.06); }
+  63% { opacity: .18; transform: scale(.96); }
+}

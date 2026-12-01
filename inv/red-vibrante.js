@@ -273,6 +273,131 @@
     queue();
   }
 
+
+  function buildClosingGallery(track, media, showDemoPhotos) {
+    if (!track) return;
+    const existing = track.querySelector('img:not(.footer-photo-overlay)');
+    if (!existing) return;
+    const cover = track.querySelector('.footer-photo-overlay');
+    existing.alt = 'Retrato de la pareja';
+    existing.draggable = false;
+    const slides = [existing];
+    [['foto3','galeria-playa.webp','Paseo al atardecer junto al mar'],
+     ['foto4','galeria-acantilado.webp','Abrazados junto al acantilado']].forEach(([field, file, alt]) => {
+      const fallback = showDemoPhotos ? window.nsSiteUrl('inv/assets/peonia/' + file) : '';
+      const source = validMedia(media[field]) || fallback;
+      if (!source) return;
+      const photo = document.createElement('img');
+      photo.dataset.rvGalleryPhoto = field;
+      photo.alt = alt;
+      photo.draggable = false;
+      photo.hidden = media[field] === '__oculto__';
+      mediaImage(photo, source);
+      track.append(photo);
+      slides.push(photo);
+    });
+    if (slides.length < 2) return;
+
+    track.classList.add('rv-gallery');
+    track.setAttribute('role', 'region');
+    track.setAttribute('aria-label', 'Galería de fotos');
+    const controls = document.createElement('div');
+    controls.className = 'rv-gallery-controls';
+    controls.innerHTML = '<button type="button" data-step="-1" aria-label="Foto anterior">‹</button>' +
+      '<span class="rv-gallery-count" aria-live="polite"></span>' +
+      '<button type="button" data-step="1" aria-label="Foto siguiente">›</button>';
+    track.after(controls);
+    const [previous, next] = controls.querySelectorAll('button');
+    const status = controls.querySelector('.rv-gallery-count');
+    let available = [];
+    let active = 0;
+    let frame;
+
+    function select(index, instant) {
+      if (index < 0 || index >= available.length) return;
+      const target = available[index];
+      track.scrollTo({
+        left: target.offsetLeft,
+        behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      });
+    }
+
+    function update() {
+      frame = 0;
+      available = slides.filter(photo => !photo.hidden && photo.style.display !== 'none' && !photo.dataset.rvGalleryError);
+      controls.hidden = available.length < 2;
+      track.hidden = available.length === 0;
+      cover?.classList.toggle('rv-overlay-hidden', !available.includes(existing));
+      if (available.length === 0) return;
+      active = available.reduce((nearest, photo, index) =>
+        Math.abs(photo.offsetLeft - track.scrollLeft) < Math.abs(available[nearest].offsetLeft - track.scrollLeft)
+          ? index : nearest, 0);
+      const position = (active + 1) + ' / ' + available.length;
+      if (status.textContent !== position) status.textContent = position;
+      previous.disabled = active === 0;
+      next.disabled = active === available.length - 1;
+      slides.forEach(photo => photo.classList.toggle('rv-current-photo', available[active] === photo));
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    track.tabIndex = 0;
+    track.addEventListener('keydown', event => {
+      const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (step) {
+        event.preventDefault();
+        select(active + step, false);
+      }
+    });
+    track.addEventListener('scroll', scheduleUpdate, { passive: true });
+    previous.addEventListener('click', () => select(active - 1, false));
+    next.addEventListener('click', () => select(active + 1, false));
+    const observer = new MutationObserver(scheduleUpdate);
+    for (const photo of slides) {
+      observer.observe(photo, { attributes: true, attributeFilter: ['hidden', 'style', 'src'] });
+      photo.addEventListener('error', () => { photo.dataset.rvGalleryError = '1'; scheduleUpdate(); });
+      photo.addEventListener('load', () => { delete photo.dataset.rvGalleryError; scheduleUpdate(); });
+      photo.addEventListener('atelier-focus-gallery', () => select(available.indexOf(photo), true));
+    }
+    update();
+  }
+
+  function addPeoniaAtmosphere(root) {
+    const layer = document.createElement('section');
+    layer.className = 'rv-atmosphere';
+    layer.dataset.nacarResourceGroup = 'Animación ambiental';
+    layer.setAttribute('aria-hidden', 'true');
+    const variations = [
+      ['rv-petalo-rojo','petalo-rojo.webp','Pétalos rojos',5],
+      ['rv-petalo-marfil','petalo-marfil.webp','Pétalos blancos',5],
+      ['rv-corazon','destello-corazon.svg','Destellos de corazón',4]
+    ];
+    variations.forEach(([id, file, label, count], groupIndex) => {
+      const group = document.createElement('div');
+      group.id = id;
+      group.className = groupIndex === 2 ? 'rv-heart-field' : 'rv-petal-field';
+      group.setAttribute('title', label);
+      const url = window.nsSiteUrl('inv/assets/peonia/' + file);
+      group.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+      for (let index = 0; index < count; index++) {
+        const element = document.createElement('span');
+        element.dataset.rvParticle = '';
+        element.style.setProperty('--rv-x', (7 + (index * 29 + groupIndex * 13) % 86) + '%');
+        element.style.setProperty('--rv-y', (20 + (index * 19) % 67) + '%');
+        element.style.setProperty('--rv-turn', (31 + index * 16) + 'deg');
+        element.style.setProperty('--rv-drift', (index % 2 ? '-32px' : '31px'));
+        element.style.setProperty('--rv-period', (groupIndex === 2 ? 7 + index * 1.4 : 14 + (index % 4) * 2) + 's');
+        element.style.setProperty('--rv-delay', (-2.8 * index - groupIndex * 1.3) + 's');
+        element.style.setProperty('--rv-size', (13 + (index * 3) % 10) + 'px');
+        group.append(element);
+      }
+      layer.append(group);
+    });
+    root.append(layer);
+  }
+
   window.renderRedVibrante = async function renderRedVibrante(data, template, media, payload, useDemoCalligraphy = false) {
     const response = await fetch(window.nsSiteUrl('inv/red-vibrante-template.html?v=ritmo'), { cache: 'no-cache' });
     if (!response.ok) throw Error('No se pudo cargar la plantilla Red Vibrante.');
@@ -354,6 +479,8 @@
     revealLocation(placePhoto);
     const footerPhoto = q('.footer-photo-wrap');
     mediaImage(footerPhoto?.querySelector(':scope > img:not(.footer-photo-overlay)'), media.fotoCierre);
+    buildClosingGallery(footerPhoto, media, useDemoCalligraphy);
+    addPeoniaAtmosphere(rv);
     if (footerPhoto) addFooterFlowers(footerPhoto.parentElement);
     const flowerImages = rv.querySelectorAll('.hero-flowers img');
     if (media.ramaIzq && validMedia(media.ramaIzq)) mediaImage(flowerImages[0], media.ramaIzq);
