@@ -1003,7 +1003,8 @@
       redvibrante:[
         ['videoHero','#bgVideo,#bgVideo source'],['ramaIzq','.hero-flowers .fl-1'],
         ['ramaDer','.hero-flowers .fl-7'],['flores','.hero-flowers .fl-4'],
-        ['fotoCierre','.footer-photo-wrap > img:not(.footer-photo-overlay)'],
+        ['fotoCierre','.footer-photo-wrap > img:first-child'],
+        ['foto3','[data-rv-gallery-photo="foto3"]'],['foto4','[data-rv-gallery-photo="foto4"]'],
         ['foto1','.dress-row img.tilt-right'],['foto2','.dress-row img.tilt-left']
       ],
       theatre:[
@@ -1032,7 +1033,13 @@
       ['.details-flowers .df-left','Ramo izquierdo de detalles'],['.details-flowers .df-mid','Ramo central de detalles'],
       ['.details-flowers .df-right','Ramo derecho de detalles'],['.wave-top','Borde superior'],['.wave-bottom','Borde inferior'],
       ['.footer-flowers img','Rosa del arreglo de cierre'],
-      ['.footer-photo-overlay','Marco de la foto de cierre']
+      ['.footer-photo-overlay','Marco de la primera foto del cierre'],
+      ['.rv-gallery > img:first-child','Galería del cierre · Foto 1'],
+      ['[data-rv-gallery-photo="foto3"]','Galería del cierre · Foto 2'],
+      ['[data-rv-gallery-photo="foto4"]','Galería del cierre · Foto 3'],
+      ['#rv-petalo-rojo','Pétalos rojos'],
+      ['#rv-petalo-marfil','Pétalos blancos'],
+      ['#rv-corazon','Destellos de corazón']
     ];
     function resourceUrl(value) {
       if (!value || /^[#]/.test(value)) return '';
@@ -1072,7 +1079,7 @@
         'fondo texto acento boton', 'flores ramaIzq ramaDer lugar sello fotoCierre coronaFinal foto1 foto2 foto3'],
       'red-vibrante': [common + ' tipo mensaje cronograma vestimenta rsvpLimite despedida',
         'tx_tituloCuenta tx_tituloPrograma tx_tituloUbicacion tx_tituloVestimenta tx_tituloRsvp tx_textoRsvp tx_clicAbrir tx_tituloBienvenida tx_tituloCaballeros tx_textoCaballeros tx_tituloDamas tx_textoDamas tx_tituloDetalles tx_textoDetalles tx_regalosDetalles',
-        'fuente fondo texto vestColor1 vestColor2 vestColor3 vestColor4', 'videoHero flores ramaIzq ramaDer lugar fotoCierre foto1 foto2 rosaLinea'],
+        'fuente fondo texto vestColor1 vestColor2 vestColor3 vestColor4', 'videoHero flores ramaIzq ramaDer lugar fotoCierre foto1 foto2 foto3 foto4 rosaLinea'],
       nacar: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', 'tx_tituloRegalos',
         'fondo texto', 'flores lugar fotoCierre sello foto1 foto2'],
       eleganza: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', '',
@@ -1203,6 +1210,7 @@
       }
       function describe(root, area) {
         for (const el of [root, ...root.querySelectorAll('*')]) {
+          if (el.hasAttribute('data-rv-particle')) continue;
           const add = (part, kind, value, set, field) => {
             if (!value) return;
             const key = 'resource.' + design + '.' + area + '.' + resourcePath(el, root) + '.' + part;
@@ -1620,7 +1628,7 @@
         sendPanel('atelier-edit',{key,patch:v});
       }
       document.addEventListener('click',e=>{
-        if (e.target.closest('[data-nacar-text-control]')) return;
+        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
         const node=e.target.closest('[data-visual-key]');
         if(e.target.isContentEditable)return;
         e.preventDefault();e.stopImmediatePropagation();
@@ -1687,6 +1695,7 @@
             return;
           }
           showEditorSection(Boolean(node.closest('#weiOverlay')),false);
+          if (node.closest('.rv-gallery')) node.dispatchEvent(new Event('atelier-focus-gallery'));
           const target = getComputedStyle(node).display === 'none' ? node.parentElement : node;
           highlightPreviewTarget(target,'Este recurso está en una sección oculta.');
           if (target.hasAttribute('data-resource-highlight') && target.dataset.visualKey) target.click();
@@ -1701,7 +1710,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=entrada-suave','red-vibrante.js?v=entrada-suave'],
+      'red-vibrante': ['red-vibrante.css?v=galeria-peonia','red-vibrante.js?v=galeria-peonia'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],
