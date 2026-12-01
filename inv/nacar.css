@@ -1986,6 +1986,12 @@ body.nacar-mode #weiVideo {
 }
 
 
+.nacar-root [data-nacar-heading="subtitle"] {
+  font-family: "Monsieur La Doulaise", cursive;
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
 .nacar-root .nacar-typing-tail { color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .nacar-root .nacar-heading-enter {
