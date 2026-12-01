@@ -1353,12 +1353,6 @@ body.ns-mobile-immersive .eleganza-root{max-width:none;}
 #weiOverlay.eleganza-opening .wei-chevron{display:none;}
 @media(max-width:620px){.eleganza-root{max-width:100%;}}
 @media(prefers-reduced-motion:reduce){.eleganza-root .hero-stagger,.eleganza-root .reveal{opacity:1!important;transform:none!important;transition:none!important;}}
-/* Aparición suave al deslizar: animación aplicada sólo con observador operativo. */
-.eleganza-root.ele-motion-ready img.ele-image-reveal{opacity:0;transform:translate3d(0,20px,0) scale(.982);transition:opacity 1100ms cubic-bezier(.22,1,.36,1),transform 1350ms cubic-bezier(.22,1,.36,1);transition-delay:var(--ele-image-delay,0ms);will-change:opacity,transform;}
-.eleganza-root.ele-motion-ready img.ele-image-reveal.ele-image-visible{opacity:1;transform:translate3d(0,0,0) scale(1);}
-@media(max-width:620px){.eleganza-root.ele-motion-ready img.ele-image-reveal{transform:translate3d(0,13px,0) scale(.99);transition-duration:950ms,1100ms;}.eleganza-root.ele-motion-ready img.ele-image-reveal.ele-image-visible{transform:translate3d(0,0,0) scale(1);}}
-@media(prefers-reduced-motion:reduce){.eleganza-root.ele-motion-ready img.ele-image-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important;}}
-
 /* Jardín de Como: las ilustraciones conservan sus proporciones y el contenido
    ocupa el centro libre de cada marco. */
 .eleganza-root .font-display {
@@ -1571,8 +1565,23 @@ body.locked .ele-petals { display: none; }
   100% { transform: translate3d(0,calc(100dvh + 45px),0) rotate(270deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .eleganza-root .ele-image-reveal {
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity .85s ease, translate 1s cubic-bezier(.22,1,.36,1);
+  }
+  .eleganza-root .ele-image-reveal.ele-image-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .eleganza-root .ele-image-float.ele-image-visible {
+    animation: ele-image-drift 7s ease-in-out .75s infinite;
+  }
+  #weiOverlay.eleganza-opening #weiImg {
+    animation: ele-cover-appear .85s ease-out both;
+  }
   .eleganza-root .ele-title-finished {
-    animation: ele-title-glow 1.6s ease-out;
+    animation: ele-title-pulse 1.45s ease-in-out;
   }
   .eleganza-root .ele-programme-visible {
     animation: ele-programme-enter .95s cubic-bezier(.22,1,.36,1) var(--ele-row-delay,0ms) both;
@@ -1582,9 +1591,18 @@ body.locked .ele-petals { display: none; }
   }
   .eleganza-mode .fab-dock.visible:not(.is-idle) .fab-btn:nth-child(2) { animation-delay: 65ms; }
   .eleganza-mode .fab-dock.visible:not(.is-idle) .fab-btn:nth-child(3) { animation-delay: 130ms; }
-  @keyframes ele-title-glow {
-    0%,100% { text-shadow: 0 0 0 transparent; }
-    40% { text-shadow: 0 0 .48em #c6a57d66; }
+  @keyframes ele-cover-appear {
+    from { opacity: 0; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes ele-image-drift {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-4px) rotate(.5deg); }
+  }
+  @keyframes ele-title-pulse {
+    0%,58%,100% { scale: 1; text-shadow: 0 0 0 transparent; }
+    23% { scale: 1.042; text-shadow: 0 0 .38em #c6a57d77; }
+    76% { scale: 1.022; text-shadow: 0 0 .22em #c6a57d55; }
   }
   @keyframes ele-programme-enter {
     from { opacity: .16; translate: 0 10px; }

@@ -136,62 +136,6 @@
     link.media='print';link.onload=()=>link.media='all';
     document.head.appendChild(link);
   }
-  // Revelado editorial: únicamente imágenes, nunca ocultar secciones ni formularios.
-  // El estado inicial es totalmente visible si JavaScript o IntersectionObserver fallan.
-  function initEleganzaImageReveals(rv) {
-    if (!rv || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // El editor debe mostrar siempre todas las imágenes para poder seleccionarlas.
-    if (new URLSearchParams(location.search).get('editor') === '1') return;
-
-    const images = [...rv.querySelectorAll('section img, footer img')];
-    if (!images.length) return;
-
-    const perSection = new Map();
-    const reveal = (img) => {
-      if (!img.isConnected || img.classList.contains('ele-image-visible')) return;
-      img.classList.add('ele-image-visible');
-    };
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const img = entry.target;
-        observer.unobserve(img);
-        // Una imagen lenta se revela después de cargar, no de golpe a mitad del efecto.
-        if (img.complete) {
-          reveal(img);
-        } else {
-          img.addEventListener('load', () => reveal(img), {once:true});
-          img.addEventListener('error', () => reveal(img), {once:true});
-          // Respaldo: jamás dejar un marco invisible por un recurso externo lento.
-          setTimeout(() => reveal(img), 3500);
-        }
-      }
-    }, {threshold:0.12, rootMargin:'0px 0px -6% 0px'});
-
-    for (const img of images) {
-      const section = img.closest('section, footer') || rv;
-      const order = perSection.get(section) || 0;
-      perSection.set(section, order + 1);
-      img.style.setProperty('--ele-image-delay', Math.min(order * 135, 270) + 'ms');
-      img.classList.add('ele-image-reveal');
-    }
-    rv.classList.add('ele-motion-ready');
-    requestAnimationFrame(() => images.forEach(img => observer.observe(img)));
-
-    // Soporte para volver desde otra pestaña, restauración y visores móviles.
-    const revealOnScreen = () => {
-      if (!rv.isConnected) {observer.disconnect();return;}
-      for (const img of images) {
-        const rect = img.getBoundingClientRect();
-        if (rect.bottom >= 0 && rect.top < window.innerHeight * .9 && img.complete)
-          reveal(img);
-      }
-    };
-    setTimeout(revealOnScreen, 1800);
-    window.addEventListener('pageshow', revealOnScreen, {passive:true});
-  }
-
   function prepareEleganzaFrames(root) {
     const groups = [
       ['hero','#hero-section img'],
@@ -277,15 +221,22 @@
       return {node,letters,visible,pending};
     });
     const total = runs.reduce((length,run)=>length + run.letters.length,0);
-    if (!total) return;
+    if (!total) return ()=>{};
     const duration = Math.min(1500,Math.max(480,total * 46));
     const started = performance.now();
+    let frame = 0, restored = false;
+    function restore() {
+      if (restored) return;
+      restored = true;
+      cancelAnimationFrame(frame);
+      for (const {node,visible,pending} of runs) {
+        visible.replaceWith(node);
+        pending.remove();
+      }
+    }
     function render(now) {
       if (!element.isConnected || now >= started + duration) {
-        for (const {node,visible,pending} of runs) {
-          visible.replaceWith(node);
-          pending.remove();
-        }
+        restore();
         if (element.isConnected) element.classList.add('ele-title-finished');
         return;
       }
@@ -296,50 +247,86 @@
         pending.textContent = letters.slice(count).join('');
         remaining -= letters.length;
       }
-      requestAnimationFrame(render);
+      frame = requestAnimationFrame(render);
     }
-    requestAnimationFrame(render);
+    frame = requestAnimationFrame(render);
+    return ()=>{
+      restore();
+      element.classList.remove('ele-title-finished');
+    };
   }
 
   function startEleganzaMotion(root,host) {
     if (new URLSearchParams(location.search).get('editor') === '1' ||
         matchMedia('(prefers-reduced-motion: reduce)').matches ||
         !('IntersectionObserver' in window)) return;
-    initEleganzaImageReveals(root);
-    const pending = new Set();
-    const titles = root.querySelectorAll('h1,h2,h3, [data-ele-frame="programme"] [data-ele-copy] > p, footer [data-ele-copy] > p:first-child');
-    function playVisibleTitles() {
-      if (document.body.classList.contains('locked')) return;
-      for (const title of pending) {
-        typeEleganzaText(title);
-        titleObserver.unobserve(title);
-        pending.delete(title);
+
+    const effects = new Map();
+    for (const img of root.querySelectorAll('img')) {
+      img.classList.add('ele-image-reveal');
+      if (img.matches('img[src*="key-tassel"], img[src*="villa-illustration"]')) {
+        img.classList.add('ele-image-float');
       }
+      effects.set(img,()=>{
+        const reveal = () => img.classList.add('ele-image-visible');
+        if (img.complete) reveal();
+        else {
+          img.addEventListener('load',reveal,{once:true});
+          img.addEventListener('error',reveal,{once:true});
+        }
+        return ()=>{
+          img.removeEventListener('load',reveal);
+          img.removeEventListener('error',reveal);
+          img.classList.remove('ele-image-visible');
+        };
+      });
     }
-    const titleObserver = new IntersectionObserver(entries=>{
-      for (const entry of entries) {
-        if (entry.isIntersecting) pending.add(entry.target);
-        else pending.delete(entry.target);
-      }
-      playVisibleTitles();
-    },{threshold:.14});
-    titles.forEach(title=>titleObserver.observe(title));
-    const opening = new MutationObserver(playVisibleTitles);
-    opening.observe(document.body,{attributes:true,attributeFilter:['class']});
+
+    const titles = root.querySelectorAll([
+      'h1,h2,h3',
+      '[data-ele-frame="programme"] [data-ele-copy] > p',
+      'footer [data-ele-copy] > p:first-child',
+      'section > div > img + div > p.font-display:first-child',
+      'section:has(#cd-days) .reveal > p:first-child',
+      'section:has(#copy-iban-btn) img + div > p:first-child'
+    ].join(','));
+    for (const title of titles) effects.set(title,()=>typeEleganzaText(title));
 
     const rows = root.querySelectorAll('[data-ele-frame="programme"] .items-baseline');
-    const rowObserver = new IntersectionObserver(entries=>{
-      if (document.body.classList.contains('locked')) return;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('ele-programme-visible');
-        rowObserver.unobserve(entry.target);
-      }
-    },{threshold:.3});
     rows.forEach((row,index)=>{
       row.style.setProperty('--ele-row-delay',Math.min(index * 80,240) + 'ms');
-      rowObserver.observe(row);
+      effects.set(row,()=>{
+        row.classList.add('ele-programme-visible');
+        return ()=>row.classList.remove('ele-programme-visible');
+      });
     });
+
+    const visible = new Set();
+    const active = new Map();
+    function updateMotion() {
+      const locked = document.body.classList.contains('locked');
+      for (const [element,reset] of active) {
+        if (locked || !visible.has(element)) {
+          reset();
+          active.delete(element);
+        }
+      }
+      if (locked) return;
+      for (const element of visible) {
+        if (!active.has(element)) active.set(element,effects.get(element)());
+      }
+    }
+
+    const observer = new IntersectionObserver(entries=>{
+      for (const entry of entries) {
+        const {target,isIntersecting,intersectionRatio} = entry;
+        if (!isIntersecting) visible.delete(target);
+        else if (intersectionRatio >= .12) visible.add(target);
+      }
+      updateMotion();
+    },{threshold:[0,.12]});
+    for (const element of effects.keys()) observer.observe(element);
+    new MutationObserver(updateMotion).observe(document.body,{attributes:true,attributeFilter:['class']});
 
     document.querySelector('.ele-petals')?.remove();
     const petals = document.createElement('div');
