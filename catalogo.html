@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo de Modelos | N&amp;S ATELIER</title>
   <meta name="description" content="Explora el catálogo completo de invitaciones digitales interactivas de N&amp;S ATELIER y prueba cada demo en vivo." />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
+  <script src="assets/panel-api.js?v=carga-publica"></script>
+  <script>
+    const initialCatalogRequest = window.consultarPanel({ tipo: 'catalogo' });
+    initialCatalogRequest.catch(() => {});
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Las fuentes no deben bloquear el primer dibujo del catalogo. -->
@@ -570,7 +577,6 @@
       .catalog-home-link:hover .catalog-home-icon { transform: none; }
     }
   </style>
-<link rel="preload" as="image" href="assets/catalogo/perla-nacar.webp" type="image/webp" fetchpriority="high">
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
 </head>
 <body>
@@ -683,7 +689,6 @@
   </a>
 
   <script src="assets/demo-ids.js?v=3"></script>
-  <script src="assets/panel-api.js?v=revalidar"></script>
   <script>
     const SITE_CONFIG = {
       whatsapp: '51964513429' // Reemplaza con tu número real (ej. 51987654321)
@@ -912,9 +917,9 @@
         card.style.setProperty('--card-order', String(Math.min(index, 7)));
         const image = card.querySelector('img');
         if (image) {
-          image.loading = index === 0 ? 'eager' : 'lazy';
+          image.loading = index < 3 ? 'eager' : 'lazy';
           image.decoding = 'async';
-          image.setAttribute('fetchpriority', index === 0 ? 'high' : 'low');
+          image.setAttribute('fetchpriority', index === 0 ? 'high' : index < 3 ? 'auto' : 'low');
         }
         const link = card.querySelector('.btn-primary');
         if (link) { link.removeAttribute('target'); link.removeAttribute('rel'); }
@@ -933,7 +938,7 @@
       catalogRetry.hidden = true;
       catalogGrid.setAttribute('aria-busy', 'true');
       try {
-        const response = await window.consultarPanel({ tipo: 'catalogo' });
+        const response = await (requestId === 1 ? initialCatalogRequest : window.consultarPanel({ tipo: 'catalogo' }));
         if (requestId !== lastRequest) return;
         // assembleCatalog valida la respuesta antes de tocar las tarjetas en pantalla.
         displayCatalog(response);

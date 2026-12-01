@@ -6,9 +6,11 @@
   <meta name="robots" content="noindex,nofollow,noarchive,noimageindex,nosnippet" />
   <meta name="theme-color" content="#f9f0e0" />
   <title>Invitación especial · N&amp;S ATELIER</title>
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Ovo&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Ovo&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     :root {
       --bg: #f9f0e0;
@@ -699,7 +701,7 @@
   </div>
 
   <script src="../assets/demo-ids.js?v=3"></script>
-  <script src="../assets/panel-api.js?v=revalidar"></script>
+  <script src="../assets/panel-api.js?v=carga-publica"></script>
   <script>
     /* URL de tu Google Apps Script desplegado (termina en /exec) */
 
@@ -828,7 +830,11 @@
       const audSrc = safeUrl(media.musica);
 
       if (textos && textos.tapAbrir) $('weiTapLabel').textContent = textos.tapAbrir;
-      if (!media.__personalizadoSinImagen) $('weiImg').src = overImg;
+      if (!media.__personalizadoSinImagen) {
+        const openingImage = $('weiImg');
+        if (media.__eleganza) openingImage.fetchPriority = 'high';
+        openingImage.src = overImg;
+      }
       if (vidSrc) { video.src = vidSrc; video.load(); }
       if (audSrc) { audio.src = audSrc; audio.volume = 1; }
       else { audioBtn.style.display = 'none'; }
@@ -836,7 +842,7 @@
       overlay.hidden = false;
       document.body.classList.add('locked');
 
-      let started = false, ended = false, timer = null, wantAudio = !!audSrc;
+      let started = false, ended = false, timer = null, bufferingTimer, wantAudio = !!audSrc;
       let controlsTimer = null, overlayHideTimer, videoHideTimer;
 
       function showCinemaControls() {
@@ -868,6 +874,7 @@
 
       function updateFullscreenButton() {
         const active = !!nativeFullscreenElement() || cssFullscreenActive();
+        if (media.__eleganza) document.body.classList.toggle('eleganza-fullscreen', active);
         fullButton.classList.toggle('is-active', active);
         fullButton.setAttribute('aria-pressed', String(active));
         const label = active ? 'Salir de pantalla completa' : 'Pantalla completa';
@@ -900,6 +907,7 @@
           } catch (error) {
             // Mantener la interfaz sincronizada incluso si se bloquea la salida.
           }
+          if (cssFullscreenActive()) exitMobileImmersive();
           updateFullscreenButton();
           return;
         }
@@ -930,8 +938,13 @@
         updateFullscreenButton();
       }
 
-      document.addEventListener('fullscreenchange', updateFullscreenButton);
-      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+      function syncNativeFullscreen() {
+        if (nativeFullscreenElement() && cssFullscreenActive()) exitMobileImmersive();
+        updateFullscreenButton();
+      }
+
+      document.addEventListener('fullscreenchange', syncNativeFullscreen);
+      document.addEventListener('webkitfullscreenchange', syncNativeFullscreen);
       window.addEventListener('pageshow', updateFullscreenButton);
       rootView.addEventListener('scroll', () => {
         if (cssFullscreenActive()) window.dispatchEvent(new Event('scroll'));
@@ -969,8 +982,8 @@
       }
 
       function finish() {
-        if (ended) return; ended = true; clearTimeout(timer);
-        if (media.__nacar) video.pause();
+        if (ended) return; ended = true; clearTimeout(timer); clearTimeout(bufferingTimer);
+        if (media.__nacar || media.__eleganza) video.pause();
         videoWrap.classList.remove('wei-video-in');
         videoWrap.classList.add('wei-video-out');
         videoHideTimer = setTimeout(() => { videoWrap.style.display = 'none'; }, 1000);
@@ -998,7 +1011,7 @@
         }
         tryPlayAudio();
         playOpening();
-        if (media.__nacar) openFullscreenOnTap();
+        if (media.__nacar || media.__eleganza) openFullscreenOnTap();
       }
 
       function openFullscreenOnTap() {
@@ -1016,7 +1029,10 @@
           videoWrap.classList.add('wei-video-in');
           video.currentTime = 0;
           video.play().catch(() => setTimeout(finish, 900));
-          if (!ended) timer = setTimeout(finish, (media.__eleganza || media.__odette || media.__fresco || media.__theatre) ? 10500 : 15000);
+          if (!ended) {
+            timer = setTimeout(finish, (media.__eleganza || media.__odette || media.__fresco || media.__theatre) ? 10500 : 15000);
+            if (media.__eleganza) bufferingTimer = setTimeout(finish, 3200);
+          }
         } else {
           setTimeout(finish, 450);
         }
@@ -1033,8 +1049,20 @@
       video.addEventListener('timeupdate', () => {
         if (!media.__nacar && video.duration && video.currentTime >= video.duration - 0.8) finish();
       });
-      video.addEventListener('playing', () => { if (!media.__eleganza && !media.__odette && !media.__fresco && !media.__theatre) clearTimeout(timer); });
-      video.addEventListener('waiting', () => { clearTimeout(timer); timer = setTimeout(finish,15000); });
+      video.addEventListener('playing', () => {
+        clearTimeout(bufferingTimer);
+        if (!media.__eleganza && !media.__odette && !media.__fresco && !media.__theatre) clearTimeout(timer);
+      });
+      video.addEventListener('waiting', () => {
+        if (!started || ended) return;
+        if (media.__eleganza) {
+          clearTimeout(bufferingTimer);
+          bufferingTimer = setTimeout(finish, 3200);
+        } else {
+          clearTimeout(timer);
+          timer = setTimeout(finish, 15000);
+        }
+      });
       video.addEventListener('ended', finish);
       video.addEventListener('error', () => { if (started) finish(); });
 
@@ -1062,6 +1090,7 @@
         started = false; ended = false;
         clearTimeout(overlayHideTimer);
         clearTimeout(videoHideTimer);
+        clearTimeout(bufferingTimer);
         videoWrap.style.display = 'none';
         overlay.classList.remove('opened');
         overlay.style.display = 'flex'; overlay.style.opacity = '1'; overlay.style.pointerEvents = 'auto';
@@ -2379,7 +2408,7 @@
     const invitationAssets = {
       'red-vibrante': ['red-vibrante.css?v=entrada-suave','red-vibrante.js?v=entrada-suave'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
-      eleganza: ['eleganza.css?v=jardin-marco','eleganza-original.js','eleganza.js?v=jardin-marco'],
+      eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
@@ -2389,9 +2418,11 @@
       personalizado: ['diseno-personalizado.css','diseno-personalizado.js']
     };
 
+    const modelLoads = new Map();
     function loadModelAssets(model) {
-      // The scripts register their renderers. Rendering begins after they and the stylesheet load.
-      return Promise.all(invitationAssets[model].map((path,index)=>new Promise((resolve,reject)=>{
+      if (modelLoads.has(model)) return modelLoads.get(model);
+      // Descargar el código mientras llega la respuesta del panel.
+      const assets = Promise.all(invitationAssets[model].map((path,index)=>new Promise((resolve,reject)=>{
         const node = document.createElement(index ? 'script' : 'link');
         node.onload = resolve;
         node.onerror = () => reject(Error('No se pudieron cargar los archivos del diseño. Vuelve a abrir la invitación.'));
@@ -2399,7 +2430,12 @@
         if (index) node.src = url;
         else { node.rel = 'stylesheet'; node.href = url; }
         document.head.append(node);
-      })));
+      }))).catch(error => {
+        modelLoads.delete(model);
+        throw error;
+      });
+      modelLoads.set(model, assets);
+      return assets;
     }
 
     const optimizedImages = new Map([
@@ -2756,6 +2792,11 @@
         return;
       }
       const q = getQuery();
+      if (q?.tipo === 'plantilla' && !q.preview) {
+        const publicModels = {'jardin-de-como':'eleganza', 'peonia-carmesi':'red-vibrante'};
+        const model = publicModels[q.id] || q.id;
+        if (Object.hasOwn(invitationAssets, model)) loadModelAssets(model).catch(() => {});
+      }
       try {
         const data = await loadInvitation(q);
         if (!data || !data.ok) throw Error(data?.error || 'Invitación no encontrada');

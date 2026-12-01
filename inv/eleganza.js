@@ -16,6 +16,41 @@
     rsvp:SITE+'f8dd714c-0111-4644-b87b-b539bfc093c2/rsvp-frame.png',
     footer:SITE+'f3d34d2c-bd46-449a-8527-094613acd545/footer-frame.png'
   };
+  const uploaded = '/inv/assets/uploads/eventos/';
+  const lighterAssets = new Map([
+    [uploaded+'20261201-040816-64198b50-panel-floral-bordado-con-lazo-lavanda.webp','sobre-lavanda.webp',760,1350],
+    [uploaded+'20261201-040753-0adf6cf5-silk_ribbon_opening_panels_66c876fb.mp4','apertura-lavanda.mp4'],
+    [uploaded+'20261201-041014-478f3cfa-marco-oval-bordado-lavanda-e-marfil.webp','marco-interior.webp',900,1438],
+    [uploaded+'20261201-042404-53c3402b-villa-nupcial-bordada-entre-flores-lavanda.webp','villa-lavanda.webp',1050,1154],
+    [uploaded+'20261201-042515-74cd552a-imagen-de-chatgpt-30-nov-2026-23_25_05.webp','programa-lavanda.webp',1125,1398],
+    [uploaded+'20261201-043019-88467dfb-boda-bordada-en-lavanda-y-crema.webp','vestimenta-lavanda.webp',1100,1367],
+    [uploaded+'20261201-043228-7a536980-marco-floral-bordado-en-lavanda.webp','marco-ubicacion.webp',1125,1398],
+    [MEDIA.gifts,'marco-regalos.webp',1000,1242],
+    [MEDIA.rsvp,'marco-confirmacion.webp',1000,1242],
+    [MEDIA.footer,'marco-cierre.webp',1120,625],
+    [SITE+'14c85bd5-d8fd-4897-b67a-eef5d9d15427/villa-illustration.png','villa-celebracion.webp',804,618],
+    [SITE+'59745157-22d7-443c-8b72-353ad416e54c/key-tassel.png','adorno-celebracion.webp',180,224]
+  ].map(([original,file,width,height])=>[
+    window.nsSiteUrl(original), {url:window.nsSiteUrl('inv/assets/eleganza/'+file),width,height}
+  ]));
+
+  let templateRequest;
+  function loadTemplate() {
+    if (!templateRequest) {
+      templateRequest = fetch(window.nsAssetUrl('inv/eleganza-template.html?v=jardin-inmersivo'))
+        .then(response=>{
+          if (!response.ok) throw Error('No se encontró la maqueta completa de Eleganza.');
+          return response.text();
+        })
+        .catch(error=>{
+          templateRequest = undefined;
+          throw error;
+        });
+    }
+    return templateRequest;
+  }
+  loadTemplate().catch(()=>{});
+
   const legacy=/^\/?(?:inv\/assets\/)?(?:sobre-portada|apertura-original|melodia-original|jardin-venue|ornamento)\.(?:jpg|webp|png|mp4|mp3|svg)$/i;
   function valid(value) {
     if(!value||typeof value!=='string'||value==='__oculto__')return '';
@@ -141,14 +176,16 @@
       ['hero','#hero-section img'],
       ['where','#when-where img'],
       ['programme','img[src*="programme-linen.png"]'],
+      ['gifts','img[src*="gifts-frame.png"]'],
       ['rsvp','#rsvp img'],
       ['footer','footer img']
     ];
     const sizes = {
       where: 'h2, [data-ele-copy] > p, .leading-relaxed, a',
       programme: '[data-ele-copy] > p, .items-baseline span:first-child, .items-baseline span:last-child',
+      gifts: '[data-ele-copy] > p, .leading-relaxed',
       rsvp: 'h2, h2 + p, #rsvp-form :is(label, button, span, input)',
-      footer: '[data-ele-copy] > p:first-child'
+      footer: '[data-ele-copy] > p'
     };
     const spacing = {
       where: '[data-ele-copy] > p, .leading-relaxed, a',
@@ -186,6 +223,11 @@
         frame.classList.remove('ele-frame-spacious');
         if (!art.offsetHeight || !copy.offsetHeight) continue;
         const bounds = copy.getBoundingClientRect();
+        if (frame.dataset.eleFrame === 'gifts') {
+          const imageBounds = art.getBoundingClientRect();
+          frame.classList.toggle('ele-frame-spacious',bounds.bottom > imageBounds.top + imageBounds.height * .45);
+          continue;
+        }
         const overflows = [...copy.children].some(child=>{
           const area = child.getBoundingClientRect();
           return area.height && (area.top < bounds.top - 1 || area.bottom > bounds.bottom + 1);
@@ -288,7 +330,7 @@
     }
     for (const image of images) {
       image.classList.add('ele-image-reveal');
-      if (image.matches('img[src*="key-tassel"], img[src*="villa-illustration"]')) {
+      if (image.matches('.ele-celebration-art img, .ele-celebration-tassel')) {
         image.classList.add('ele-image-float');
       }
       image.addEventListener('load',schedule);
@@ -376,23 +418,36 @@
   }
 
   window.renderEleganza=async function(data,template,media,payload){
-    const reply=await fetch(window.nsSiteUrl('inv/eleganza-template.html'),{cache:'no-cache'});
-    if(!reply.ok)throw Error('No se encontró la maqueta completa de Eleganza.');
-    const doc=new DOMParser().parseFromString(await reply.text(),'text/html');
+    const doc=new DOMParser().parseFromString(await loadTemplate(),'text/html');
     const source=doc.querySelector('.eleganza-root');
     if(!source || !source.querySelector('#rsvp-form') || !source.querySelector('#hero-section'))
       throw Error('El diseño Eleganza está incompleto.');
     setupFonts();
     const root=document.getElementById('root');
-    root.replaceChildren(document.importNode(source,true));
-    const rv=root.querySelector('.eleganza-root');
-    document.body.classList.add('eleganza-mode');
+    const rv=document.importNode(source,true);
     if(data.colores?.fondo)rv.style.setProperty('--color-background',data.colores.fondo);
     if(data.colores?.texto)rv.style.setProperty('--color-foreground',data.colores.texto);
     if(data.colores?.acento)rv.style.setProperty('--color-primary',data.colores.acento);
     prepareEleganzaFrames(rv);
     applyTexts(rv,data);
     applyPictures(rv,media);
+    const editing = new URLSearchParams(location.search).get('editor') === '1';
+    if (!editing) {
+      for (const image of rv.querySelectorAll('img')) {
+        const light = lighterAssets.get(image.src);
+        if (!light) continue;
+        const original = image.src;
+        image.addEventListener('error',()=>{ image.src=original; },{once:true});
+        image.width = light.width;
+        image.height = light.height;
+        image.src = light.url;
+      }
+    }
+    // Mantener cargado el arte de entrada sin esperar a las secciones de abajo.
+    const hero = rv.querySelector('#hero-section img');
+    hero.loading = 'eager';
+    root.replaceChildren(rv);
+    document.body.classList.add('eleganza-mode');
     const intro=document.getElementById('weiOverlay');
     intro.classList.add('eleganza-opening');
     const openingArt = intro.querySelector('#weiImg');
@@ -407,6 +462,10 @@
     }
     media.sobre=selected(media.sobre,MEDIA.sobre);
     media.video=selected(media.video,MEDIA.video);
+    if (!editing) {
+      media.sobre=lighterAssets.get(media.sobre)?.url || media.sobre;
+      media.video=lighterAssets.get(media.video)?.url || media.video;
+    }
     media.__eleganza=true;
     window.__ELE_DATE=data.fecha||'2027-09-12T17:00:00+02:00';
     window.__ELE_DEMO=payload.tipo!=='evento';

@@ -61,6 +61,7 @@ window.consultarPanel = (() => {
       s.onerror = () => finish(Error('No se pudo conectar con Google Apps Script.'));
       const url = new URL(API_URL);
       url.search = new URLSearchParams({ ...query, nocache: '1', callback: name }).toString();
+      s.fetchPriority = query.tipo === 'catalogo' || query.tipo === 'plantilla' ? 'high' : 'auto';
       s.src = url.href;
       document.head.appendChild(s);
     });
@@ -69,7 +70,7 @@ window.consultarPanel = (() => {
   return async function consultarPanel(query) {
     const catalog = query.tipo === 'catalogo';
     const retry = catalog || query.tipo === 'plantilla';
-    const timeout = retry ? 6500 : 12000;
+    const timeout = retry ? 22000 : 12000;
     function verify(response) {
       if (catalog && (!response?.ok || !Array.isArray(response.items) ||
         response.items.some(item => !item || typeof item.id !== 'string' || !/^[a-z0-9-]{3,60}$/i.test(item.id) || typeof item.nombre !== 'string'))) {
