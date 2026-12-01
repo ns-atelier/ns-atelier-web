@@ -2071,3 +2071,51 @@ body.nacar-mode #weiVideo {
 .nacar-root section.py-36 > div > a > span > span {
   padding-inline: clamp(12px, 5cqw, 36px);
 }
+
+/* La cinta empieza en el borde superior de Confirmación. */
+.nacar-root #rsvp {
+  margin-top: 0;
+}
+.nacar-root #rsvp > img:first-child[src*="banda-ornamental-de-nacar-y-perlas.webp"] {
+  height: 6.72cqw;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Pétalos decorativos sobre el interior, por debajo de controles y diálogos. */
+.nacar-petals {
+  position: fixed;
+  inset: 0;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  z-index: 18;
+  overflow: hidden;
+  pointer-events: none;
+}
+body.ns-mobile-immersive .nacar-petals {
+  width: 100%;
+}
+body.locked .nacar-petals,
+.visual-editor .nacar-petals {
+  display: none;
+}
+.nacar-petals > span {
+  position: absolute;
+  top: -24px;
+  left: var(--petal-left);
+  width: var(--petal-size);
+  height: calc(var(--petal-size) * 1.4);
+  border-radius: 78% 24% 66% 37%;
+  background: radial-gradient(ellipse at 28% 20%, #fffaf1 0%, #f5d9d3 58%, #d99d9e 100%);
+  opacity: 0;
+  animation: nacar-petal-fall var(--petal-duration) linear var(--petal-delay) infinite;
+}
+@keyframes nacar-petal-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(-20deg); }
+  12%, 78% { opacity: .52; }
+  48% { transform: translate3d(var(--petal-drift), 48dvh, 0) rotate(132deg); }
+  100% { transform: translate3d(0, calc(100dvh + 45px), 0) rotate(278deg); }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .nacar-petals { display: none; }
+}

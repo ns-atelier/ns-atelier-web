@@ -258,6 +258,23 @@
     return restore;
   }
 
+  function mountFallingPetals(root) {
+    document.querySelector('.nacar-petals')?.remove();
+    const layer = document.createElement('div');
+    layer.className = 'nacar-petals';
+    layer.setAttribute('aria-hidden','true');
+    for (let index = 0; index < 10; index++) {
+      const petal = document.createElement('span');
+      petal.style.setProperty('--petal-left', (5 + (index * 37 % 90)) + '%');
+      petal.style.setProperty('--petal-size', (6 + index % 5 * 2) + 'px');
+      petal.style.setProperty('--petal-drift', (index % 2 ? 34 : -34) + 'px');
+      petal.style.setProperty('--petal-duration', (13 + index % 4 * 2) + 's');
+      petal.style.setProperty('--petal-delay', (-index * 1.9) + 's');
+      layer.append(petal);
+    }
+    root.after(layer);
+  }
+
   window.renderNacar=async function renderNacar(data,template,media,payload) {
     const res=await fetch(window.nsSiteUrl('inv/nacar-template.html'),{cache:'force-cache'});
     if(!res.ok)throw Error('No se pudo cargar el HTML de Nácar.');
@@ -299,6 +316,7 @@
       throw Error('El motor de interacciones de Nácar no está disponible.');
     window.startNacarOriginal();
     styleNacarHeadings(rv);
+    mountFallingPetals(root);
     // El audio ambiental original inicia con el mismo toque que abre la invitación.
     if (!media.musica) {
       document.getElementById('weiOverlay')?.addEventListener('click',() => {
