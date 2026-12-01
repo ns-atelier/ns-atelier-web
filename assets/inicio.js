@@ -139,6 +139,11 @@
 
     const videoHistorias = document.getElementById('videoHistorias');
     const videoFrame = videoHistorias?.closest('.video3d-figure');
+    videoHistorias?.addEventListener('contextmenu', event => event.preventDefault());
+    document.querySelectorAll('.video3d-examples img').forEach(img => {
+      img.draggable = false;
+      img.addEventListener('contextmenu', event => event.preventDefault());
+    });
     // Mantener el tamaño de la muestra y adaptar el marco a los videos del panel.
     videoHistorias?.addEventListener('loadedmetadata', () => {
       const url = videoHistorias.currentSrc || '';

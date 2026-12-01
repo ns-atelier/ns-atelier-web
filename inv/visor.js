@@ -1869,7 +1869,22 @@
       )) {
         link.replaceWith(document.createTextNode(link.textContent.trim()));
       }
-      $('atelierDemoMark').hidden = editingView || !isPublicDemo;
+      const mark = $('atelierDemoMark');
+      mark.hidden = editingView || !isPublicDemo;
+      if (!mark.hidden) {
+        for (const zone of [$('root'), $('weiOverlay'), $('weiVideoWrap')]) {
+          for (const type of ['contextmenu', 'dragstart']) {
+            zone.addEventListener(type, event => {
+              if (event.target.matches('img, video, audio')) event.preventDefault();
+            });
+          }
+          for (const medium of zone.querySelectorAll('video, audio')) {
+            medium.setAttribute('controlslist', 'nodownload noremoteplayback');
+            medium.setAttribute('disableremoteplayback', '');
+            if (medium.matches('video')) medium.disablePictureInPicture = true;
+          }
+        }
+      }
       setupIntro(m, d.textos || {}, model === 'red-vibrante' && peoniaDemo);
       mostrarInvitacionES();
       connectVisual(t,d,model);

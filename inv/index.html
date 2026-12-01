@@ -58,18 +58,17 @@
 
     #atelierDemoMark {
       position: fixed;
-      z-index: 85000;
+      z-index: 100001;
       inset: auto auto calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
-      padding: 5px 9px;
+      padding: 6px 11px;
       border: 1px solid #f3d7c172;
       border-radius: 5px;
       background: #35222ddd;
       color: #fff8f1;
-      font: 600 9px/1.2 system-ui, sans-serif;
+      font: 700 clamp(11px, 2.9vw, 13px)/1.2 system-ui, sans-serif;
       letter-spacing: .1em;
       pointer-events: none;
     }
-    body.locked #atelierDemoMark { display: none; }
 
     .fab-dock { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 90000; visibility: hidden; opacity: 0; transition: opacity .2s ease; }
     .fab-dock.visible { visibility: visible; opacity: 1; pointer-events: auto; }
@@ -720,6 +719,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=consulta-publica"></script>
-  <script src="visor.js?v=confirmacion-peonia"></script>
+  <script src="visor.js?v=marca-demo"></script>
 </body>
 </html>

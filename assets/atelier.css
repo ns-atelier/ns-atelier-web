@@ -414,3 +414,20 @@
     transform: none;
   }
 }
+
+.atelier-site .media-brand {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  z-index: 1;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #35222de8;
+  color: #fff8f1;
+  font: 700 12px/1.2 system-ui, sans-serif;
+  letter-spacing: .05em;
+  pointer-events: none;
+}
+.atelier-site .media-brand-phone {
+  inset: auto 9% 4% auto;
+  font-size: 11px;
+}
