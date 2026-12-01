@@ -2174,6 +2174,15 @@
       if (v.x !== undefined || v.y !== undefined) el.style.translate = (Number(v.x)||0)+'px '+(Number(v.y)||0)+'px';
       if (v.size) el.style.scale = Number(v.size)/100;
     }
+    function highlightPreviewTarget(node, missing, block = 'center') {
+      document.querySelector('[data-resource-highlight]')?.removeAttribute('data-resource-highlight');
+      if (!node?.getClientRects().length) {
+        sendPanel('atelier-view',{status:missing,ready:true});
+        return;
+      }
+      node.setAttribute('data-resource-highlight','');
+      node.scrollIntoView({block,behavior:'instant'});
+    }
     function showEditorSection(cover,end){
       const overlay=$('weiOverlay');
       overlay.hidden=!cover;
@@ -2189,7 +2198,7 @@
         const flower=last.querySelector('.sg-footer-wreath[data-visual-key],.sg-final-side[data-visual-key]');
         if(flower && getComputedStyle(flower).display!=='none'){flower.click();status='Cierre · ramo seleccionado';}else status='Mostrando el cierre';
       }else scrollTo({top:0,behavior:'instant'});
-      sendPanel('atelier-view',{status,ready:true,hasCorona:!!document.querySelector('.sg-footer-wreath')});
+      sendPanel('atelier-view',{status,ready:true,cover,hasCorona:!!document.querySelector('.sg-footer-wreath')});
     }
     function nacarSectionControl(group, section, index, base, custom) {
       const key = 'nacar-section.' + index;
@@ -2203,7 +2212,7 @@
         else wrapper.style.setProperty('display',display,priority);
       }
       apply(hidden);
-      return {key,group,hidden,apply};
+      return {key,group,hidden,apply,wrapper};
     }
     function connectVisual(t,d,model) {
       const base=t.media?._layout || {}, custom=d.layout || {};
@@ -2244,7 +2253,17 @@
           const editableSections = new Map(nacarSections.map(section=>[section.key,section]));
           window.addEventListener('message',event=>{
             const message = event.data;
-            if (event.source !== parent || event.origin !== panelOrigin || message?.type !== 'atelier-nacar-change' ||
+            if (event.source !== parent || event.origin !== panelOrigin) return;
+            if (message?.type === 'atelier-nacar-focus' && canEditPreview()) {
+              const key = message.key;
+              const section = key === 'gifts' ? nacarSections.find(page=>page.group === 'Regalos') : editableSections.get(key);
+              if (key === 'cover' || section) {
+                showEditorSection(key === 'cover',false);
+                highlightPreviewTarget(section?.wrapper || $('weiOverlay'), 'Esta sección está oculta en la invitación.', 'start');
+              }
+              return;
+            }
+            if (message?.type !== 'atelier-nacar-change' ||
                 message.revision !== previewRevision) return;
             const patch = message.patch;
             if (!patch || typeof patch !== 'object') return;
@@ -2339,13 +2358,14 @@
         }
         if(v?.type==='atelier-resource-focus'){
           const node=resourceNodes.get(v.key);
-          if(!node || node.id==='weiAudio' || node.id==='weiVideo') return;
+          if (!node || node.id==='weiAudio' || node.id==='weiVideo') {
+            sendPanel('atelier-view',{status:'Este recurso no está disponible en la vista previa.',ready:true});
+            return;
+          }
           showEditorSection(Boolean(node.closest('#weiOverlay')),false);
           const target = getComputedStyle(node).display === 'none' ? node.parentElement : node;
-          document.querySelector('[data-resource-highlight]')?.removeAttribute('data-resource-highlight');
-          target.setAttribute('data-resource-highlight','');
-          target.scrollIntoView({block:'center',behavior:'instant'});
-          if (target.dataset.visualKey) target.click();
+          highlightPreviewTarget(target,'Este recurso está en una sección oculta.');
+          if (target.hasAttribute('data-resource-highlight') && target.dataset.visualKey) target.click();
           return;
         }
         if(v?.type!=='atelier-change'||!visualSelected)return;
