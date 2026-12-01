@@ -176,24 +176,33 @@
     subtitles.forEach(subtitle=>subtitle.dataset.nacarHeading = 'subtitle');
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const visibleTitles = new Set();
+    const running = new Map();
+    function playVisibleTitles() {
+      if (document.body.classList.contains('locked')) return;
+      for (const title of visibleTitles) {
+        if (title.closest('.visual-editor, .reveal:not(.is-visible)') || title.hasAttribute('data-nacar-typed')) continue;
+        running.set(title,animateNacarHeading(title));
+      }
+    }
     const observer = new IntersectionObserver(entries=>{
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const title = entry.target;
-        if (document.body.classList.contains('locked') || title.closest('.reveal:not(.is-visible)')) continue;
-        observer.unobserve(title);
-        if (!title.closest('.visual-editor')) animateNacarHeading(title);
+        if (!entry.isIntersecting) {
+          visibleTitles.delete(title);
+          running.get(title)?.();
+          running.delete(title);
+          delete title.dataset.nacarTyped;
+          title.classList.remove('nacar-heading-shine');
+        } else if (entry.intersectionRatio >= .15) {
+          visibleTitles.add(title);
+        }
       }
-    }, {threshold:.15});
-    function observeTitles() {
-      observer.disconnect();
-      titles.forEach(title=>{
-        if (!title.hasAttribute('data-nacar-typed')) observer.observe(title);
-      });
-    }
-    observeTitles();
-    // The cover and the section reveal can change visibility without scrolling.
-    const visibility = new MutationObserver(observeTitles);
+      playVisibleTitles();
+    }, {threshold:[0,.15]});
+    titles.forEach(title=>observer.observe(title));
+    // Unlocking the cover or revealing a section can happen without scrolling.
+    const visibility = new MutationObserver(playVisibleTitles);
     visibility.observe(document.body,{attributes:true,attributeFilter:['class']});
     for (const section of root.querySelectorAll('.reveal')) {
       visibility.observe(section,{attributes:true,attributeFilter:['class']});
@@ -219,6 +228,18 @@
     title.classList.add('nacar-heading-enter');
     const start = performance.now();
     const duration = Math.min(1250,Math.max(460,total * 34));
+    let frame = 0;
+    let finished = false;
+    function restore() {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(frame);
+      for (const run of runs) {
+        run.ink.replaceWith(run.node);
+        run.tail.remove();
+      }
+      title.classList.remove('nacar-heading-enter');
+    }
     function draw(now) {
       let count = Math.floor(total * Math.min(1,(now - start) / duration));
       for (const run of runs) {
@@ -227,16 +248,14 @@
         run.tail.textContent = run.letters.slice(revealed).join('');
         count -= run.letters.length;
       }
-      if (now - start < duration && title.isConnected) requestAnimationFrame(draw);
+      if (now - start < duration && title.isConnected) frame = requestAnimationFrame(draw);
       else {
-        for (const run of runs) {
-          run.ink.replaceWith(run.node);
-          run.tail.remove();
-        }
-        title.classList.remove('nacar-heading-enter');
+        restore();
+        if (title.isConnected) title.classList.add('nacar-heading-shine');
       }
     }
-    requestAnimationFrame(draw);
+    frame = requestAnimationFrame(draw);
+    return restore;
   }
 
   window.renderNacar=async function renderNacar(data,template,media,payload) {

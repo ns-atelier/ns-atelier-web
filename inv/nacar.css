@@ -2002,3 +2002,13 @@ body.nacar-mode #weiVideo {
     to { opacity: 1; filter: none; }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nacar-root .nacar-heading-shine {
+    animation: nacar-pearl-shine .95s ease-in-out;
+  }
+  @keyframes nacar-pearl-shine {
+    0%, 100% { text-shadow: 0 0 0 transparent; }
+    46% { text-shadow: 0 0 .32em #c6a672b0, 0 0 .68em #e4c89999; }
+  }
+}

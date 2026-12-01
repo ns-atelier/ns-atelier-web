@@ -354,11 +354,12 @@ window.startNacarOriginal=function(){
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
+            } else {
+              entry.target.classList.remove('is-visible');
             }
           });
         },
-        { threshold: 0.12 }
+        { threshold: [0, 0.12] }
       );
 
       root.classList.add('nacar-reveal-ready');
