@@ -1346,9 +1346,39 @@
 .eleganza-root #copy-iban-btn:disabled{opacity:.45;cursor:not-allowed;}
 body.eleganza-mode{background:radial-gradient(ellipse at 48% 15%,#f3eee7,#ded4ca 75%);}
 body.ns-mobile-immersive .eleganza-root{max-width:none;}
-#weiOverlay.eleganza-opening{background:#f2ede6;overflow:hidden;padding:0;}
-#weiOverlay.eleganza-opening #weiImg{display:block;width:min(100%,740px);height:100dvh;max-width:none;object-fit:cover;object-position:center;filter:none;}
-#weiOverlay.eleganza-opening #weiTapWrap{position:absolute;bottom:11%;left:0;right:0;transform:none;z-index:3;}
+#weiOverlay.eleganza-opening {
+  --ele-cover-ratio: .5625;
+  --ele-cover-height: min(100dvh, calc(min(100vw, 740px) / var(--ele-cover-ratio)));
+  isolation: isolate;
+  background: #eae0eb;
+  overflow: hidden;
+  padding: 0;
+}
+#weiOverlay.eleganza-opening::before {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  z-index: -1;
+  background: var(--ele-cover-art,none) center / cover no-repeat;
+  filter: blur(24px);
+  opacity: .38;
+}
+#weiOverlay.eleganza-opening #weiImg {
+  display: block;
+  width: min(100%, 740px, calc(100dvh * var(--ele-cover-ratio)));
+  max-height: none;
+  height: auto;
+  object-fit: contain;
+  filter: none;
+}
+#weiOverlay.eleganza-opening #weiTapWrap {
+  position: absolute;
+  bottom: calc((100dvh - var(--ele-cover-height)) / 2 + var(--ele-cover-height) * .035);
+  left: 0;
+  right: 0;
+  transform: none;
+  z-index: 3;
+}
 #weiOverlay.eleganza-opening #weiTapLabel{font:500 12px/1.4 "Jost",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:white;text-shadow:0 1px 8px #000;animation:none;}
 #weiOverlay.eleganza-opening .wei-chevron{display:none;}
 @media(max-width:620px){.eleganza-root{max-width:100%;}}
@@ -1400,8 +1430,50 @@ body.ns-mobile-immersive .eleganza-root{max-width:none;}
 .eleganza-root [data-ele-frame="hero"] p {
   font-size: clamp(9px, 2.7cqw, 13px);
 }
-#weiOverlay.eleganza-opening #weiImg {
-  object-fit: contain;
+.eleganza-root main {
+  padding-block-start: clamp(12px,3cqw,25px);
+}
+.eleganza-root [data-ele-countdown] {
+  position: relative;
+  container-type: inline-size;
+  margin-block-start: clamp(12px,4cqw,26px);
+  padding: 0;
+}
+.eleganza-root [data-ele-countdown] > img {
+  width: 100%;
+  height: auto;
+}
+.eleganza-root [data-ele-countdown] > .reveal {
+  position: absolute;
+  inset: 31% 21% 38%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  color: var(--color-foreground);
+}
+.eleganza-root [data-ele-countdown] > .reveal > p {
+  font-size: clamp(8px,2.5cqw,16px);
+  letter-spacing: .15em;
+  color: inherit;
+  line-height: 1.2;
+}
+.eleganza-root [data-ele-countdown] .reveal > div {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: .8cqw;
+  margin-top: clamp(4px,2cqw,16px);
+}
+.eleganza-root [data-ele-countdown] .tabular-nums {
+  font-size: clamp(18px,7.9cqw,52px);
+  color: inherit;
+}
+.eleganza-root [data-ele-countdown] .tabular-nums + p {
+  margin-top: 1.1cqw;
+  font-size: clamp(7px,2.05cqw,13px);
+  letter-spacing: .02em;
+  color: inherit;
 }
 
 .eleganza-root [data-ele-frame="where"] [data-ele-copy] {
@@ -1592,13 +1664,8 @@ body.locked .ele-petals { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .eleganza-root .ele-image-reveal {
-    opacity: 0;
-    translate: 0 12px;
-    transition: opacity .85s ease, translate 1s cubic-bezier(.22,1,.36,1);
-  }
-  .eleganza-root .ele-image-reveal.ele-image-visible {
-    opacity: 1;
-    translate: 0 0;
+    opacity: var(--ele-image-progress,0);
+    transition: opacity .13s linear;
   }
   .eleganza-root .ele-image-float.ele-image-visible {
     animation: ele-image-drift 7s ease-in-out .75s infinite;

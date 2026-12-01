@@ -256,32 +256,59 @@
     };
   }
 
+  function followEleganzaScroll(root) {
+    const images = [...root.querySelectorAll('img')];
+    let frame = 0;
+    let listening = true;
+    function update() {
+      frame = 0;
+      if (!root.isConnected) {
+        listening = false;
+        window.removeEventListener('scroll',schedule);
+        window.removeEventListener('resize',schedule);
+        return;
+      }
+      const height = window.innerHeight;
+      const locked = document.body.classList.contains('locked');
+      const progress = images.map(image=>{
+        if (locked || !image.complete) return 0;
+        const bounds = image.getBoundingClientRect();
+        if (!bounds.height) return 0;
+        const shown = Math.min(bounds.bottom,height) - Math.max(bounds.top,0);
+        if (shown <= 0) return 0;
+        return Math.min(1,shown / Math.min(height * .36,bounds.height * .70));
+      });
+      images.forEach((image,index)=>{
+        image.style.setProperty('--ele-image-progress',progress[index].toFixed(3));
+        image.classList.toggle('ele-image-visible',progress[index] >= .98);
+      });
+    }
+    function schedule() {
+      if (listening && !frame) frame = requestAnimationFrame(update);
+    }
+    for (const image of images) {
+      image.classList.add('ele-image-reveal');
+      if (image.matches('img[src*="key-tassel"], img[src*="villa-illustration"]')) {
+        image.classList.add('ele-image-float');
+      }
+      image.addEventListener('load',schedule);
+      image.addEventListener('error',schedule);
+    }
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+    resize?.observe(root);
+    schedule();
+    return schedule;
+  }
+
   function startEleganzaMotion(root,host) {
     if (new URLSearchParams(location.search).get('editor') === '1' ||
         matchMedia('(prefers-reduced-motion: reduce)').matches ||
         !('IntersectionObserver' in window)) return;
 
+    const scheduleImages = followEleganzaScroll(root);
     const effects = new Map();
-    for (const img of root.querySelectorAll('img')) {
-      img.classList.add('ele-image-reveal');
-      if (img.matches('img[src*="key-tassel"], img[src*="villa-illustration"]')) {
-        img.classList.add('ele-image-float');
-      }
-      effects.set(img,()=>{
-        const reveal = () => img.classList.add('ele-image-visible');
-        if (img.complete) reveal();
-        else {
-          img.addEventListener('load',reveal,{once:true});
-          img.addEventListener('error',reveal,{once:true});
-        }
-        return ()=>{
-          img.removeEventListener('load',reveal);
-          img.removeEventListener('error',reveal);
-          img.classList.remove('ele-image-visible');
-        };
-      });
-    }
-
     const titles = root.querySelectorAll([
       'h1,h2,h3',
       '[data-ele-frame="programme"] [data-ele-copy] > p',
@@ -304,6 +331,7 @@
     const visible = new Set();
     const active = new Map();
     function updateMotion() {
+      scheduleImages();
       const locked = document.body.classList.contains('locked');
       for (const [element,reset] of active) {
         if (locked || !visible.has(element)) {
@@ -367,6 +395,16 @@
     applyPictures(rv,media);
     const intro=document.getElementById('weiOverlay');
     intro.classList.add('eleganza-opening');
+    const openingArt = intro.querySelector('#weiImg');
+    if (openingArt) {
+      const fitOpeningArt = () => {
+        if (!openingArt.naturalHeight) return;
+        intro.style.setProperty('--ele-cover-ratio',String(openingArt.naturalWidth / openingArt.naturalHeight));
+        intro.style.setProperty('--ele-cover-art','url(' + JSON.stringify(openingArt.currentSrc) + ')');
+      };
+      openingArt.addEventListener('load',fitOpeningArt);
+      fitOpeningArt();
+    }
     media.sobre=selected(media.sobre,MEDIA.sobre);
     media.video=selected(media.video,MEDIA.video);
     media.__eleganza=true;
