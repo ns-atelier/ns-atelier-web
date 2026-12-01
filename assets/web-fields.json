@@ -780,413 +780,13 @@
     "default": "Un solo enlace elegante listo para enviar por WhatsApp, correo o redes sociales."
   },
   {
-    "id": "inicio.coleccionAntetitulo",
-    "page": "inicio",
-    "group": "Qué incluyen",
-    "label": "Texto sobre el título de la colección",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(3) > div > div",
-    "default": "Catálogo exclusivo"
-  },
-  {
-    "id": "inicio.coleccionTitulo",
-    "page": "inicio",
-    "group": "Qué incluyen",
-    "label": "Título de la colección",
-    "kind": "text",
-    "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(3) > div > h3",
-    "default": "Descubre la"
-  },
-  {
-    "id": "inicio.coleccionDestacado",
-    "page": "inicio",
-    "group": "Qué incluyen",
-    "label": "Parte destacada del título",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(3) > div > h3 > span",
-    "default": "Colección de Lujo"
-  },
-  {
-    "id": "inicio.coleccionTexto",
-    "page": "inicio",
-    "group": "Qué incluyen",
-    "label": "Descripción de la colección",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(3) > div > p",
-    "default": "Explora seis diseños de boda y gala. Prueba el sobre animado de Perla & Nácar o elige otro modelo para personalizar con tus fotos y los datos de tu evento."
-  },
-  {
-    "id": "inicio.coleccionBoton",
-    "page": "inicio",
-    "group": "Qué incluyen",
-    "label": "Botón de la colección",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(3) > a",
-    "default": "Ver colección y demos"
-  },
-  {
-    "id": "inicio.paquetesAntetitulo",
-    "page": "inicio",
-    "group": "Paquetes",
-    "label": "Texto sobre el título",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(1) > div",
-    "default": "Planes transparentes"
-  },
-  {
-    "id": "inicio.paquetesTitulo",
-    "page": "inicio",
-    "group": "Paquetes",
-    "label": "Título",
-    "kind": "text",
-    "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(1) > h2",
-    "default": "Elige el paquete"
-  },
-  {
-    "id": "inicio.paquetesDestacado",
-    "page": "inicio",
-    "group": "Paquetes",
-    "label": "Parte destacada del título",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(1) > h2 > span",
-    "default": "perfecto para ti"
-  },
-  {
-    "id": "inicio.paquetesDescripcion",
-    "page": "inicio",
-    "group": "Paquetes",
-    "label": "Descripción",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(1) > p",
-    "default": "Acompañamiento personalizado por WhatsApp y varios métodos de pago disponibles."
-  },
-  {
-    "id": "inicio.paqueteEtiqueta1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Etiqueta",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > span",
-    "default": "Esencial"
-  },
-  {
-    "id": "inicio.paquete1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Nombre del paquete",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > h3",
-    "default": "Guardar la fecha"
-  },
-  {
-    "id": "inicio.paqueteTexto1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Descripción",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > p",
-    "default": "Anuncia el gran día con elegancia y anticipación."
-  },
-  {
-    "id": "inicio.paquetePrecio1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Precio mostrado",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > div:nth-of-type(1)",
-    "default": "A consultar"
-  },
-  {
-    "id": "inicio.paqueteEntrega1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Plazo de entrega",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > div:nth-of-type(2)",
-    "default": "Entrega en 2–4 días"
-  },
-  {
-    "id": "inicio.paqueteBoton1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Texto del botón",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > a",
-    "default": "Consultar por WhatsApp"
-  },
-  {
-    "id": "inicio.paqueteMensaje1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Mensaje del botón de WhatsApp",
-    "kind": "text",
-    "mode": "data-wa",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > a",
-    "default": "Hola, me interesa el paquete Guardar la fecha."
-  },
-  {
-    "id": "inicio.paqueteIncluye1_1",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Qué incluye · punto 1",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > ul > li:nth-of-type(1)",
-    "default": "Página interactiva de Save the Date"
-  },
-  {
-    "id": "inicio.paqueteIncluye1_2",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Qué incluye · punto 2",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > ul > li:nth-of-type(2)",
-    "default": "Nombres, fecha y cuenta regresiva"
-  },
-  {
-    "id": "inicio.paqueteIncluye1_3",
-    "page": "inicio",
-    "group": "Paquete · Guardar la fecha",
-    "label": "Qué incluye · punto 3",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(1) > ul > li:nth-of-type(3)",
-    "default": "Ubicación y enlace listo para compartir"
-  },
-  {
-    "id": "inicio.paqueteEtiqueta2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Etiqueta",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > span:nth-of-type(2)",
-    "default": "Tu diseño, tu esencia"
-  },
-  {
-    "id": "inicio.paquete2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Nombre del paquete",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > h3",
-    "default": "Catálogo Personalizado"
-  },
-  {
-    "id": "inicio.paqueteTexto2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Descripción",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > p",
-    "default": "Cualquier diseño de nuestro catálogo adaptado a tus colores, música y fotos."
-  },
-  {
-    "id": "inicio.paquetePrecio2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Precio mostrado",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > div:nth-of-type(1)",
-    "default": "A consultar"
-  },
-  {
-    "id": "inicio.paqueteEntrega2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Plazo de entrega",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > div:nth-of-type(2)",
-    "default": "Entrega en 2–5 días"
-  },
-  {
-    "id": "inicio.paqueteBoton2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Texto del botón",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > a",
-    "default": "Reservar por WhatsApp"
-  },
-  {
-    "id": "inicio.paqueteMensaje2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Mensaje del botón de WhatsApp",
-    "kind": "text",
-    "mode": "data-wa",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > a",
-    "default": "Hola, quiero reservar el paquete Catálogo Personalizado."
-  },
-  {
-    "id": "inicio.paqueteIncluye2_1",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Qué incluye · punto 1",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > ul > li:nth-of-type(1)",
-    "default": "Sobre animado + música de fondo"
-  },
-  {
-    "id": "inicio.paqueteIncluye2_2",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Qué incluye · punto 2",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > ul > li:nth-of-type(2)",
-    "default": "Cuenta regresiva, mapa e itinerario"
-  },
-  {
-    "id": "inicio.paqueteIncluye2_3",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Qué incluye · punto 3",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > ul > li:nth-of-type(3)",
-    "default": "Confirmación de asistencia (lista privada o WhatsApp)"
-  },
-  {
-    "id": "inicio.paqueteIncluye2_4",
-    "page": "inicio",
-    "group": "Paquete · Catálogo Personalizado",
-    "label": "Qué incluye · punto 4",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(2) > ul > li:nth-of-type(4)",
-    "default": "Colores, tipografía y fotos personalizadas"
-  },
-  {
-    "id": "inicio.paqueteEtiqueta3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Etiqueta",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > span",
-    "default": "Exclusivo"
-  },
-  {
-    "id": "inicio.paquete3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Nombre del paquete",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > h3",
-    "default": "Diseño a Medida + Lujo"
-  },
-  {
-    "id": "inicio.paqueteTexto3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Descripción",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > p",
-    "default": "Una propuesta creada desde cero inspirada en la temática exacta de tu evento."
-  },
-  {
-    "id": "inicio.paquetePrecio3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Precio mostrado",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > div:nth-of-type(1)",
-    "default": "A consultar"
-  },
-  {
-    "id": "inicio.paqueteEntrega3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Plazo de entrega",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > div:nth-of-type(2)",
-    "default": "Entrega en 5–10 días"
-  },
-  {
-    "id": "inicio.paqueteBoton3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Texto del botón",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > a",
-    "default": "Cotizar a medida"
-  },
-  {
-    "id": "inicio.paqueteMensaje3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Mensaje del botón de WhatsApp",
-    "kind": "text",
-    "mode": "data-wa",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > a",
-    "default": "Hola, quiero cotizar una Invitación Personalizada de Lujo."
-  },
-  {
-    "id": "inicio.paqueteIncluye3_1",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Qué incluye · punto 1",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > ul > li:nth-of-type(1)",
-    "default": "Diseño 100% exclusivo y sobre con tus iniciales"
-  },
-  {
-    "id": "inicio.paqueteIncluye3_2",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Qué incluye · punto 2",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > ul > li:nth-of-type(2)",
-    "default": "Todas las secciones e idiomas opcionales"
-  },
-  {
-    "id": "inicio.paqueteIncluye3_3",
-    "page": "inicio",
-    "group": "Paquete · Diseño a Medida + Lujo",
-    "label": "Qué incluye · punto 3",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(2) > article:nth-of-type(3) > ul > li:nth-of-type(3)",
-    "default": "Animaciones a medida y revisiones prioritarias"
-  },
-  {
     "id": "inicio.cotizadorEtiqueta",
     "page": "inicio",
     "group": "Cotizador",
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1)",
+    "selector": "#cotizador .builder-box > div:nth-of-type(1) > div:nth-of-type(1)",
     "default": "Cotizador rápido"
   },
   {
@@ -1196,7 +796,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(3) > div:nth-of-type(1) > h3",
+    "selector": "#cotizador .builder-box > div:nth-of-type(1) > h3",
     "default": "Arma tu invitación ideal en 15 segundos"
   },
   {
@@ -1206,7 +806,7 @@
     "label": "Título del resumen",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(3) > div:nth-of-type(2) > h4",
+    "selector": "#cotizador .builder-box > div:nth-of-type(2) > h4",
     "default": "Tu resumen listo"
   },
   {
@@ -1216,98 +816,8 @@
     "label": "Botón para enviar la cotización",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(4) > div > div:nth-of-type(3) > div:nth-of-type(2) > a",
+    "selector": "#cotizador .builder-box > div:nth-of-type(2) > a",
     "default": "Enviar cotización por WhatsApp ↗"
-  },
-  {
-    "id": "inicio.procesoEtiqueta",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Texto sobre el título",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(1) > div",
-    "default": "Simple y acompañado"
-  },
-  {
-    "id": "inicio.procesoTitulo",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Título",
-    "kind": "text",
-    "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(1) > h2",
-    "default": "Tu invitación lista en"
-  },
-  {
-    "id": "inicio.procesoDestacado",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Parte destacada del título",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(1) > h2 > span",
-    "default": "tres pasos"
-  },
-  {
-    "id": "inicio.procesoPaso1",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Título del paso 1",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(1) > h3",
-    "default": "Elige tu modelo"
-  },
-  {
-    "id": "inicio.procesoTexto1",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Descripción del paso 1",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(1) > p",
-    "default": "Explora el catálogo interactivo o cuéntanos tu idea por WhatsApp para recomendarte el estilo ideal."
-  },
-  {
-    "id": "inicio.procesoPaso2",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Título del paso 2",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(2) > h3",
-    "default": "Envíanos tus datos"
-  },
-  {
-    "id": "inicio.procesoTexto2",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Descripción del paso 2",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(2) > p",
-    "default": "Nos compartes nombres, fecha, ubicación, música y fotos; nosotros diseñamos cada detalle por ti."
-  },
-  {
-    "id": "inicio.procesoPaso3",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Título del paso 3",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(3) > h3",
-    "default": "Comparte con todos"
-  },
-  {
-    "id": "inicio.procesoTexto3",
-    "page": "inicio",
-    "group": "Cómo funciona",
-    "label": "Descripción del paso 3",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(3) > p",
-    "default": "Recibes tu enlace exclusivo listo para enviar a tus invitados y llevar el control de asistencia."
   },
   {
     "id": "inicio.preguntasAntetitulo",
@@ -1316,7 +826,7 @@
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(1) > div",
+    "selector": "#preguntas > div > div:nth-of-type(1) > div",
     "default": "Resolvemos tus dudas"
   },
   {
@@ -1326,7 +836,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(1) > h2",
+    "selector": "#preguntas > div > div:nth-of-type(1) > h2",
     "default": "Preguntas"
   },
   {
@@ -1336,7 +846,7 @@
     "label": "Parte destacada del título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(1) > h2 > span",
+    "selector": "#preguntas > div > div:nth-of-type(1) > h2 > span",
     "default": "frecuentes"
   },
   {
@@ -1346,7 +856,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(1) > p",
+    "selector": "#preguntas > div > div:nth-of-type(1) > p",
     "default": "¿Tienes alguna consulta sobre invitaciones digitales o videohistorias animadas en 3D? Escríbenos directo."
   },
   {
@@ -1356,7 +866,7 @@
     "label": "Pregunta 1",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(1) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(1) > summary",
     "default": "¿Qué puedo personalizar en mi invitación?"
   },
   {
@@ -1366,7 +876,7 @@
     "label": "Respuesta 1",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(1) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(1) > div",
     "default": "Nombres, textos, fuente, colores, música de fondo, sobre animado, fecha, itinerario, ubicación en Google Maps, código de vestimenta, regalos y fotografías."
   },
   {
@@ -1376,7 +886,7 @@
     "label": "Pregunta 2",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(2) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(2) > summary",
     "default": "¿Cómo veo quiénes confirman asistencia?"
   },
   {
@@ -1386,7 +896,7 @@
     "label": "Respuesta 2",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(2) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(2) > div",
     "default": "Conectamos un formulario privado con su propia lista de respuestas (o confirmación directa a tu WhatsApp) para que controles quiénes asistirán en tiempo real."
   },
   {
@@ -1396,7 +906,7 @@
     "label": "Pregunta 3",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(3) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(3) > summary",
     "default": "¿Mis invitados necesitan instalar alguna aplicación?"
   },
   {
@@ -1406,7 +916,7 @@
     "label": "Respuesta 3",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(3) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(3) > div",
     "default": "No. Se abre como cualquier página web desde el navegador de su celular, tablet o computadora con un solo toque."
   },
   {
@@ -1416,7 +926,7 @@
     "label": "Pregunta 4",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(4) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(4) > summary",
     "default": "¿En qué se diferencia de hacer una tarjeta en Canva?"
   },
   {
@@ -1426,7 +936,7 @@
     "label": "Respuesta 4",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(4) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(4) > div",
     "default": "Es una experiencia web interactiva real: apertura con video y sonido, cuenta regresiva en vivo, mapa interactivo, confirmación de asistencia automática y pantalla completa, con acompañamiento personalizado."
   },
   {
@@ -1436,7 +946,7 @@
     "label": "Pregunta 5",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(5) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > summary",
     "default": "¿Qué medios de pago aceptan?"
   },
   {
@@ -1446,7 +956,7 @@
     "label": "Respuesta 5",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(5) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > div",
     "default": "Contamos con varios métodos de pago para tu comodidad. Te enviamos las opciones disponibles y la confirmación de tu reserva por WhatsApp."
   },
   {
@@ -1456,7 +966,7 @@
     "label": "Pregunta 6",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(6) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(6) > summary",
     "default": "¿Puedo contratar solo una videohistoria animada en 3D?"
   },
   {
@@ -1466,7 +976,7 @@
     "label": "Respuesta 6",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(6) > div > div:nth-of-type(2) > details:nth-of-type(6) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(6) > div",
     "default": "¡Sí! Puedes solicitar tu videohistoria animada en 3D de manera independiente o en combo con tu invitación digital."
   },
   {
@@ -1536,7 +1046,7 @@
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(7) > div > div",
+    "selector": "#contacto > div > div",
     "default": "Tu celebración merece un detalle inolvidable"
   },
   {
@@ -1546,7 +1056,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(7) > div > h2",
+    "selector": "#contacto > div > h2",
     "default": "La primera impresión de tu evento empieza aquí."
   },
   {
@@ -1556,7 +1066,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(7) > div > p",
+    "selector": "#contacto > div > p",
     "default": "Cuéntanos qué tienes en mente y diseñaremos una invitación digital o videohistoria 3D hecha a tu medida."
   },
   {
@@ -1566,7 +1076,7 @@
     "label": "Texto del botón",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(7) > div > a",
+    "selector": "#contacto > div > a",
     "default": "¡Quiero cotizar mi idea! ↗"
   },
   {
@@ -1576,7 +1086,7 @@
     "label": "Mensaje del botón de WhatsApp",
     "kind": "text",
     "mode": "data-wa",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(7) > div > a",
+    "selector": "#contacto > div > a",
     "default": "Hola, quiero cotizar mi invitación digital con N&S ATELIER."
   },
   {
