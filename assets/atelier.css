@@ -120,9 +120,10 @@
 
 .atelier-site .phone-screen {
   position: absolute;
-  inset: 3.05% 7.35% 3% 7.45%;
+  /* El video se extiende bajo el bisel para cubrir el borde curvo del marco. */
+  inset: 2.4% 6.4%;
   overflow: hidden;
-  border-radius: 12% / 5.5%;
+  border-radius: 10% / 4.5%;
   background: #211218;
 }
 
