@@ -1549,20 +1549,46 @@ body.ns-mobile-immersive .ele-petals { width: 100%; }
 body.locked .ele-petals { display: none; }
 .ele-petals > span {
   position: absolute;
-  top: -32px;
+  top: -42px;
   left: var(--ele-petal-x);
   width: var(--ele-petal-size);
-  height: calc(var(--ele-petal-size) * 1.4);
-  border-radius: 80% 32% 75% 28%;
-  background: radial-gradient(ellipse at 32% 22%,#f2e2f6,#bf91cf 65%,#8d5eaa);
+  background-repeat: no-repeat;
   opacity: 0;
   animation: ele-petal-fall var(--ele-petal-duration) linear var(--ele-petal-delay) infinite;
 }
+.ele-petals > [data-petal^="lila"] {
+  background-image: url("assets/eleganza/petalos-lila.webp");
+}
+.ele-petals > [data-petal^="perla"] {
+  background-image: url("assets/eleganza/petalos-perla.webp");
+  filter: drop-shadow(0 1px 1px #62475138);
+}
+/* Cada recorte muestra un solo pétalo de las láminas originales. */
+.ele-petals > [data-petal="lila-abierto"] {
+  aspect-ratio: 276 / 323;
+  background-size: 454.348% 388.235%;
+  background-position: 51.840% 44.468%;
+}
+.ele-petals > [data-petal="lila-curvo"] {
+  aspect-ratio: 374 / 218;
+  background-size: 335.294% 575.229%;
+  background-position: 95.000% 53.861%;
+}
+.ele-petals > [data-petal="perla-abierto"] {
+  aspect-ratio: 294 / 237;
+  background-size: 522.449% 432.068%;
+  background-position: 69.565% 96.188%;
+}
+.ele-petals > [data-petal="perla-curvo"] {
+  aspect-ratio: 307 / 200;
+  background-size: 500.326% 512.000%;
+  background-position: 64.524% 3.155%;
+}
 @keyframes ele-petal-fall {
-  0% { transform: translate3d(0,0,0) rotate(5deg); }
-  16%, 76% { opacity: .48; }
-  53% { transform: translate3d(var(--ele-petal-drift),53dvh,0) rotate(128deg); }
-  100% { transform: translate3d(0,calc(100dvh + 45px),0) rotate(270deg); }
+  0% { transform: translate3d(0,0,0) rotate(var(--ele-petal-angle)); }
+  12%, 82% { opacity: .7; }
+  52% { transform: translate3d(var(--ele-petal-drift),52dvh,0) rotate(calc(var(--ele-petal-angle) + 118deg)); }
+  100% { transform: translate3d(0,calc(100dvh + 75px),0) rotate(calc(var(--ele-petal-angle) + 280deg)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .eleganza-root .ele-image-reveal {

@@ -332,10 +332,13 @@
     const petals = document.createElement('div');
     petals.className = 'ele-petals';
     petals.setAttribute('aria-hidden','true');
+    const shapes = ['lila-abierto','perla-curvo','lila-curvo','perla-abierto'];
     for (let index = 0; index < 10; index++) {
       const petal = document.createElement('span');
+      petal.dataset.petal = shapes[index % shapes.length];
+      petal.style.setProperty('--ele-petal-angle',(index * 39 % 165 - 82) + 'deg');
       petal.style.setProperty('--ele-petal-x',(4 + index * 31 % 90) + '%');
-      petal.style.setProperty('--ele-petal-size',(7 + index % 5 * 2) + 'px');
+      petal.style.setProperty('--ele-petal-size',(15 + index % 5 * 4) + 'px');
       petal.style.setProperty('--ele-petal-delay',(-index * 1.72) + 's');
       petal.style.setProperty('--ele-petal-duration',(13 + index % 4 * 2) + 's');
       petal.style.setProperty('--ele-petal-drift',(index % 2 ? 38 : -38) + 'px');
