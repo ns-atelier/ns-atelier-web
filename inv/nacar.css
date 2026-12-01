@@ -2119,3 +2119,23 @@ body.locked .nacar-petals,
 @media (prefers-reduced-motion: reduce), print {
   .nacar-petals { display: none; }
 }
+
+/* El marco de Regalos termina donde comienza la cinta de Confirmación. */
+.nacar-root .reveal:has(+ .reveal > #rsvp) > section:has(#open-registry-btn) {
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nacar-root .nacar-schedule-pearl {
+    filter: brightness(calc(1 + var(--pearl-glow, 0) * .48))
+      drop-shadow(0 0 2px rgb(255 255 244 / var(--pearl-glow, 0)))
+      drop-shadow(0 0 7px rgb(219 166 76 / var(--pearl-glow, 0)));
+  }
+  .nacar-root .nacar-attire-shine {
+    animation: nacar-attire-light 1.8s ease-in-out both;
+  }
+  @keyframes nacar-attire-light {
+    0%, 100% { filter: drop-shadow(0 6px 6px #3c4b5d1f); }
+    48% { filter: brightness(1.13) drop-shadow(0 0 8px #fffdf5) drop-shadow(0 0 15px #dcbf816f); }
+  }
+}

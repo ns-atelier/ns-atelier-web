@@ -226,8 +226,12 @@
       run.node.replaceWith(run.ink,run.tail);
     }
     title.classList.add('nacar-heading-enter');
-    const start = performance.now();
-    const duration = Math.min(1250,Math.max(460,total * 34));
+    const hero = title.closest('#hero-content');
+    const secondName = hero && title !== hero.querySelector('h1');
+    const start = performance.now() + (secondName ? 520 : 0);
+    const duration = hero
+      ? Math.min(2600,Math.max(1400,total * 140))
+      : Math.min(1250,Math.max(460,total * 34));
     let frame = 0;
     let finished = false;
     function restore() {
@@ -241,7 +245,7 @@
       title.classList.remove('nacar-heading-enter');
     }
     function draw(now) {
-      let count = Math.floor(total * Math.min(1,(now - start) / duration));
+      let count = Math.floor(total * Math.max(0,Math.min(1,(now - start) / duration)));
       for (const run of runs) {
         const revealed = Math.max(0,count);
         run.ink.data = run.letters.slice(0,revealed).join('');
@@ -256,6 +260,53 @@
     }
     frame = requestAnimationFrame(draw);
     return restore;
+  }
+
+  function animateNacarDetails(root) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const wearing = root.querySelector('section.w-full.py-16 > div > .flex > div img');
+    if (wearing && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry])=>{
+        wearing.classList.toggle('nacar-attire-shine',entry.intersectionRatio >= .35);
+      },{threshold:[0,.35]});
+      observer.observe(wearing);
+    }
+
+    const timeline = root.querySelector('section.pt-20 .space-y-10');
+    if (!timeline) return;
+    const pearls = [...timeline.querySelectorAll(':scope > div > img')];
+    pearls.forEach(pearl=>pearl.classList.add('nacar-schedule-pearl'));
+    let frame = 0, lit;
+    function updatePearls() {
+      frame = 0;
+      if (!root.isConnected) {
+        window.removeEventListener('scroll',scheduleUpdate);
+        window.removeEventListener('resize',scheduleUpdate);
+        return;
+      }
+      const readingLine = window.innerHeight * .55;
+      const bounds = timeline.getBoundingClientRect();
+      let nearest, distance = 48;
+      if (bounds.top < readingLine + distance && bounds.bottom > readingLine - distance) {
+        for (const pearl of pearls) {
+          const rect = pearl.getBoundingClientRect();
+          const offset = Math.abs(rect.top + rect.height / 2 - readingLine);
+          if (rect.height && offset < distance) {
+            nearest = pearl;
+            distance = offset;
+          }
+        }
+      }
+      if (lit && lit !== nearest) lit.style.removeProperty('--pearl-glow');
+      if (nearest) nearest.style.setProperty('--pearl-glow',String(1 - distance / 48));
+      lit = nearest;
+    }
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updatePearls);
+    }
+    window.addEventListener('scroll',scheduleUpdate,{passive:true});
+    window.addEventListener('resize',scheduleUpdate);
+    scheduleUpdate();
   }
 
   function mountFallingPetals(root) {
@@ -316,6 +367,7 @@
       throw Error('El motor de interacciones de Nácar no está disponible.');
     window.startNacarOriginal();
     styleNacarHeadings(rv);
+    animateNacarDetails(rv);
     mountFallingPetals(root);
     // El audio ambiental original inicia con el mismo toque que abre la invitación.
     if (!media.musica) {
