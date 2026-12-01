@@ -1,15 +1,15 @@
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/instrument-serif-normal.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-normal.woff2") format("woff2");
+  font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/instrument-serif-italic.woff2") format("woff2");
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-italic.woff2") format("woff2");
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   font-display: swap;
 }
 
@@ -31,7 +31,7 @@
   --burgundy: #502035;
   --burgundy-dark: #361223;
   --line: #7b555a33;
-  --serif: "Instrument Serif", Georgia, serif;
+  --serif: "Playfair Display", Georgia, serif;
   --cinzel: "Manrope", system-ui, sans-serif;
   --sans: "Manrope", system-ui, sans-serif;
   --radius: 19px;
@@ -52,20 +52,20 @@
 
 .atelier-site .brand-text strong {
   font-family: var(--serif);
-  font-size: clamp(1.04rem, 1.8vw, 1.6rem);
-  font-weight: 400;
+  font-size: clamp(1rem, 1.42vw, 1.35rem);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: .105em;
+  letter-spacing: .095em;
 }
 
 .atelier-site .brand-text span { font-size: .68rem; }
 .atelier-site h1,
 .atelier-site h2,
 .atelier-site h3,
-.atelier-site h4 { font-weight: 400; }
+.atelier-site h4 { font-weight: 500; }
 .atelier-site .eyebrow,
 .atelier-site .footer-title { font-weight: 750; }
-.atelier-site .accent-italic { font-weight: 400; }
+.atelier-site .accent-italic { font-weight: 500; }
 .atelier-site .section-dark,
 .atelier-site .final-cta { background: #2c1a26; }
 .atelier-site .site-footer { background: #24141f; }
@@ -79,13 +79,17 @@
 
 .atelier-site .hero-grid { gap: clamp(2rem, 6vw, 5rem); }
 .atelier-site .hero h1 {
-  letter-spacing: -.018em;
-  font-size: clamp(3.35rem, 6vw, 5.8rem);
-  line-height: .97;
-  text-wrap: initial;
+  letter-spacing: -.025em;
+  font-size: clamp(2.7rem, 4.5vw, 4.45rem);
+  line-height: 1.1;
 }
 
-.atelier-site .hero-gold { color: var(--gold); }
+.atelier-site .hero-gold {
+  color: var(--gold);
+  font-size: min(.76em, 7.2cqi);
+  line-height: 1.24;
+  letter-spacing: -.014em;
+}
 .atelier-site .hero-lead { font-size: clamp(.98rem, 1.45vw, 1.1rem); }
 .atelier-site .hero-actions .btn { min-height: 48px; }
 
@@ -201,9 +205,9 @@
 }
 .atelier-site .catalog-page .section-head { max-width: 55rem; }
 .atelier-site .catalog-page .section-head h1 {
-  font-size: clamp(2.8rem, 7vw, 6.5rem);
-  line-height: .95;
-  letter-spacing: -.015em;
+  font-size: clamp(2.05rem, 5.25vw, 4.7rem);
+  line-height: 1.08;
+  letter-spacing: -.024em;
   text-wrap: balance;
 }
 
@@ -224,7 +228,7 @@
   object-fit: contain;
 }
 .atelier-site .catalog-grid .design-media-link::after { content: none; }
-.atelier-site .catalog-grid .design-body h3 { font-size: clamp(1.48rem, 3.05vw, 2.15rem); }
+.atelier-site .catalog-grid .design-body h3 { font-size: clamp(1.15rem, 2.6vw, 1.95rem); }
 .atelier-site .catalog-grid .design-body p { line-height: 1.55; }
 .atelier-site .catalog-grid .design-actions .btn { min-height: 42px; }
 
@@ -246,7 +250,7 @@
 .atelier-site a[href="https://tiktok.com/@tuusuario"] { display: none; }
 
 @media (max-width: 875px) {
-  .atelier-site .hero h1 { font-size: clamp(2.85rem, 10vw, 5.2rem); }
+  .atelier-site .hero h1 { font-size: clamp(2rem, 8.7vw, 3.9rem); }
 }
 
 @media (max-width: 600px) {
@@ -257,7 +261,7 @@
 }
 
 @media (max-width: 360px) {
-  .atelier-site .hero h1 { font-size: clamp(2.55rem, 11vw, 2.85rem); }
+  .atelier-site .hero h1 { font-size: clamp(1.8rem, 8.9vw, 2rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
