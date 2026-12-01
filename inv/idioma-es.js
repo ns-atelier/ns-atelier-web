@@ -1,3 +1,10 @@
+const invitationFonts = document.getElementById('invitationFonts');
+if (invitationFonts) {
+  const showInvitationFonts = () => { invitationFonts.media = 'all'; };
+  invitationFonts.addEventListener('load', showInvitationFonts, { once: true });
+  if (invitationFonts.sheet) showInvitationFonts();
+}
+
 // Textos de muestra y controles de las invitaciones.
 const textosInvitacionES = new Map(Object.entries({
   "Wedding Day": "Nuestra boda",

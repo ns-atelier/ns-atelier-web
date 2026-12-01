@@ -2,12 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; script-src 'self' https://script.google.com https://script.googleusercontent.com" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>N&amp;S ATELIER | Invitaciones Digitales de Lujo y Videohistorias 3D</title>
   <meta name="description" content="Invitaciones digitales interactivas con sobre animado, música, confirmación de asistencia y mapa, y videohistorias animadas 3D personalizadas." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #faf6f0;
@@ -578,8 +576,9 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
+  <link rel="stylesheet" href="assets/atelier.css?v=editorial" />
 </head>
-<body>
+<body class="atelier-site">
   <div id="scrollProgress"></div>
 
   <!-- HEADER -->
@@ -598,7 +597,7 @@
         <a href="catalogo.html">Catálogo</a>
         <a href="#paquetes">Paquetes</a>
         <a href="#preguntas">Preguntas</a>
-        <a class="header-quote" data-wa="Hola, quiero cotizar una invitación digital o videohistoria 3D con N&S ATELIER." href="#contacto">Cotizar ahora <span aria-hidden="true">↗</span></a>
+        <a class="header-quote" data-wa="Hola, quiero cotizar una invitación digital o videohistoria 3D con N&S ATELIER." href="#contacto">Cotizar ahora</a>
       </nav>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
         <svg class="menu-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
@@ -682,7 +681,7 @@
               <li><strong>Le damos vida.</strong> Diseñamos personajes inspirados en tus fotos y recreamos tus escenas.</li>
               <li><strong>Comparte tu video.</strong> Regálalo, muéstralo en tu celebración o inclúyelo en tu invitación digital.</li>
             </ol>
-            <a class="btn btn-gold" data-wa="Hola, quiero cotizar una videohistoria 3D personalizada. ¿Qué fotos y datos les envío?" href="https://wa.me/51964513429?text=Hola%2C%20quiero%20cotizar%20una%20videohistoria%203D%20personalizada.">Cotizar por WhatsApp <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-gold" data-wa="Hola, quiero cotizar una videohistoria 3D personalizada. ¿Qué fotos y datos les envío?" href="https://wa.me/51964513429?text=Hola%2C%20quiero%20cotizar%20una%20videohistoria%203D%20personalizada.">Cotizar por WhatsApp</a>
           </div>
 
           <figure class="video3d-figure reveal">
@@ -834,7 +833,7 @@
           <div class="builder-summary">
             <h4>Tu resumen listo</h4>
             <p id="bPreviewText">Selecciona tus preferencias y te responderemos por WhatsApp con el precio y muestras.</p>
-            <a class="btn btn-primary" style="width:100%" id="bSendBtn" href="#contacto" target="_blank" rel="noopener">Enviar cotización por WhatsApp ↗</a>
+            <a class="btn btn-primary" style="width:100%" id="bSendBtn" href="#contacto" target="_blank" rel="noopener">Enviar cotización por WhatsApp</a>
           </div>
         </div>
       </div>
@@ -881,7 +880,7 @@
         <div class="eyebrow" style="color:var(--gold-light)">Tu celebración merece un detalle inolvidable</div>
         <h2>La primera impresión de tu evento empieza aquí.</h2>
         <p>Cuéntanos qué tienes en mente y diseñaremos una invitación digital o videohistoria 3D hecha a tu medida.</p>
-        <a class="btn btn-light" data-wa="Hola, quiero cotizar mi invitación digital con N&S ATELIER." href="#contacto">¡Quiero cotizar mi idea! ↗</a>
+        <a class="btn btn-light" data-wa="Hola, quiero cotizar mi invitación digital con N&S ATELIER." href="#contacto">¡Quiero cotizar mi idea!</a>
       </div>
     </section>
   </main>
@@ -914,9 +913,9 @@
         <div>
           <div class="footer-title">Conversemos</div>
           <div class="footer-links">
-            <a data-wa="Hola, quiero información sobre sus invitaciones digitales." href="#contacto">WhatsApp directo ↗</a>
-            <a id="linkIg" href="https://instagram.com/tuusuario" target="_blank" rel="noopener">Instagram ↗</a>
-            <a id="linkTk" href="https://tiktok.com/@tuusuario" target="_blank" rel="noopener">TikTok ↗</a>
+            <a data-wa="Hola, quiero información sobre sus invitaciones digitales." href="#contacto">WhatsApp directo</a>
+            <a id="linkIg" href="https://instagram.com/tuusuario" target="_blank" rel="noopener">Instagram</a>
+            <a id="linkTk" href="https://tiktok.com/@tuusuario" target="_blank" rel="noopener">TikTok</a>
             <a id="linkMail" href="mailto:hola@nsatelier.pe">hola@nsatelier.pe</a>
           </div>
         </div>
@@ -935,262 +934,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script>
-    /* =====================================================================
-       CONFIGURACIÓN RÁPIDA — EDITA AQUÍ TU WHATSAPP, REDES Y PRECIOS
-    ===================================================================== */
-    const SITE_CONFIG = {
-      whatsapp: '51964513429', // Reemplaza con tu número real (ej. 51987654321)
-      instagram: 'https://instagram.com/tuusuario',
-      tiktok: 'https://tiktok.com/@tuusuario',
-      email: 'hola@nsatelier.pe',
-      precios: {
-        fecha: 'A consultar',
-        plantilla: 'A consultar',
-        personalizada: 'A consultar'
-      }
-    };
-
-    function waUrl(msg, number = SITE_CONFIG.whatsapp) {
-      return 'https://wa.me/' + number + '?text=' + encodeURIComponent(msg);
-    }
-
-    document.querySelectorAll('[data-wa]').forEach(el => {
-      el.href = waUrl(el.dataset.wa, el.dataset.waNumber);
-      el.target = '_blank';
-      el.rel = 'noopener noreferrer';
-    });
-    window.consultarPanel({tipo:'contacto'}).then(res => {
-      if (!/^[1-9]\d{7,14}$/.test(res.whatsapp)) return;
-      SITE_CONFIG.whatsapp = res.whatsapp;
-      document.querySelectorAll('[data-wa]').forEach(el => el.href = waUrl(el.dataset.wa, el.dataset.waNumber));
-      updateBuilder();
-    }).catch(() => {});
-    document.querySelectorAll('[data-price]').forEach(el => {
-      const k = el.dataset.price;
-      if (SITE_CONFIG.precios[k]) el.textContent = SITE_CONFIG.precios[k];
-    });
-    document.getElementById('linkIg').href = SITE_CONFIG.instagram;
-    document.getElementById('linkTk').href = SITE_CONFIG.tiktok;
-    const mail = document.getElementById('linkMail');
-    mail.href = 'mailto:' + SITE_CONFIG.email;
-    mail.textContent = SITE_CONFIG.email;
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    // Menú móvil
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
-    function setMobileMenu(open) {
-      mainNav.classList.toggle('open', open);
-      menuToggle.setAttribute('aria-expanded', String(open));
-      menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-    }
-    menuToggle.addEventListener('click', () => setMobileMenu(!mainNav.classList.contains('open')));
-    mainNav.addEventListener('click', event => {
-      if (event.target.closest('a')) setMobileMenu(false);
-    });
-    document.addEventListener('click', event => {
-      if (!event.target.closest('.site-header') && mainNav.classList.contains('open')) setMobileMenu(false);
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && mainNav.classList.contains('open')) {
-        setMobileMenu(false);
-        menuToggle.focus();
-      }
-    });
-
-    // Barra de progreso de scroll
-    window.addEventListener('scroll', () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
-      document.getElementById('scrollProgress').style.width = pct + '%';
-    }, { passive: true });
-
-    const goldPhrases = {
-      inicio: ['para recuerdos eternos.', 'para días inolvidables.', 'para momentos especiales.'],
-      videohistorias: ['una película.']
-    };
-
-    function animateGoldPhrase(phrase) {
-      const original = phrase.querySelector('.typed-original');
-      const defaults = goldPhrases[phrase.dataset.typing];
-      const getPhrases = () => (original.dataset.webPhrase ? [original.dataset.webPhrase, ...defaults.slice(1)] : defaults).map(text => Array.from(text));
-      let phrases = getPhrases();
-      let override = original.dataset.webPhrase;
-      const output = document.createElement('span');
-      output.className = 'typed-output';
-      output.setAttribute('aria-hidden', 'true');
-      phrase.append(output);
-
-      let phraseIndex = 0;
-      let length = 0;
-      let deleting = false;
-      let visible = false;
-      let timer;
-
-      function step() {
-        if (override !== original.dataset.webPhrase) {
-          override = original.dataset.webPhrase;
-          phrases = getPhrases();
-          phraseIndex = 0;
-          length = 0;
-          deleting = false;
-        }
-        const current = phrases[phraseIndex];
-        length += deleting ? -1 : 1;
-        output.textContent = current.slice(0, length).join('');
-        let delay = deleting ? 34 : 65;
-        if (!deleting && length === current.length) {
-          deleting = true;
-          delay = 1900;
-        } else if (deleting && length === 0) {
-          deleting = false;
-          phraseIndex = (phraseIndex + 1) % phrases.length;
-          delay = 300;
-        }
-        timer = setTimeout(step, delay);
-      }
-
-      function syncTyping() {
-        clearTimeout(timer);
-        if (visible && !document.hidden) {
-          phrase.classList.add('is-typing');
-          timer = setTimeout(step, 250);
-        }
-      }
-
-      const observer = new IntersectionObserver(([entry]) => {
-        if (visible === entry.isIntersecting) return;
-        visible = entry.isIntersecting;
-        syncTyping();
-      });
-      observer.observe(phrase);
-      document.addEventListener('visibilitychange', syncTyping);
-    }
-
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('[data-typing]').forEach(animateGoldPhrase);
-    }
-
-    const videoHistorias = document.getElementById('videoHistorias');
-    const videoFrame = videoHistorias?.closest('.video3d-figure');
-    // Mantener el tamaño de la muestra y adaptar el marco a los videos del panel.
-    videoHistorias?.addEventListener('loadedmetadata', () => {
-      const url = videoHistorias.currentSrc || '';
-      if (/videohistorias-actual\.(?:webm|mp4)(?:[?#]|$)/i.test(url)) return;
-      if (!videoFrame || !videoHistorias.videoWidth || !videoHistorias.videoHeight) return;
-      const ratio = videoHistorias.videoWidth / videoHistorias.videoHeight;
-      if (ratio > 0.3 && ratio < 3) {
-        videoFrame.style.setProperty('--cine-video-ratio',
-          videoHistorias.videoWidth + ' / ' + videoHistorias.videoHeight);
-      }
-    }, { passive: true });
-    const reproducirConSonido = document.getElementById('reproducirConSonido');
-
-    const tieneObservador = 'IntersectionObserver' in window;
-    let videoVisible = false;
-    let mutedByAutoplay = false;
-
-    function videoPuedeReproducirse() {
-      return !document.hidden && (!tieneObservador || videoVisible);
-    }
-
-    function actualizarBotonSonido() {
-      reproducirConSonido.hidden = !mutedByAutoplay || !videoHistorias.muted;
-    }
-
-    async function iniciarVideohistoria() {
-      try {
-        await videoHistorias.play();
-      } catch (error) {
-        if (error.name !== 'NotAllowedError' || videoHistorias.muted || !videoPuedeReproducirse()) return;
-        mutedByAutoplay = true;
-        videoHistorias.muted = true;
-        actualizarBotonSonido();
-        try {
-          await videoHistorias.play();
-        } catch {
-          // Los controles nativos siguen disponibles si el navegador exige interacción.
-          reproducirConSonido.textContent = 'Reproducir con sonido';
-        }
-      }
-    }
-
-    videoHistorias.addEventListener('playing', () => {
-      reproducirConSonido.textContent = 'Activar sonido';
-      actualizarBotonSonido();
-      if (!videoPuedeReproducirse()) videoHistorias.pause();
-    });
-    videoHistorias.addEventListener('volumechange', actualizarBotonSonido);
-    reproducirConSonido.addEventListener('click', () => {
-      mutedByAutoplay = false;
-      videoHistorias.muted = false;
-      actualizarBotonSonido();
-      iniciarVideohistoria();
-    });
-
-    function actualizarReproduccion() {
-      if (videoPuedeReproducirse()) iniciarVideohistoria();
-      else videoHistorias.pause();
-    }
-
-    document.addEventListener('ns-web-content-updated', actualizarReproduccion);
-
-    if (tieneObservador) {
-      const umbralVisible = 0.25;
-      const observadorVideo = new IntersectionObserver(([entrada]) => {
-        const visible = entrada.isIntersecting && entrada.intersectionRatio >= umbralVisible;
-        if (visible === videoVisible) return;
-        videoVisible = visible;
-        actualizarReproduccion();
-      }, { rootMargin: '-74px 0px 0px', threshold: umbralVisible });
-      observadorVideo.observe(videoHistorias);
-      document.addEventListener('visibilitychange', actualizarReproduccion);
-    }
-
-    const invitationPreview = document.getElementById('invitationPreview');
-    const replayInvitation = document.getElementById('replayInvitation');
-    replayInvitation.hidden = false;
-    replayInvitation.addEventListener('click', () => {
-      invitationPreview.classList.remove('is-playing');
-      void invitationPreview.offsetWidth;
-      invitationPreview.classList.add('is-playing');
-    });
-
-    // Cotizador interactivo por WhatsApp
-    function updateBuilder() {
-      const ev = document.getElementById('bEvent').value;
-      const mod = document.getElementById('bModel').value;
-      const names = document.getElementById('bNames').value.trim();
-      const dt = document.getElementById('bDate').value.trim();
-      const addons = Array.from(document.querySelectorAll('.addon-pill input:checked')).map(i => i.value);
-      const summary = 'Hola N&S ATELIER, quiero cotizar una invitación para ' + ev +
-        ' con el modelo ' + mod +
-        (names ? ' (' + names + ')' : '') +
-        (dt ? ' para ' + dt : '') +
-        (addons.length ? '. Extras: ' + addons.join(', ') + '.' : '.');
-      document.getElementById('bPreviewText').textContent = summary;
-      document.getElementById('bSendBtn').href = waUrl(summary);
-    }
-    ['bEvent', 'bModel', 'bNames', 'bDate'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateBuilder);
-      document.getElementById(id).addEventListener('change', updateBuilder);
-    });
-    document.querySelectorAll('.addon-pill input').forEach(cb => cb.addEventListener('change', updateBuilder));
-    updateBuilder();
-
-    // Animaciones de aparición al hacer scroll
-    const reveals = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); } });
-      }, { threshold: .12 });
-      reveals.forEach(r => io.observe(r));
-    } else {
-      reveals.forEach(r => r.classList.add('visible'));
-    }
-
-  </script>
+  <script src="assets/inicio.js?v=atelier"></script>
   <script src="assets/web-content.js"></script>
 </body>
 </html>
