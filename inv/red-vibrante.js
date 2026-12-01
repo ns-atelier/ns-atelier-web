@@ -104,12 +104,39 @@
     const formUrl = validMedia(data.googleFormUrl);
     const number = String(data.whatsapp || '').replace(/\D/g, '');
     const isDemo = payloadType !== 'evento';
-    root.querySelector('#open-rsvp')?.addEventListener('click', () => {
+    const trigger = root.querySelector('#open-rsvp');
+    const close = root.querySelector('#close-rsvp');
+    function dismiss() {
+      modal?.classList.remove('open');
+      trigger?.focus({preventScroll:true});
+    }
+    trigger?.addEventListener('click', () => {
       if (!isDemo && formUrl) { window.open(formUrl, '_blank', 'noopener'); return; }
-      if (modal) modal.classList.add('open');
+      if (!modal) return;
+      modal.classList.add('open');
+      close?.focus({preventScroll:true});
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      root.querySelector('.rv-rsvp-hearts')?.remove();
+      const burst = document.createElement('div');
+      burst.className = 'rv-rsvp-hearts';
+      burst.setAttribute('aria-hidden', 'true');
+      const bounds = trigger.getBoundingClientRect();
+      burst.style.left = (bounds.left + bounds.width / 2) + 'px';
+      burst.style.top = (bounds.top + bounds.height / 2) + 'px';
+      [-100, -74, -49, -20, 20, 49, 74, 100].forEach((offset, index) => {
+        const heart = document.createElement('span');
+        heart.style.setProperty('--heart-x', offset + 'px');
+        heart.style.setProperty('--heart-y', (-44 - (index % 4) * 16) + 'px');
+        heart.style.animationDelay = (index * 25) + 'ms';
+        burst.append(heart);
+      });
+      root.append(burst);
+      burst.lastElementChild.addEventListener('animationend', () => burst.remove(), {once:true});
     });
-    root.querySelector('#close-rsvp')?.addEventListener('click', () => modal?.classList.remove('open'));
-    modal?.addEventListener('click', ev => { if (ev.target === modal) modal.classList.remove('open'); });
+    close?.addEventListener('click', dismiss);
+    modal?.addEventListener('click', event => { if (event.target === modal) dismiss(); });
+    modal?.addEventListener('keydown', event => { if (event.key === 'Escape') dismiss(); });
     form?.addEventListener('submit', ev => {
       ev.preventDefault();
       if (!form.reportValidity()) return;
@@ -402,7 +429,7 @@
   }
 
   window.renderRedVibrante = async function renderRedVibrante(data, template, media, payload, useDemoCalligraphy = false) {
-    const response = await fetch(window.nsSiteUrl('inv/red-vibrante-template.html?v=ritmo'), { cache: 'no-cache' });
+    const response = await fetch(window.nsSiteUrl('inv/red-vibrante-template.html?v=confirmacion'), { cache: 'no-cache' });
     if (!response.ok) throw Error('No se pudo cargar la plantilla Red Vibrante.');
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
     const node = doc.querySelector('.rv-root');

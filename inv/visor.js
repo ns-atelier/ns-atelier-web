@@ -1710,7 +1710,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=galeria-peonia','red-vibrante.js?v=galeria-peonia'],
+      'red-vibrante': ['red-vibrante.css?v=confirmacion-peonia','red-vibrante.js?v=confirmacion-peonia'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],

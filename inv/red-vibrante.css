@@ -1371,3 +1371,65 @@ body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: p
   56% { opacity: .24; transform: scale(1.06); }
   63% { opacity: .18; transform: scale(.96); }
 }
+
+/* Confirmación de asistencia */
+.rv-root :is(.rv-rsvp-section, #rsvp-modal) {
+  --rsvp-body-font: system-ui, sans-serif;
+  --rsvp-title-font: Georgia, serif;
+}
+.rv-root .rv-rsvp-section .section-title,
+.rv-root #rsvp-modal .modal-title {
+  font: 600 clamp(23px, 5.4vw, 30px)/1.2 var(--rsvp-title-font);
+}
+.rv-root .rv-rsvp-section .section-text,
+.rv-root .rv-rsvp-section #open-rsvp,
+.rv-root #rsvp-modal :is(.modal-subtitle, .field-label, .radio-option, .submit-btn, input[type="text"], .form-success) {
+  font: 400 16px/1.45 var(--rsvp-body-font);
+}
+.rv-root .rv-rsvp-section #open-rsvp,
+.rv-root #rsvp-modal :is(.field-label, .submit-btn) {
+  font-weight: 600;
+}
+.rv-root #rsvp-modal.open { transition-property: opacity; }
+.rv-root #rsvp-modal .modal-card {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rv-root #rsvp-modal .modal-close {
+  width: 44px;
+  height: 44px;
+  top: 2px;
+  right: 4px;
+}
+.rv-root .rv-rsvp-hearts {
+  position: fixed;
+  z-index: 100002;
+  pointer-events: none;
+}
+.rv-root .rv-rsvp-hearts span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: url('assets/peonia/destello-corazon.svg') center / contain no-repeat;
+  filter: drop-shadow(0 0 5px #f2c38d);
+  opacity: 0;
+  animation: rv-rsvp-heart .78s ease-out forwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rv-root #rsvp-modal.open .modal-card {
+    animation: rv-rsvp-enter .42s cubic-bezier(.2,.7,.2,1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-root #rsvp-modal { transition: none; }
+}
+@keyframes rv-rsvp-enter {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rv-rsvp-heart {
+  0% { transform: translate(-50%, -50%) scale(.4); }
+  28% { opacity: 1; }
+  100% { transform: translate(var(--heart-x), var(--heart-y)) scale(1.15); opacity: 0; }
+}
