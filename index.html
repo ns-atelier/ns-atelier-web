@@ -201,66 +201,9 @@
     .nav-links .btn-primary { color: #faf6f0; }
     .nav-links .btn-primary:hover { color: #fff; font-weight: 500; }
 
-    .phone-stage { display: grid; justify-items: center; gap: 12px; min-width: 0; }
-    .phone-frame {
-      width: min(75vw, clamp(210px, 20vw, 258px)); aspect-ratio: 9 / 17; display: grid;
-      padding: 6px; border: 1px solid #8a7866; border-radius: 31px;
-      background: #29201e; box-shadow: 0 20px 48px #563a2833;
-    }
-    .phone-screen {
-      position: relative; min-height: 0; isolation: isolate; overflow: hidden;
-      border-radius: 25px; background: radial-gradient(ellipse at 50% 25%, #fff8eb, #e6d2b1);
-    }
-    .phone-screen::after {
-      content: ''; position: absolute; top: 8px; left: 50%; width: 37px; height: 8px;
-      transform: translateX(-50%); border-radius: 20px; background: #29201e; z-index: 5;
-    }
-    .hero-envelope {
-      position: absolute; inset: auto 8% 13%; height: 38%; perspective: 600px;
-      background: #ecd9bc; box-shadow: 0 9px 20px #532f2038;
-    }
-    .hero-envelope::after {
-      content: ''; position: absolute; inset: 0; z-index: 2;
-      clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
-      background: linear-gradient(146deg, #f9eed8 49.7%, #c5a982 50%, #e6cfa9 50.4%);
-    }
-    .hero-flap {
-      position: absolute; inset: 0 0 auto; z-index: 3; height: 68%; transform-origin: top;
-      clip-path: polygon(0 0, 100% 0, 100% 8%, 50% 100%, 0 8%);
-      background: linear-gradient(#fff6e4, #ddc29a);
-    }
-    .hero-seal {
-      position: absolute; z-index: 4; top: 56%; left: 50%; translate: -50% -50%;
-      width: 38px; aspect-ratio: 1; display: grid; place-items: center;
-      border-radius: 50%; background: #6b202c; color: #fff3de; font: 13px var(--serif);
-      box-shadow: inset 0 0 0 3px #a86164, 0 3px 6px #4d251744;
-    }
-    .hero-invitation {
-      position: absolute; inset: auto 7% 6%; height: 144%; z-index: 1;
-      display: grid; place-content: center; text-align: center; color: #573a36;
-      background: #faf1e2 url('assets/hero-invitacion.webp') center / cover;
-      box-shadow: 0 5px 15px #684b3940; transform: translateY(-50%);
-    }
-    .hero-invitation p { background: #fff5e5ee; padding: 9px 12px; font: 600 clamp(21px, 2.4vw, 30px)/1 var(--serif); }
-    .hero-invitation small { display: block; margin-bottom: 5px; font: 600 9px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-    .phone-screen.is-playing .hero-flap { animation: abrir-solapa 2.7s both; }
-    .phone-screen.is-playing .hero-seal { animation: retirar-sello 2.7s both; }
-    .phone-screen.is-playing .hero-invitation { animation: sacar-tarjeta 2.7s both; }
-    @keyframes abrir-solapa { 0%, 27% { transform: rotateX(0); } 49%, 100% { transform: rotateX(-165deg); z-index: 0; } }
-    @keyframes retirar-sello { 0%, 24% { opacity: 1; } 38%, 100% { opacity: 0; transform: scale(.75); } }
-    @keyframes sacar-tarjeta { 0%, 44% { transform: translateY(38%); opacity: 0; } 49% { opacity: 1; } 86%, 100% { transform: translateY(-50%); opacity: 1; } }
-    .phone-screen:not(.is-playing) .hero-flap { transform: rotateX(-165deg); z-index: 0; }
-    .phone-screen:not(.is-playing) .hero-seal { visibility: hidden; }
-    .hero-demo-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
-    .hero-demo-actions .btn { min-height: 44px; justify-content: center; }
-    .hero-demo-actions button { font-family: inherit; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .phone-screen.is-playing .hero-flap { animation-duration: .01ms; }
-      .phone-screen.is-playing .hero-seal { animation-duration: .01ms; }
-      .phone-screen.is-playing .hero-invitation { animation-duration: .01ms; }
-      #replayInvitation { display: none; }
     }
 
     .marquee-strip {
@@ -576,7 +519,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=playfair" />
+  <link rel="stylesheet" href="assets/atelier.css?v=celular-portada" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -615,24 +558,30 @@
           <h1>Invitaciones digitales y videohistorias 3D <span class="hero-gold typed-gold" data-typing="inicio"><span class="typed-original">para recuerdos eternos.</span></span></h1>
           <p class="hero-lead">Abre un sobre animado y descubre una invitación con música, mapa y confirmación de asistencia. Personalizamos cada diseño con tu historia.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="catalogo.html">Explorar invitaciones</a>
-            <a class="btn btn-outline" href="#video3d">Ver videohistorias 3D</a>
+            <a class="btn btn-primary" href="catalogo.html">Ver diseños</a>
+            <a class="btn btn-outline" href="inv/?demo=peonia-carmesi">Probar esta demo</a>
           </div>
         </div>
 
         <div class="phone-stage">
-          <div class="phone-frame" aria-hidden="true">
-            <div class="phone-screen is-playing" id="invitationPreview">
-              <div class="hero-envelope">
-                <div class="hero-flap"></div>
-                <span class="hero-seal">N&amp;S</span>
-                <div class="hero-invitation"><p><small>Nuestra boda</small>Amelia &amp; Gabriel</p></div>
-              </div>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <video id="heroPreviewVideo" muted playsinline loop preload="metadata"
+                poster="assets/portada/peonia-poster.webp"
+                aria-label="Demostración de la invitación Peonía Carmesí">
+                <source src="assets/portada/peonia-demostracion.webm" type="video/webm">
+                <source src="assets/portada/peonia-demostracion.mp4" type="video/mp4">
+              </video>
             </div>
-          </div>
-          <div class="hero-demo-actions">
-            <button class="btn btn-outline btn-sm" id="replayInvitation" type="button" hidden>Repetir apertura</button>
-            <a class="btn btn-primary btn-sm" href="inv/?demo=vitral-floral">Ver invitación completa</a>
+            <img class="phone-bezel" src="assets/portada/marco-celular.webp"
+              width="680" height="1341" decoding="async" alt="">
+            <button class="phone-playback" type="button" aria-controls="heroPreviewVideo"
+              aria-label="Reproducir vista previa" hidden>
+              <span class="phone-playback-icon" aria-hidden="true">
+                <svg data-play viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg data-pause viewBox="0 0 24 24" fill="currentColor"><path d="M8 6h3v12H8zm5 0h3v12h-3z"/></svg>
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -934,7 +883,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=atelier"></script>
+  <script src="assets/inicio.js?v=celular-portada"></script>
   <script src="assets/web-content.js"></script>
 </body>
 </html>

@@ -74,10 +74,10 @@
 
 .atelier-site .hero {
   background: radial-gradient(ellipse at 20% 5%, #fefbf7, transparent 70%), #f4ebe6;
-  padding-block: clamp(2rem, 6.3vw, 6rem);
+  padding-block: clamp(2rem, 4.3vw, 4.6rem);
 }
 
-.atelier-site .hero-grid { gap: clamp(2rem, 6vw, 5rem); }
+.atelier-site .hero-grid { gap: clamp(1.5rem, 5.5vw, 5rem); }
 .atelier-site .hero h1 {
   letter-spacing: -.025em;
   font-size: clamp(2.7rem, 4.5vw, 4.45rem);
@@ -96,50 +96,87 @@
 .atelier-site .phone-stage {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  min-height: clamp(420px, 43vw, 555px);
-  align-content: center;
-  gap: 22px;
-  padding: 28px 16px;
-  border: 1px solid #684557;
-  border-radius: var(--radius);
-  background: radial-gradient(ellipse at 50% 42%, #755066 0%, #47273b 55%, #301927 92%);
-  box-shadow: 0 17px 38px #33141d32;
+  display: grid;
+  place-items: center;
+  min-width: 0;
 }
 
-.atelier-site .phone-stage::before,
-.atelier-site .phone-stage::after {
+.atelier-site .phone-stage::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 18px 17% 20%;
-  border: 1px solid #e6c09749;
-  border-radius: 48% 48% 0 0;
+  inset: 6% 1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #a1647740, transparent 72%);
   pointer-events: none;
 }
 
-.atelier-site .phone-stage::after {
-  inset: 26px 20% 21.5%;
-  border-color: #e6c09726;
-}
-
 .atelier-site .phone-frame {
-  width: clamp(11rem, 17vw, 14.4rem);
-  box-shadow: 0 17px 38px #170813ac;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, clamp(13rem, 21vw, 18.2rem));
+  aspect-ratio: 680 / 1341;
 }
 
-.atelier-site .phone-stage .btn-primary {
-  color: #3a202d;
-  background: #f7e8dc;
-  border-color: #e4c1aa;
-  box-shadow: none;
+.atelier-site .phone-screen {
+  position: absolute;
+  inset: 3.52% 8.2% 3.2% 8.4%;
+  overflow: hidden;
+  border-radius: 16% / 8%;
+  background: #211218;
 }
 
-.atelier-site .phone-stage .btn-outline {
-  background: #2f1728;
-  color: #fff3ea;
-  border-color: #cfae9699;
+.atelier-site .phone-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
+
+.atelier-site .phone-bezel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 9px 15px #34182352);
+  pointer-events: none;
+}
+
+.atelier-site .phone-playback {
+  position: absolute;
+  inset: auto auto 4.8% 9.7%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff5ec;
+  cursor: pointer;
+}
+
+.atelier-site .phone-playback[hidden],
+.atelier-site .phone-playback [data-pause],
+.atelier-site .phone-playback.is-playing [data-play] { display: none; }
+.atelier-site .phone-playback.is-playing [data-pause] { display: block; }
+.atelier-site .phone-playback:focus-visible {
+  outline: 2px solid #fff1de;
+  outline-offset: -4px;
+}
+
+.atelier-site .phone-playback-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ffe9d7a3;
+  border-radius: 50%;
+  background: #3d182ce6;
+}
+
+.atelier-site .phone-playback-icon svg { width: 14px; height: 14px; }
 
 .atelier-site .marquee-strip {
   color: #563749;
@@ -197,8 +234,7 @@
 }
 
 .atelier-site .section-dark .btn:focus-visible,
-.atelier-site .final-cta .btn:focus-visible,
-.atelier-site .phone-stage .btn:focus-visible { outline-color: #f3ceaa; }
+.atelier-site .final-cta .btn:focus-visible { outline-color: #f3ceaa; }
 
 .atelier-site .catalog-page {
   background: radial-gradient(ellipse at 50% 0, #f2e4e6, transparent 32rem), var(--bg);
@@ -250,18 +286,60 @@
 .atelier-site a[href="https://tiktok.com/@tuusuario"] { display: none; }
 
 @media (max-width: 875px) {
-  .atelier-site .hero h1 { font-size: clamp(2rem, 8.7vw, 3.9rem); }
+  .atelier-site .hero-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(1rem, 5vw, 2.8rem);
+  }
+  .atelier-site .hero h1 { font-size: clamp(1.9rem, 5.45vw, 3.2rem); }
 }
 
 @media (max-width: 600px) {
-  .atelier-site .phone-stage { min-height: 0; padding-block: 23px; }
-  .atelier-site .phone-stage .btn { font-size: .75rem; }
+  .atelier-site .hero { padding-block: 1.65rem 2rem; }
+  .atelier-site .hero-grid {
+    grid-template:
+      "title phone" auto
+      "actions phone" auto
+      "lead lead" auto
+      / minmax(0, 1.46fr) minmax(0, 1fr);
+    column-gap: clamp(10px, 3vw, 18px);
+    row-gap: 14px;
+  }
+  .atelier-site .hero-copy { display: contents; }
+  .atelier-site .hero h1 {
+    grid-area: title;
+    align-self: end;
+    margin: 0;
+    font-size: clamp(1.2rem, 5.8vw, 2rem);
+    line-height: 1.12;
+  }
+  .atelier-site .hero-gold {
+    margin-top: .28em;
+    font-size: .78em;
+    white-space: normal;
+  }
+  .atelier-site .hero-actions {
+    grid-area: actions;
+    align-self: start;
+    display: grid;
+    justify-items: start;
+    gap: 7px;
+  }
+  .atelier-site .hero-actions .btn {
+    min-height: 43px;
+    max-width: 100%;
+    padding: 7px 13px;
+    font-size: .76rem;
+  }
+  .atelier-site .hero-lead {
+    grid-area: lead;
+    max-width: 55ch;
+    margin: .25rem 0 0;
+  }
+  .atelier-site .phone-stage { grid-area: phone; }
+  .atelier-site .phone-playback { inset: auto auto 3.7% 8%; }
+  .atelier-site .phone-playback-icon { width: 24px; height: 24px; }
   .atelier-site .catalog-grid .design-body > p:not(.design-price) { font-size: .75rem; }
   .atelier-site .catalog-grid .design-actions .btn { font-size: .75rem; }
-}
-
-@media (max-width: 360px) {
-  .atelier-site .hero h1 { font-size: clamp(1.8rem, 8.9vw, 2rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

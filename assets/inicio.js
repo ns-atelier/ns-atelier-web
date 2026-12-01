@@ -213,14 +213,43 @@
       document.addEventListener('visibilitychange', actualizarReproduccion);
     }
 
-    const invitationPreview = document.getElementById('invitationPreview');
-    const replayInvitation = document.getElementById('replayInvitation');
-    replayInvitation.hidden = false;
-    replayInvitation.addEventListener('click', () => {
-      invitationPreview.classList.remove('is-playing');
-      void invitationPreview.offsetWidth;
-      invitationPreview.classList.add('is-playing');
-    });
+    const heroPreview = document.getElementById('heroPreviewVideo');
+    const previewToggle = document.querySelector('.phone-playback');
+    if (heroPreview && previewToggle) {
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let inView = !('IntersectionObserver' in window);
+      let playPreference;
+
+      function updatePreviewButton() {
+        const playing = !heroPreview.paused;
+        previewToggle.classList.toggle('is-playing', playing);
+        previewToggle.setAttribute('aria-label', playing ? 'Pausar vista previa' : 'Reproducir vista previa');
+      }
+      function syncPreview() {
+        const shouldPlay = (playPreference ?? !motion.matches) && inView && !document.hidden;
+        if (shouldPlay) heroPreview.play().catch(updatePreviewButton);
+        else heroPreview.pause();
+      }
+
+      previewToggle.hidden = false;
+      previewToggle.addEventListener('click', () => {
+        playPreference = heroPreview.paused;
+        syncPreview();
+      });
+      heroPreview.addEventListener('play', updatePreviewButton);
+      heroPreview.addEventListener('pause', updatePreviewButton);
+      heroPreview.addEventListener('error', () => { previewToggle.hidden = true; });
+      document.addEventListener('visibilitychange', syncPreview);
+      motion.addEventListener('change', syncPreview);
+      if (!inView) {
+        const observer = new IntersectionObserver(([entry]) => {
+          inView = entry.intersectionRatio >= .25;
+          syncPreview();
+        }, { rootMargin: '-74px 0px 0px', threshold: .25 });
+        observer.observe(heroPreview);
+      }
+      syncPreview();
+    }
 
     // Cotizador interactivo por WhatsApp
     function updateBuilder() {
