@@ -188,9 +188,16 @@
     footer.append(flowers);
   }
 
-  function showReveal(root) {
+  function showReveal(root, elegantEntrance) {
     const typingTargets = root.querySelectorAll('.rv-dress-title, .rv-dress-intro, .dress-row p, .rv-details-title, .rv-details-contact, .rv-details-gifts');
     typingTargets.forEach(el=>el.classList.add('rv-reveal'));
+    if (elegantEntrance) {
+      root.querySelectorAll('.section-title, .footer-flowers').forEach(el=>{
+        if (!el.closest('[data-rv-welcome]')) el.classList.add('rv-reveal');
+      });
+      root.querySelectorAll('.location-img, .dress-row img, .footer-photo-wrap, .footer-flowers')
+        .forEach(el=>el.classList.add('rv-photo-reveal'));
+    }
     const targets = root.querySelectorAll('.rv-reveal, .color-palette .swatch, .details-flowers img, .footer-photo-wrap, #countdownContainer');
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       targets.forEach(el=>el.classList.add('active'));
@@ -369,7 +376,7 @@
     // La fecha controlada por el panel es única para el texto y la cuenta regresiva.
     countdown(rv, data.fecha);
     wireRsvp(rv, data, payload.tipo);
-    showReveal(rv);
+    showReveal(rv, useDemoCalligraphy);
     revealWelcome(welcome);
     animateTimeline(q('.timeline'),media.rosaLinea);
     makeEnvelope(media);

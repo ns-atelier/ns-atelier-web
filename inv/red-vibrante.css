@@ -1207,3 +1207,34 @@ body.rv-mode { background:#66021f; }
     margin-top: -70px;
   }
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .rv-calligraphy .rv-root .rv-reveal {
+    transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+  }
+  .rv-calligraphy .rv-root .rv-reveal:not(.active) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .rv-calligraphy .rv-root .rv-reveal.active {
+    transition-duration: .95s;
+  }
+  .rv-calligraphy .rv-root .rv-photo-reveal {
+    transition: opacity 1.1s ease-out, scale 1.2s cubic-bezier(.22, .61, .36, 1);
+  }
+  .rv-calligraphy .rv-root .rv-reveal.rv-photo-reveal:not(.active),
+  .rv-calligraphy .rv-root .dress-row:not(.active) img.rv-photo-reveal {
+    opacity: 0;
+    scale: .975;
+  }
+  .rv-calligraphy .rv-root .dress-row img.rv-photo-reveal {
+    transition-delay: .12s;
+  }
+  .visual-editor .rv-calligraphy .rv-root :is(.rv-reveal, .rv-photo-reveal) {
+    opacity: 1 !important;
+    transform: none;
+    scale: none !important;
+    transition: none !important;
+  }
+}
