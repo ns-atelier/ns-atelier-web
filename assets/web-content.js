@@ -67,7 +67,9 @@
       return;
     }
     if (mode==='data-wa') {
-      el.dataset.wa=unset ? previous : value;
+      if (unset && previous===null) delete el.dataset.wa;
+      else el.dataset.wa=unset ? previous : value;
+      if (!el.matches('a[href]')) return;
       const url=new URL(el.href,document.baseURI);
       if (url.hostname==='wa.me') {
         url.searchParams.set('text',el.dataset.wa);

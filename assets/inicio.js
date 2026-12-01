@@ -17,7 +17,7 @@
       return 'https://wa.me/' + number + '?text=' + encodeURIComponent(msg);
     }
 
-    document.querySelectorAll('[data-wa]').forEach(el => {
+    document.querySelectorAll('a[data-wa]').forEach(el => {
       el.href = waUrl(el.dataset.wa, el.dataset.waNumber);
       el.target = '_blank';
       el.rel = 'noopener noreferrer';
@@ -25,8 +25,7 @@
     window.consultarPanel({tipo:'contacto'}).then(res => {
       if (!/^[1-9]\d{7,14}$/.test(res.whatsapp)) return;
       SITE_CONFIG.whatsapp = res.whatsapp;
-      document.querySelectorAll('[data-wa]').forEach(el => el.href = waUrl(el.dataset.wa, el.dataset.waNumber));
-      updateBuilder();
+      document.querySelectorAll('a[data-wa]').forEach(el => el.href = waUrl(el.dataset.wa, el.dataset.waNumber));
     }).catch(() => {});
     document.querySelectorAll('[data-price]').forEach(el => {
       const k = el.dataset.price;
@@ -262,27 +261,19 @@
       syncPreview();
     }
 
-    // Cotizador interactivo por WhatsApp
-    function updateBuilder() {
-      const ev = document.getElementById('bEvent').value;
-      const mod = document.getElementById('bModel').value;
-      const names = document.getElementById('bNames').value.trim();
-      const dt = document.getElementById('bDate').value.trim();
-      const addons = Array.from(document.querySelectorAll('.addon-pill input:checked')).map(i => i.value);
-      const summary = 'Hola N&S ATELIER, quiero cotizar una invitación para ' + ev +
-        ' con el modelo ' + mod +
-        (names ? ' (' + names + ')' : '') +
-        (dt ? ' para ' + dt : '') +
-        (addons.length ? '. Extras: ' + addons.join(', ') + '.' : '.');
-      document.getElementById('bPreviewText').textContent = summary;
-      document.getElementById('bSendBtn').href = waUrl(summary);
-    }
-    ['bEvent', 'bModel', 'bNames', 'bDate'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateBuilder);
-      document.getElementById(id).addEventListener('change', updateBuilder);
+    document.querySelectorAll('[data-quote] form').forEach(form => {
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const service = form.closest('[data-quote]').dataset.quote;
+        const greeting = form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
+        const data = new FormData(form);
+        const lines = [...new Set(data.keys())].flatMap(label => {
+          const values = data.getAll(label).map(value => value.trim()).filter(Boolean);
+          return values.length ? [label.replace(' (opcional)', '') + ': ' + values.join(', ')] : [];
+        });
+        window.open(waUrl([greeting, '', ...lines].join('\n')), '_blank', 'noopener,noreferrer');
+      });
     });
-    document.querySelectorAll('.addon-pill input').forEach(cb => cb.addEventListener('change', updateBuilder));
-    updateBuilder();
 
     // Animaciones de aparición al hacer scroll
     const reveals = document.querySelectorAll('.reveal');

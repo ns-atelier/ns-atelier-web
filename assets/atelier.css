@@ -431,3 +431,63 @@
   inset: auto 9% 4% auto;
   font-size: 11px;
 }
+
+.atelier-site .quote-invitation {
+  padding-block: 0 clamp(2rem, 5vw, 4rem);
+}
+.atelier-site .quote-invitation-inner {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.atelier-site .quote-invitation-inner > .eyebrow {
+  margin-bottom: .55rem;
+  text-align: center;
+}
+.atelier-site .quote-card {
+  color: #2d1d29;
+  border: 1px solid #c89f7478;
+  border-radius: 19px;
+  background: #fffaf4;
+  box-shadow: 0 12px 32px #2a14251a;
+}
+.atelier-site .quote-toggle {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: .8rem 1.2rem;
+  border-radius: 18px;
+  color: #fff7eb;
+  background: linear-gradient(120deg,#622d49,#35192d);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.atelier-site #video3d .quote-toggle {
+  color: #281725;
+  background: linear-gradient(120deg,#f6dfb8,#e8bd89);
+}
+.atelier-site .quote-toggle::-webkit-details-marker { display: none; }
+.atelier-site .quote-toggle::after { content: '+'; font-size: 1.3rem; }
+.atelier-site .quote-card[open] .quote-toggle { border-radius: 18px 18px 0 0; }
+.atelier-site .quote-card[open] .quote-toggle::after { content: '−'; }
+.atelier-site .quote-form { padding: clamp(14px, 3vw, 26px); }
+.atelier-site .quote-form h3 { color: #402239; font-size: clamp(1.2rem, 3vw, 1.6rem); margin-bottom: 1rem; }
+.atelier-site .quote-form .builder-field label { color: #50344a; text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.atelier-site .quote-form :is(select, input:not([type="checkbox"]), textarea) { font-size: 1rem; }
+.atelier-site .quote-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: #2d1d29;
+  font-family: inherit;
+  resize: vertical;
+}
+.atelier-site .quote-form :is(.quote-wide, .quote-extras) { grid-column: 1 / -1; }
+.atelier-site .quote-extras { border: 0; padding: 0; min-width: 0; }
+.atelier-site .quote-extras legend { color: #50344a; font-size: .8rem; font-weight: 700; }
+.atelier-site .quote-form .quote-send { margin-top: 1rem; }
+.atelier-site .quote-toggle:focus-visible { outline: 2px solid #aa784a; outline-offset: 3px; }

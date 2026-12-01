@@ -519,7 +519,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=marca-muestras" />
+  <link rel="stylesheet" href="assets/atelier.css?v=cotizadores" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -588,6 +588,87 @@
       </div>
     </section>
 
+    <!-- 3. FEATURES + ACCESO AL CATÁLOGO EN OTRA PESTAÑA -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Todo en un solo enlace</div>
+          <h2>La magia de una invitación <span class="accent-italic">interactiva</span></h2>
+          <p>Diseñada para emocionar desde el celular, sin descargar aplicaciones y con todas las herramientas para organizar tu evento.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feat-card reveal"><div class="feat-icon">✉</div><h3>Sobre animado</h3><p>Apertura cinematográfica con sello de lacre personalizado y video de bienvenida.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">♪</div><h3>Música de fondo</h3><p>Tu canción favorita suena al abrir el sobre con control flotante de pausa.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">◷</div><h3>Cuenta regresiva</h3><p>Contador animado en tiempo real hasta el día y hora exactos de tu celebración.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">✓</div><h3>Confirmación de asistencia</h3><p>Tus invitados confirman en segundos y recibes cada respuesta en tu lista privada o por WhatsApp.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">⌖</div><h3>Mapa interactivo</h3><p>Google Maps incrustado e indicaciones directas para que nadie se pierda.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">❀</div><h3>Itinerario animado</h3><p>Cronograma hora por hora con detalles botánicos que acompañan el recorrido.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">✦</div><h3>Vestimenta y regalos</h3><p>Informa el código de vestimenta y comparte tus datos de regalos, lluvia de sobres o cuentas.</p></article>
+          <article class="feat-card reveal"><div class="feat-icon">↗</div><h3>Fácil de compartir</h3><p>Un solo enlace elegante listo para enviar por WhatsApp, correo o redes sociales.</p></article>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section quote-invitation" id="cotizador">
+      <div class="container">
+        <div class="quote-invitation-inner">
+          <p class="eyebrow">Cotizador rápido</p>
+            <details class="quote-card" data-quote="una invitación digital">
+              <summary class="quote-toggle"><span>Cotizar invitación digital</span></summary>
+              <form class="quote-form">
+                <h3>Cuéntanos sobre tu invitación</h3>
+                <div class="builder-controls">
+                  <div class="builder-field">
+                    <label for="inv-evento">Tipo de evento</label>
+                    <select id="inv-evento" name="Tipo de evento" required>
+                      <option value="">Selecciona una opción</option>
+                      <option>Boda</option>
+                      <option>Compromiso</option>
+                      <option>Aniversario</option>
+                      <option>Otro</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="inv-diseno">Diseño favorito</label>
+                    <select id="inv-diseno" name="Diseño favorito">
+                      <option value="">Por definir</option>
+                      <option>Peonía Carmesí</option>
+                      <option>Nácar</option>
+                      <option>The Sacred Garden</option>
+                      <option>Otro diseño</option>
+                      <option>Quiero una recomendación</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="inv-nombres">Nombres (opcional)</label>
+                    <input id="inv-nombres" name="Nombres (opcional)" type="text" placeholder="Ej. Camila y Mateo" maxlength="100">
+                  </div>
+                  <div class="builder-field">
+                    <label for="inv-fecha">Fecha aproximada (opcional)</label>
+                    <input id="inv-fecha" name="Fecha aproximada (opcional)" type="text" placeholder="Ej. Mayo de 2027" maxlength="100">
+                  </div>
+                  <fieldset class="quote-extras">
+                    <legend>Extras</legend>
+                    <div class="addons">
+                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Sobre animado"> Sobre animado</label>
+                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Música"> Música</label>
+                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Confirmación de asistencia"> Confirmación de asistencia</label>
+                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Galería de fotos"> Galería de fotos</label>
+                    </div>
+                  </fieldset>
+                  <div class="builder-field quote-wide">
+                    <label for="inv-details">Detalles adicionales (opcional)</label>
+                    <textarea id="inv-details" name="Detalles" rows="3" maxlength="600"></textarea>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
+              </form>
+            </details>
+        </div>
+      </div>
+    </section>
+
     <div class="marquee-strip" id="cintaServicios">
       <div class="marquee-window">
         <div class="marquee-track">
@@ -631,7 +712,74 @@
               <li><strong>Le damos vida.</strong> Diseñamos personajes inspirados en tus fotos y recreamos tus escenas.</li>
               <li><strong>Comparte tu video.</strong> Regálalo, muéstralo en tu celebración o inclúyelo en tu invitación digital.</li>
             </ol>
-            <a class="btn btn-gold" data-wa="Hola, quiero cotizar una videohistoria 3D personalizada. ¿Qué fotos y datos les envío?" href="https://wa.me/51964513429?text=Hola%2C%20quiero%20cotizar%20una%20videohistoria%203D%20personalizada.">Cotizar por WhatsApp</a>
+            <details class="quote-card" data-quote="una videohistoria 3D">
+              <summary class="quote-toggle"><span>Cotizar videohistoria 3D</span></summary>
+              <form class="quote-form">
+                <h3>Cuéntanos sobre tu historia</h3>
+                <div class="builder-controls">
+                  <div class="builder-field">
+                    <label for="vid-ocasion">Ocasión</label>
+                    <select id="vid-ocasion" name="Ocasión" required>
+                      <option value="">Selecciona una opción</option>
+                      <option>Boda</option>
+                      <option>Aniversario</option>
+                      <option>Familia</option>
+                      <option>Graduación</option>
+                      <option>Viaje</option>
+                      <option>Otra</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="vid-duracion">Duración aproximada</label>
+                    <select id="vid-duracion" name="Duración aproximada">
+                      <option value="">Por definir</option>
+                      <option>30 segundos</option>
+                      <option>1 minuto</option>
+                      <option>2 minutos</option>
+                      <option>Quiero una recomendación</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="vid-formato">Formato</label>
+                    <select id="vid-formato" name="Formato">
+                      <option value="">Por definir</option>
+                      <option>Vertical</option>
+                      <option>Horizontal</option>
+                      <option>Ambos</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="vid-estilo">Estilo</label>
+                    <select id="vid-estilo" name="Estilo">
+                      <option value="">Por definir</option>
+                      <option>Romántico</option>
+                      <option>Divertido</option>
+                      <option>Nostálgico</option>
+                      <option>Elegante</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="vid-fotos">Fotos disponibles</label>
+                    <select id="vid-fotos" name="Fotos disponibles">
+                      <option value="">Por definir</option>
+                      <option>Sí, ya tengo fotos</option>
+                      <option>Tengo algunas</option>
+                      <option>Todavía no</option>
+                    </select>
+                  </div>
+                  <div class="builder-field">
+                    <label for="vid-entrega">Fecha de entrega (opcional)</label>
+                    <input id="vid-entrega" name="Fecha de entrega (opcional)" type="text" placeholder="Ej. Mayo de 2027" maxlength="100">
+                  </div>
+
+                  <div class="builder-field quote-wide">
+                    <label for="vid-details">Detalles adicionales (opcional)</label>
+                    <textarea id="vid-details" name="Detalles" rows="3" maxlength="600"></textarea>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
+              </form>
+            </details>
           </div>
 
           <figure class="video3d-figure reveal">
@@ -660,72 +808,6 @@
             <img src="assets/videohistorias/estudio-personajes-alpha.webp" width="840" height="630" loading="lazy" decoding="async" alt="Dos personajes y sus expresiones en una interfaz de animación 3D">
             <figcaption>Diseño de personajes</figcaption>
           </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. FEATURES + ACCESO AL CATÁLOGO EN OTRA PESTAÑA -->
-    <section class="section" id="funciones">
-      <div class="container">
-        <div class="section-head reveal">
-          <div class="eyebrow">Todo en un solo enlace</div>
-          <h2>La magia de una invitación <span class="accent-italic">interactiva</span></h2>
-          <p>Diseñada para emocionar desde el celular, sin descargar aplicaciones y con todas las herramientas para organizar tu evento.</p>
-        </div>
-        <div class="features-grid">
-          <article class="feat-card reveal"><div class="feat-icon">✉</div><h3>Sobre animado</h3><p>Apertura cinematográfica con sello de lacre personalizado y video de bienvenida.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">♪</div><h3>Música de fondo</h3><p>Tu canción favorita suena al abrir el sobre con control flotante de pausa.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">◷</div><h3>Cuenta regresiva</h3><p>Contador animado en tiempo real hasta el día y hora exactos de tu celebración.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">✓</div><h3>Confirmación de asistencia</h3><p>Tus invitados confirman en segundos y recibes cada respuesta en tu lista privada o por WhatsApp.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">⌖</div><h3>Mapa interactivo</h3><p>Google Maps incrustado e indicaciones directas para que nadie se pierda.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">❀</div><h3>Itinerario animado</h3><p>Cronograma hora por hora con detalles botánicos que acompañan el recorrido.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">✦</div><h3>Vestimenta y regalos</h3><p>Informa el código de vestimenta y comparte tus datos de regalos, lluvia de sobres o cuentas.</p></article>
-          <article class="feat-card reveal"><div class="feat-icon">↗</div><h3>Fácil de compartir</h3><p>Un solo enlace elegante listo para enviar por WhatsApp, correo o redes sociales.</p></article>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Cotizador -->
-    <section class="section section-soft" id="cotizador">
-      <div class="container">
-        <div class="builder-box reveal">
-          <div>
-            <div class="eyebrow">Cotizador rápido</div>
-            <h3 style="font-size:30px;margin-bottom:14px">Arma tu invitación ideal en 15 segundos</h3>
-            <div class="builder-controls">
-              <div class="builder-field">
-                <label for="bEvent">Tipo de evento</label>
-                <select id="bEvent">
-                  <option>Boda</option><option>Aniversario / Gala</option>
-                </select>
-              </div>
-              <div class="builder-field">
-                <label for="bModel">Modelo favorito</label>
-                <select id="bModel">
-                  <option>The Sacred Garden (Lujo)</option><option>Olivo &amp; Marfil</option><option>Jardín Eterno</option><option>Noche Dorada</option><option>Diseño desde cero</option>
-                </select>
-              </div>
-              <div class="builder-field">
-                <label for="bNames">Nombres (opcional)</label>
-                <input id="bNames" type="text" placeholder="Ej. Camila &amp; Mateo" />
-              </div>
-              <div class="builder-field">
-                <label for="bDate">Fecha aproximada</label>
-                <input id="bDate" type="text" placeholder="Ej. Noviembre 2026" />
-              </div>
-              <div class="addons">
-                <label class="addon-pill"><input type="checkbox" value="Sobre animado con iniciales" checked /> Sobre con iniciales</label>
-                <label class="addon-pill"><input type="checkbox" value="Confirmación de asistencia" checked /> Confirmación de asistencia</label>
-                <label class="addon-pill"><input type="checkbox" value="Videohistoria animada 3D" /> + Videohistoria 3D</label>
-              </div>
-            </div>
-          </div>
-          <div class="builder-summary">
-            <h4>Tu resumen listo</h4>
-            <p id="bPreviewText">Selecciona tus preferencias y te responderemos por WhatsApp con el precio y muestras.</p>
-            <a class="btn btn-primary" style="width:100%" id="bSendBtn" href="#contacto" target="_blank" rel="noopener">Enviar cotización por WhatsApp</a>
-          </div>
         </div>
       </div>
     </section>
@@ -810,7 +892,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=marca-muestras"></script>
-  <script src="assets/web-content.js?v=medios-publicados"></script>
+  <script src="assets/inicio.js?v=cotizadores"></script>
+  <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>

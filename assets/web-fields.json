@@ -336,7 +336,7 @@
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > p:nth-of-type(1)",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > p:nth-of-type(1)",
     "default": "Videohistorias 3D personalizadas"
   },
   {
@@ -346,7 +346,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > h2",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > h2",
     "default": "Tu historia merece"
   },
   {
@@ -356,7 +356,7 @@
     "label": "Frase animada del título",
     "kind": "text",
     "mode": "typing",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > h2 > em > span",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > h2 > em > span",
     "default": "una película."
   },
   {
@@ -366,7 +366,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > p:nth-of-type(2)",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > p:nth-of-type(2)",
     "default": "Con tus fotos reales y los lugares que significan algo para ti, creamos un video corto en animación 3D para celebrar a tus personas favoritas."
   },
   {
@@ -375,9 +375,9 @@
     "group": "Videohistorias 3D",
     "label": "Texto del botón de WhatsApp",
     "kind": "text",
-    "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > a",
-    "default": "Cotizar por WhatsApp"
+    "mode": "text",
+    "selector": "#video3d .quote-toggle span",
+    "default": "Cotizar videohistoria 3D"
   },
   {
     "id": "inicio.videoMensaje",
@@ -386,8 +386,8 @@
     "label": "Mensaje que abre WhatsApp",
     "kind": "text",
     "mode": "data-wa",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > a",
-    "default": "Hola, quiero cotizar una videohistoria 3D personalizada. ¿Qué fotos y datos les envío?"
+    "selector": "#video3d .quote-form",
+    "default": "Hola N&S ATELIER, quiero cotizar una videohistoria 3D."
   },
   {
     "id": "inicio.videoMuestra",
@@ -396,7 +396,7 @@
     "label": "Video de muestra",
     "kind": "video",
     "mode": "video",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > video",
+    "selector": "#video3d > div > div:nth-of-type(1) > figure > video",
     "default": "/inv/assets/uploads/sitio-web/20261201-220752-fc680299-video-de-edicion.mp4"
   },
   {
@@ -406,7 +406,7 @@
     "label": "Imagen inicial de Videohistorias (solo imagen)",
     "kind": "image",
     "mode": "poster",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > video",
+    "selector": "#video3d > div > div:nth-of-type(1) > figure > video",
     "default": "/inv/assets/uploads/sitio-web/20261201-220914-f58e808c-vlcsnap-2026-12-01-17h09m00s423.webp"
   },
   {
@@ -416,7 +416,7 @@
     "label": "Texto debajo del video",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > figcaption > span",
+    "selector": "#video3d > div > div:nth-of-type(1) > figure > figcaption > span",
     "default": "Del personaje a la escena animada"
   },
   {
@@ -426,7 +426,7 @@
     "label": "Duración mostrada",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > figcaption > time",
+    "selector": "#video3d > div > div:nth-of-type(1) > figure > figcaption > time",
     "default": "0:34"
   },
   {
@@ -436,7 +436,7 @@
     "label": "Imagen de bodas y aniversarios",
     "kind": "image",
     "mode": "src",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
     "default": "assets/videohistorias/escenas-pareja-alpha.webp"
   },
   {
@@ -446,7 +446,7 @@
     "label": "Descripción para accesibilidad · Bodas y aniversarios",
     "kind": "text",
     "mode": "alt",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
     "default": "Tres escenas animadas de boda, propuesta y aniversario"
   },
   {
@@ -456,7 +456,7 @@
     "label": "Pie de imagen · Bodas y aniversarios",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(1) > figcaption",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > figcaption",
     "default": "Bodas, propuestas y aniversarios"
   },
   {
@@ -466,7 +466,7 @@
     "label": "Imagen de familia y viajes",
     "kind": "image",
     "mode": "src",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
     "default": "assets/videohistorias/escenas-familia-alpha.webp"
   },
   {
@@ -476,7 +476,7 @@
     "label": "Descripción para accesibilidad · Familia y viajes",
     "kind": "text",
     "mode": "alt",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
     "default": "Escenas animadas de familia, graduación y un viaje a Machu Picchu"
   },
   {
@@ -486,7 +486,7 @@
     "label": "Pie de imagen · Familia y viajes",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(2) > figcaption",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > figcaption",
     "default": "Familia, graduaciones y viajes"
   },
   {
@@ -496,7 +496,7 @@
     "label": "Imagen de diseño de personajes",
     "kind": "image",
     "mode": "src",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
     "default": "assets/videohistorias/estudio-personajes-alpha.webp"
   },
   {
@@ -506,7 +506,7 @@
     "label": "Descripción para accesibilidad · Diseño de personajes",
     "kind": "text",
     "mode": "alt",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
     "default": "Dos personajes y sus expresiones en una interfaz de animación 3D"
   },
   {
@@ -516,7 +516,7 @@
     "label": "Pie de imagen · Diseño de personajes",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(2) > figure:nth-of-type(3) > figcaption",
+    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > figcaption",
     "default": "Diseño de personajes"
   },
   {
@@ -526,7 +526,7 @@
     "label": "Título del paso 1",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(1) > strong",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(1) > strong",
     "default": "Cuéntanos tu historia."
   },
   {
@@ -536,7 +536,7 @@
     "label": "Descripción del paso 1",
     "kind": "text",
     "mode": "after",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(1)",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(1)",
     "default": "Comparte tus fotos, los lugares y los momentos que quieres incluir."
   },
   {
@@ -546,7 +546,7 @@
     "label": "Título del paso 2",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(2) > strong",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(2) > strong",
     "default": "Le damos vida."
   },
   {
@@ -556,7 +556,7 @@
     "label": "Descripción del paso 2",
     "kind": "text",
     "mode": "after",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(2)",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(2)",
     "default": "Diseñamos personajes inspirados en tus fotos y recreamos tus escenas."
   },
   {
@@ -566,7 +566,7 @@
     "label": "Título del paso 3",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(3) > strong",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(3) > strong",
     "default": "Comparte tu video."
   },
   {
@@ -576,7 +576,7 @@
     "label": "Descripción del paso 3",
     "kind": "text",
     "mode": "after",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > div > ol > li:nth-of-type(3)",
+    "selector": "#video3d > div > div:nth-of-type(1) > div > ol > li:nth-of-type(3)",
     "default": "Regálalo, muéstralo en tu celebración o inclúyelo en tu invitación digital."
   },
   {
@@ -586,7 +586,7 @@
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(1) > div",
+    "selector": "#funciones > div > div:nth-of-type(1) > div",
     "default": "Todo en un solo enlace"
   },
   {
@@ -596,7 +596,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(1) > h2",
+    "selector": "#funciones > div > div:nth-of-type(1) > h2",
     "default": "La magia de una invitación"
   },
   {
@@ -606,7 +606,7 @@
     "label": "Parte destacada del título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(1) > h2 > span",
+    "selector": "#funciones > div > div:nth-of-type(1) > h2 > span",
     "default": "interactiva"
   },
   {
@@ -616,7 +616,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(1) > p",
+    "selector": "#funciones > div > div:nth-of-type(1) > p",
     "default": "Diseñada para emocionar desde el celular, sin descargar aplicaciones y con todas las herramientas para organizar tu evento."
   },
   {
@@ -626,7 +626,7 @@
     "label": "Título · Sobre animado",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(1) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(1) > h3",
     "default": "Sobre animado"
   },
   {
@@ -636,7 +636,7 @@
     "label": "Descripción · Sobre animado",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(1) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(1) > p",
     "default": "Apertura cinematográfica con sello de lacre personalizado y video de bienvenida."
   },
   {
@@ -646,7 +646,7 @@
     "label": "Título · Música de fondo",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(2) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(2) > h3",
     "default": "Música de fondo"
   },
   {
@@ -656,7 +656,7 @@
     "label": "Descripción · Música de fondo",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(2) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(2) > p",
     "default": "Tu canción favorita suena al abrir el sobre con control flotante de pausa."
   },
   {
@@ -666,7 +666,7 @@
     "label": "Título · Cuenta regresiva",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(3) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(3) > h3",
     "default": "Cuenta regresiva"
   },
   {
@@ -676,7 +676,7 @@
     "label": "Descripción · Cuenta regresiva",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(3) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(3) > p",
     "default": "Contador animado en tiempo real hasta el día y hora exactos de tu celebración."
   },
   {
@@ -686,7 +686,7 @@
     "label": "Título · Confirmación de asistencia",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(4) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(4) > h3",
     "default": "Confirmación de asistencia"
   },
   {
@@ -696,7 +696,7 @@
     "label": "Descripción · Confirmación de asistencia",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(4) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(4) > p",
     "default": "Tus invitados confirman en segundos y recibes cada respuesta en tu lista privada o por WhatsApp."
   },
   {
@@ -706,7 +706,7 @@
     "label": "Título · Mapa interactivo",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(5) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(5) > h3",
     "default": "Mapa interactivo"
   },
   {
@@ -716,7 +716,7 @@
     "label": "Descripción · Mapa interactivo",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(5) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(5) > p",
     "default": "Google Maps incrustado e indicaciones directas para que nadie se pierda."
   },
   {
@@ -726,7 +726,7 @@
     "label": "Título · Itinerario animado",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(6) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(6) > h3",
     "default": "Itinerario animado"
   },
   {
@@ -736,7 +736,7 @@
     "label": "Descripción · Itinerario animado",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(6) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(6) > p",
     "default": "Cronograma hora por hora con detalles botánicos que acompañan el recorrido."
   },
   {
@@ -746,7 +746,7 @@
     "label": "Título · Vestimenta y regalos",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(7) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(7) > h3",
     "default": "Vestimenta y regalos"
   },
   {
@@ -756,7 +756,7 @@
     "label": "Descripción · Vestimenta y regalos",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(7) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(7) > p",
     "default": "Informa el código de vestimenta y comparte tus datos de regalos, lluvia de sobres o cuentas."
   },
   {
@@ -766,7 +766,7 @@
     "label": "Título · Fácil de compartir",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(8) > h3",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(8) > h3",
     "default": "Fácil de compartir"
   },
   {
@@ -776,7 +776,7 @@
     "label": "Descripción · Fácil de compartir",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(3) > div > div:nth-of-type(2) > article:nth-of-type(8) > p",
+    "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(8) > p",
     "default": "Un solo enlace elegante listo para enviar por WhatsApp, correo o redes sociales."
   },
   {
@@ -786,7 +786,7 @@
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "#cotizador .builder-box > div:nth-of-type(1) > div:nth-of-type(1)",
+    "selector": "#cotizador .eyebrow",
     "default": "Cotizador rápido"
   },
   {
@@ -796,18 +796,8 @@
     "label": "Título",
     "kind": "text",
     "mode": "text",
-    "selector": "#cotizador .builder-box > div:nth-of-type(1) > h3",
-    "default": "Arma tu invitación ideal en 15 segundos"
-  },
-  {
-    "id": "inicio.cotizadorResumen",
-    "page": "inicio",
-    "group": "Cotizador",
-    "label": "Título del resumen",
-    "kind": "text",
-    "mode": "text",
-    "selector": "#cotizador .builder-box > div:nth-of-type(2) > h4",
-    "default": "Tu resumen listo"
+    "selector": "#cotizador .quote-form h3",
+    "default": "Cuéntanos sobre tu invitación"
   },
   {
     "id": "inicio.cotizadorBoton",
@@ -816,8 +806,8 @@
     "label": "Botón para enviar la cotización",
     "kind": "text",
     "mode": "text",
-    "selector": "#cotizador .builder-box > div:nth-of-type(2) > a",
-    "default": "Enviar cotización por WhatsApp ↗"
+    "selector": "#cotizador .quote-send",
+    "default": "Continuar a WhatsApp"
   },
   {
     "id": "inicio.preguntasAntetitulo",
