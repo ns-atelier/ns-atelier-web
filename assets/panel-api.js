@@ -23,9 +23,27 @@ window.nsSiteUrl = (() => {
   };
 })();
 
+// El visor también se abre dentro del editor de Apps Script, donde el navegador
+// puede bloquear el service worker. Versionar los recursos del modelo con la fecha
+// de publicación del documento cubre esa primera carga y la vista previa.
+window.nsAssetUrl = (() => {
+  const build = Date.parse(document.lastModified);
+  return function nsAssetUrl(path) {
+    const url = new URL(window.nsSiteUrl(path), document.baseURI);
+    if (Number.isFinite(build)) url.searchParams.set('build', build.toString(36));
+    return url.href;
+  };
+})();
+
+if (window.top === window && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(new URL('../cache-service-worker.js', document.currentScript.src), {
+    updateViaCache: 'none'
+  }).catch(() => {});
+}
+
 window.consultarPanel = (() => {
   const API_URL = 'https://script.google.com/macros/s/AKfycbwgoS7eicCYVUPE9qB3U9k9x0YZqXgbqJd72LedJ5nLv6mLM6OPsPHh5nWFjFaL5GUs/exec';
-  return function consultarPanel(query) {
+  function requestPanel(query, timeout) {
     return new Promise((resolve, reject) => {
       const name = 'ns_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       const s = document.createElement('script');
@@ -38,11 +56,33 @@ window.consultarPanel = (() => {
         delete window[name];
         err ? reject(err) : resolve(data);
       };
-      const tm = setTimeout(() => finish(Error('Tiempo de espera agotado al conectar con el panel.')), 12000);
+      const tm = setTimeout(() => finish(Error('Tiempo de espera agotado al conectar con el panel.')), timeout);
       window[name] = data => finish(null, data);
       s.onerror = () => finish(Error('No se pudo conectar con Google Apps Script.'));
-      s.src = API_URL + (API_URL.includes('?') ? '&' : '?') + new URLSearchParams({ ...query, callback: name }).toString();
+      const url = new URL(API_URL);
+      url.search = new URLSearchParams({ ...query, nocache: '1', callback: name }).toString();
+      s.src = url.href;
       document.head.appendChild(s);
     });
+  }
+
+  return async function consultarPanel(query) {
+    const catalog = query.tipo === 'catalogo';
+    const retry = catalog || query.tipo === 'plantilla';
+    const timeout = retry ? 6500 : 12000;
+    function verify(response) {
+      if (catalog && (!response?.ok || !Array.isArray(response.items) ||
+        response.items.some(item => !item || typeof item.id !== 'string' || !/^[a-z0-9-]{3,60}$/i.test(item.id) || typeof item.nombre !== 'string'))) {
+        throw Error('La lista de demos publicadas no está disponible.');
+      }
+      return response;
+    }
+    try {
+      return verify(await requestPanel(query, timeout));
+    } catch (error) {
+      if (!retry) throw error;
+      await new Promise(resolve => setTimeout(resolve, 650));
+      return verify(await requestPanel(query, timeout));
+    }
   };
 })();

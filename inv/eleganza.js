@@ -195,7 +195,7 @@
   }
 
   window.renderEleganza=async function(data,template,media,payload){
-    const reply=await fetch(window.nsSiteUrl('inv/eleganza-template.html'),{cache:'force-cache'});
+    const reply=await fetch(window.nsSiteUrl('inv/eleganza-template.html'),{cache:'no-cache'});
     if(!reply.ok)throw Error('No se encontró la maqueta completa de Eleganza.');
     const doc=new DOMParser().parseFromString(await reply.text(),'text/html');
     const source=doc.querySelector('.eleganza-root');

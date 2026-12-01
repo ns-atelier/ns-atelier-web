@@ -117,7 +117,7 @@
     link.media='print';link.onload=()=>{link.media='all';};document.head.appendChild(link);
   }
   window.renderFresco=async function(data,template,media,payload){
-    const r=await fetch(window.nsSiteUrl('inv/fresco-template.html'),{cache:'force-cache'});
+    const r=await fetch(window.nsSiteUrl('inv/fresco-template.html'),{cache:'no-cache'});
     if(!r.ok)throw Error('No se encontró la plantilla Fresco completa.');
     const documentHTML=new DOMParser().parseFromString(await r.text(),'text/html');
     const source=documentHTML.querySelector('.fresco-root');

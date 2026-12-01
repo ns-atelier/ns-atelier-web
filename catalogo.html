@@ -683,7 +683,7 @@
   </a>
 
   <script src="assets/demo-ids.js?v=3"></script>
-  <script src="assets/panel-api.js"></script>
+  <script src="assets/panel-api.js?v=revalidar"></script>
   <script>
     const SITE_CONFIG = {
       whatsapp: '51964513429' // Reemplaza con tu número real (ej. 51987654321)
@@ -947,6 +947,7 @@
       }
     }
     catalogRetry.addEventListener('click', loadCatalog);
+    window.addEventListener('pageshow', event => { if (event.persisted) loadCatalog(); });
     loadCatalog();
 
     const reveals = document.querySelectorAll('.reveal');

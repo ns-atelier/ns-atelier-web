@@ -193,7 +193,7 @@
     link.media='print';link.onload=()=>link.media='all';document.head.append(link);
   }
   window.renderOdette=async function renderOdette(data,template,media,payload){
-    const response=await fetch(window.nsSiteUrl('inv/odette-template.html'),{cache:'force-cache'});
+    const response=await fetch(window.nsSiteUrl('inv/odette-template.html'),{cache:'no-cache'});
     if(!response.ok)throw Error('No se pudo cargar la demo Odette.');
     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
     const markup=doc.querySelector('.odette-root');

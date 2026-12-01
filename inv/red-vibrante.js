@@ -274,7 +274,7 @@
   }
 
   window.renderRedVibrante = async function renderRedVibrante(data, template, media, payload, useDemoCalligraphy = false) {
-    const response = await fetch(window.nsSiteUrl('inv/red-vibrante-template.html?v=ritmo'), { cache: 'force-cache' });
+    const response = await fetch(window.nsSiteUrl('inv/red-vibrante-template.html?v=ritmo'), { cache: 'no-cache' });
     if (!response.ok) throw Error('No se pudo cargar la plantilla Red Vibrante.');
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
     const node = doc.querySelector('.rv-root');

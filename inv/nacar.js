@@ -327,7 +327,7 @@
   }
 
   window.renderNacar=async function renderNacar(data,template,media,payload) {
-    const res=await fetch(window.nsSiteUrl('inv/nacar-template.html'),{cache:'force-cache'});
+    const res=await fetch(window.nsSiteUrl('inv/nacar-template.html'),{cache:'no-cache'});
     if(!res.ok)throw Error('No se pudo cargar el HTML de Nácar.');
     const doc=new DOMParser().parseFromString(await res.text(),'text/html');
     const markup=doc.querySelector('.nacar-root');

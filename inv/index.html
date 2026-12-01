@@ -699,7 +699,7 @@
   </div>
 
   <script src="../assets/demo-ids.js?v=3"></script>
-  <script src="../assets/panel-api.js"></script>
+  <script src="../assets/panel-api.js?v=revalidar"></script>
   <script>
     /* URL de tu Google Apps Script desplegado (termina en /exec) */
 
@@ -798,7 +798,7 @@
       if (!publishedRoutesPromise) {
         publishedRoutesPromise = window.consultarPanel({tipo:'catalogo'}).then(response=>
           response?.ok && Array.isArray(response.items) ? DEMO_REGISTRY.catalogRoutes(response.items) : new Map()
-        ).catch(()=>new Map());
+        ).catch(()=>new Map()).finally(()=>{ publishedRoutesPromise = undefined; });
       }
       return publishedRoutesPromise;
     }
@@ -2395,8 +2395,9 @@
         const node = document.createElement(index ? 'script' : 'link');
         node.onload = resolve;
         node.onerror = () => reject(Error('No se pudieron cargar los archivos del diseño. Vuelve a abrir la invitación.'));
-        if (index) node.src = path;
-        else { node.rel = 'stylesheet'; node.href = path; }
+        const url = window.nsAssetUrl('inv/' + path);
+        if (index) node.src = url;
+        else { node.rel = 'stylesheet'; node.href = url; }
         document.head.append(node);
       })));
     }
