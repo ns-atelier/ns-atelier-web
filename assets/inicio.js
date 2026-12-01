@@ -238,7 +238,12 @@
       });
       heroPreview.addEventListener('play', updatePreviewButton);
       heroPreview.addEventListener('pause', updatePreviewButton);
+      heroPreview.closest('.phone-screen').addEventListener('contextmenu', event => event.preventDefault());
       heroPreview.addEventListener('error', () => { previewToggle.hidden = true; });
+      heroPreview.addEventListener('loadedmetadata', () => {
+        previewToggle.hidden = false;
+        syncPreview();
+      });
       document.addEventListener('visibilitychange', syncPreview);
       motion.addEventListener('change', syncPreview);
       if (!inView) {

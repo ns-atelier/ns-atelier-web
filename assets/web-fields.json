@@ -220,6 +220,36 @@
     "default": "Nuestra boda"
   },
   {
+    "id": "inicio.marcoCelularPortada",
+    "page": "inicio",
+    "group": "Portada",
+    "label": "Marco del celular (WebP o PNG transparente)",
+    "kind": "image",
+    "mode": "src",
+    "selector": "#inicio .phone-bezel",
+    "default": "assets/portada/marco-lavanda.webp"
+  },
+  {
+    "id": "inicio.videoCelularPortada",
+    "page": "inicio",
+    "group": "Portada",
+    "label": "Video del celular (MP4 vertical 9:20)",
+    "kind": "video",
+    "mode": "video",
+    "selector": "#heroPreviewVideo",
+    "default": "assets/portada/peonia-portada.mp4"
+  },
+  {
+    "id": "inicio.imagenCelularPortada",
+    "page": "inicio",
+    "group": "Portada",
+    "label": "Imagen inicial del video del celular",
+    "kind": "image",
+    "mode": "poster",
+    "selector": "#heroPreviewVideo",
+    "default": "assets/portada/peonia-portada-poster.webp"
+  },
+  {
     "id": "inicio.cinta1",
     "page": "inicio",
     "group": "Cinta de servicios",

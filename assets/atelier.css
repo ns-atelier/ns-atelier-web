@@ -114,15 +114,15 @@
 .atelier-site .phone-frame {
   position: relative;
   isolation: isolate;
-  width: min(100%, clamp(13rem, 21vw, 18.2rem));
-  aspect-ratio: 680 / 1341;
+  width: min(100%, clamp(10rem, 17vw, 15.25rem));
+  aspect-ratio: 893 / 1760;
 }
 
 .atelier-site .phone-screen {
   position: absolute;
-  inset: 3.52% 8.2% 3.2% 8.4%;
+  inset: 3.05% 7.35% 3% 7.45%;
   overflow: hidden;
-  border-radius: 16% / 8%;
+  border-radius: 12% / 5.5%;
   background: #211218;
 }
 
@@ -131,6 +131,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .atelier-site .phone-bezel {
@@ -336,6 +337,7 @@
     margin: .25rem 0 0;
   }
   .atelier-site .phone-stage { grid-area: phone; }
+  .atelier-site .phone-frame { width: min(90%, 9rem); }
   .atelier-site .phone-playback { inset: auto auto 3.7% 8%; }
   .atelier-site .phone-playback-icon { width: 24px; height: 24px; }
   .atelier-site .catalog-grid .design-body > p:not(.design-price) { font-size: .75rem; }
