@@ -288,6 +288,34 @@ def switch_static_images():
             file.write_text(updated, encoding="utf-8")
             print("Referencias de imágenes optimizadas:", file.relative_to(ROOT))
 
+def update_web_media_defaults():
+    """Usa la última publicación como base del editor de los reproductores."""
+    fields_path = ROOT / "assets" / "web-fields.json"
+    content_path = ROOT / "assets" / "web-content.json"
+    if not fields_path.exists() or not content_path.exists():
+        return
+    fields = json.loads(fields_path.read_text(encoding="utf-8"))
+    published = json.loads(content_path.read_text(encoding="utf-8"))
+    media_fields = {
+        "inicio.marcoCelularPortada", "inicio.videoCelularPortada",
+        "inicio.imagenCelularPortada", "inicio.videoMuestra", "inicio.videoPortada",
+    }
+    extensions = {"image": {".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif"},
+                  "video": {".webm", ".mp4", ".m4v", ".mov", ".ogv"}}
+    changed = False
+    for field in fields:
+        value = published.get(field["id"])
+        if field["id"] not in media_fields or not isinstance(value, str) or not value:
+            continue
+        suffix = Path(re.split(r"[?#]", value, maxsplit=1)[0]).suffix.lower()
+        if suffix in extensions.get(field["kind"], set()) and field["default"] != value:
+            field["default"] = value
+            changed = True
+    if changed:
+        fields_path.write_text(json.dumps(fields, ensure_ascii=False, indent=2) + "\n",
+                               encoding="utf-8")
+
+
 if __name__ == "__main__":
     activate_video()
     optimize_published_videos()
@@ -295,4 +323,5 @@ if __name__ == "__main__":
     images_to_webp()
     audio_to_opus()
     switch_static_images()
+    update_web_media_defaults()
     print("Completado. Los originales de invitaciones permanecen disponibles.")

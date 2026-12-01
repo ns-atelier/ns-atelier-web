@@ -165,6 +165,7 @@
     }
 
     async function iniciarVideohistoria() {
+      if (!videoHistorias.hasAttribute('src') && !videoHistorias.querySelector('source[src]')) return;
       try {
         await videoHistorias.play();
       } catch (error) {
@@ -226,12 +227,12 @@
         previewToggle.setAttribute('aria-label', playing ? 'Pausar vista previa' : 'Reproducir vista previa');
       }
       function syncPreview() {
+        if (!heroPreview.currentSrc || heroPreview.error) return;
         const shouldPlay = (playPreference ?? !motion.matches) && inView && !document.hidden;
         if (shouldPlay) heroPreview.play().catch(updatePreviewButton);
         else heroPreview.pause();
       }
 
-      previewToggle.hidden = false;
       previewToggle.addEventListener('click', () => {
         playPreference = heroPreview.paused;
         syncPreview();

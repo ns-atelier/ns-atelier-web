@@ -24,10 +24,20 @@
   function targets(field) {
     return document.querySelectorAll(field.selector);
   }
+  function initialMedia() {
+    for (const node of document.querySelectorAll('[data-web-src],[data-web-poster]')) {
+      for (const attr of ['src','poster']) {
+        const url = node.getAttribute('data-web-' + attr);
+        if (url && !node.hasAttribute(attr)) {
+          node.setAttribute(attr,url);
+        }
+      }
+    }
+  }
   function snapshot(field,el) {
     const {mode}=field;
     if (mode==='video') return el.getAttribute('src');
-    if (['src','poster','href','alt','data-wa'].includes(mode)) return el.getAttribute(mode);
+    if (['src','poster','href','alt','data-wa'].includes(mode)) return el.getAttribute('data-web-' + mode) ?? el.getAttribute(mode);
     if (mode==='lead' || mode==='after') {
       const text = [...el.childNodes].filter(node=>node.nodeType===3 && node.textContent.trim());
       const node = mode==='after' ? text.at(-1) : text[0];
@@ -74,24 +84,31 @@
   }
   function apply(values) {
     for (const field of fields) {
-      const raw = Object.hasOwn(values,field.id) && typeof values[field.id] === 'string' ? values[field.id].trim() : '';
-      const value = raw ? (field.kind==='text' ? raw : resourceUrl(raw)) || undefined : undefined;
-      if (applied.get(field.id) === value) continue;
       const elements = targets(field);
+      const deferred = [...elements].some(el => el.matches('[data-web-src],[data-web-poster]'));
+      const configured = Object.hasOwn(values,field.id) && typeof values[field.id] === 'string'
+        ? values[field.id].trim() : '';
+      const raw = configured || (deferred ? field.default : '');
+      const url = field.kind === 'text' ? '' : resourceUrl(raw);
+      const mismatched = url && (
+        field.kind === 'image' && /\.(?:mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(url) ||
+        field.kind === 'video' && /\.(?:png|webp|jpe?g|gif|svg|avif)(?:[?#]|$)/i.test(url));
+      const value = (field.kind === 'text' ? raw : !mismatched && url) || undefined;
+      if (applied.get(field.id) === value) continue;
       if (!original.has(field.id)) original.set(field.id,[...elements].map(el=>snapshot(field,el)));
       elements.forEach((el,index)=>update(field,el,original.get(field.id)[index],value));
       if (value===undefined) applied.delete(field.id); else applied.set(field.id,value);
     }
+    initialMedia();
     const video=document.getElementById('videoHistorias');
     if (video && !preview) document.dispatchEvent(new Event('ns-web-content-updated'));
   }
   const settings=read('web-content.json').catch(()=>({}));
   const initialized=settings.then(async values=>{
     published=values&&typeof values==='object'&&!Array.isArray(values) ? values : {};
-    if (!preview && !Object.keys(published).length) return;
     fields=(await read('web-fields.json')).filter(field=>field.page===page);
     apply(published);
-  }).catch(error=>{if(preview)throw error;});
+  }).catch(error=>{initialMedia();if(preview)throw error;});
   if (!preview) return;
 
   // La vista previa es temporal. Solo la página padre puede mandar cambios.

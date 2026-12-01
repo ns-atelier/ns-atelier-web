@@ -227,27 +227,27 @@
     "kind": "image",
     "mode": "src",
     "selector": "#inicio .phone-bezel",
-    "default": "assets/portada/marco-lavanda.webp"
+    "default": "/inv/assets/uploads/sitio-web/20261201-224508-335bec73-mockup-de-smartphone-rojo-carmesi.webp"
   },
   {
     "id": "inicio.videoCelularPortada",
     "page": "inicio",
     "group": "Portada",
-    "label": "Video del celular (MP4 vertical 9:20)",
+    "label": "Video del celular (MP4 o WebM vertical 9:20)",
     "kind": "video",
     "mode": "video",
     "selector": "#heroPreviewVideo",
-    "default": "assets/portada/peonia-portada.mp4"
+    "default": "/inv/assets/uploads/sitio-web/20261201-224156-913043f2-whatsapp_video_2026-12-01.webm"
   },
   {
     "id": "inicio.imagenCelularPortada",
     "page": "inicio",
     "group": "Portada",
-    "label": "Imagen inicial del video del celular",
+    "label": "Imagen inicial del celular (solo imagen)",
     "kind": "image",
     "mode": "poster",
     "selector": "#heroPreviewVideo",
-    "default": "assets/portada/peonia-portada-poster.webp"
+    "default": "/inv/assets/uploads/sitio-web/20261201-224259-98312667-vlcsnap-2026-12-01-17h42m34s338.webp"
   },
   {
     "id": "inicio.cinta1",
@@ -397,17 +397,17 @@
     "kind": "video",
     "mode": "video",
     "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > video",
-    "default": "assets/videohistorias/videohistorias-actual.mp4"
+    "default": "/inv/assets/uploads/sitio-web/20261201-220752-fc680299-video-de-edicion.mp4"
   },
   {
     "id": "inicio.videoPortada",
     "page": "inicio",
     "group": "Videohistorias 3D",
-    "label": "Imagen de portada del video",
+    "label": "Imagen inicial de Videohistorias (solo imagen)",
     "kind": "image",
     "mode": "poster",
     "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(2) > div > div:nth-of-type(1) > figure > video",
-    "default": "assets/videohistorias/videohistorias-actual.webp"
+    "default": "/inv/assets/uploads/sitio-web/20261201-220914-f58e808c-vlcsnap-2026-12-01-17h09m00s423.webp"
   },
   {
     "id": "inicio.videoPie",

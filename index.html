@@ -568,12 +568,12 @@
             <div class="phone-screen">
               <video id="heroPreviewVideo" muted playsinline loop preload="metadata"
                 controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback
-                poster="assets/portada/peonia-portada-poster.webp"
+                data-web-poster="assets/portada/peonia-portada-poster.webp"
                 aria-label="Demostración de la invitación Peonía Carmesí">
-                <source src="assets/portada/peonia-portada.mp4" type="video/mp4">
+                <source data-web-src="assets/portada/peonia-portada.mp4" type="video/mp4">
               </video>
             </div>
-            <img class="phone-bezel" src="assets/portada/marco-lavanda.webp"
+            <img class="phone-bezel" data-web-src="assets/portada/marco-lavanda.webp"
               width="600" height="1183" decoding="async" draggable="false" alt="">
             <button class="phone-playback" type="button" aria-controls="heroPreviewVideo"
               aria-label="Reproducir vista previa" hidden>
@@ -635,9 +635,9 @@
 
           <figure class="video3d-figure reveal">
             <video id="videoHistorias" controls loop playsinline preload="none" width="540" height="661"
-              poster="assets/videohistorias/videohistorias-actual.webp" aria-label="Muestra de una videohistoria 3D">
-              <source src="assets/videohistorias/videohistorias-actual.webm" type="video/webm">
-              <source src="assets/videohistorias/videohistorias-actual.mp4" type="video/mp4">
+              data-web-poster="assets/videohistorias/videohistorias-actual.webp" aria-label="Muestra de una videohistoria 3D">
+              <source data-web-src="assets/videohistorias/videohistorias-actual.webm" type="video/webm">
+              <source data-web-src="assets/videohistorias/videohistorias-actual.mp4" type="video/mp4">
             </video>
             <button id="reproducirConSonido" class="btn btn-light btn-sm" type="button" hidden>Activar sonido</button>
             <figcaption><span>Del personaje a la escena animada</span><time datetime="PT34S">0:34</time></figcaption>
@@ -883,7 +883,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=marco-lavanda"></script>
-  <script src="assets/web-content.js"></script>
+  <script src="assets/inicio.js?v=medios-publicados"></script>
+  <script src="assets/web-content.js?v=medios-publicados"></script>
 </body>
 </html>
