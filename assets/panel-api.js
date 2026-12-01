@@ -43,6 +43,25 @@ if (window.top === window && 'serviceWorker' in navigator) {
 
 window.consultarPanel = (() => {
   const API_URL = 'https://script.google.com/macros/s/AKfycbwgoS7eicCYVUPE9qB3U9k9x0YZqXgbqJd72LedJ5nLv6mLM6OPsPHh5nWFjFaL5GUs/exec';
+  // Las consultas públicas no deben depender de la sesión de Google del visitante.
+  async function requestPublicPanel(query, timeout) {
+    const url = new URL(API_URL);
+    url.search = new URLSearchParams({ ...query, nocache: '1' }).toString();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (!response.ok) throw Error('No se pudo consultar el panel público.');
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function requestPanel(query, timeout) {
     return new Promise((resolve, reject) => {
       const name = 'ns_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -69,7 +88,9 @@ window.consultarPanel = (() => {
 
   return async function consultarPanel(query) {
     const catalog = query.tipo === 'catalogo';
-    const retry = catalog || query.tipo === 'plantilla';
+    const demo = query.tipo === 'plantilla';
+    const retry = catalog || demo;
+    const request = catalog || (demo && !query.preview) ? requestPublicPanel : requestPanel;
     const timeout = retry ? 22000 : 12000;
     function verify(response) {
       if (catalog && (!response?.ok || !Array.isArray(response.items) ||
@@ -79,11 +100,11 @@ window.consultarPanel = (() => {
       return response;
     }
     try {
-      return verify(await requestPanel(query, timeout));
+      return verify(await request(query, timeout));
     } catch (error) {
       if (!retry) throw error;
       await new Promise(resolve => setTimeout(resolve, 650));
-      return verify(await requestPanel(query, timeout));
+      return verify(await request(query, timeout));
     }
   };
 })();
