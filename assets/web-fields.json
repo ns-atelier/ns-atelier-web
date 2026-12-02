@@ -587,7 +587,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(1) > div",
-    "default": "Todo en un solo enlace"
+    "default": "Invitaciones digitales"
   },
   {
     "id": "inicio.funcionesTitulo",
@@ -597,7 +597,7 @@
     "kind": "text",
     "mode": "lead",
     "selector": "#funciones > div > div:nth-of-type(1) > h2",
-    "default": "La magia de una invitación"
+    "default": "Tu celebración,"
   },
   {
     "id": "inicio.funcionesDestacado",
@@ -607,7 +607,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(1) > h2 > span",
-    "default": "interactiva"
+    "default": "en un enlace"
   },
   {
     "id": "inicio.funcionesDescripcion",
@@ -617,7 +617,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(1) > p",
-    "default": "Diseñada para emocionar desde el celular, sin descargar aplicaciones y con todas las herramientas para organizar tu evento."
+    "default": "Tus invitados pueden ver los detalles, encontrar el lugar y confirmar desde su celular."
   },
   {
     "id": "inicio.beneficio1",
@@ -637,7 +637,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(1) > p",
-    "default": "Apertura cinematográfica con sello de lacre personalizado y video de bienvenida."
+    "default": "Un sello de lacre da paso a tu bienvenida en video."
   },
   {
     "id": "inicio.beneficio2",
@@ -647,7 +647,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(2) > h3",
-    "default": "Música de fondo"
+    "default": "Tu canción"
   },
   {
     "id": "inicio.beneficioTexto2",
@@ -657,7 +657,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(2) > p",
-    "default": "Tu canción favorita suena al abrir el sobre con control flotante de pausa."
+    "default": "La música empieza al abrir el sobre y se pausa con un toque."
   },
   {
     "id": "inicio.beneficio3",
@@ -677,7 +677,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(3) > p",
-    "default": "Contador animado en tiempo real hasta el día y hora exactos de tu celebración."
+    "default": "Los días y las horas que faltan para celebrar."
   },
   {
     "id": "inicio.beneficio4",
@@ -687,7 +687,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(4) > h3",
-    "default": "Confirmación de asistencia"
+    "default": "Asistencia"
   },
   {
     "id": "inicio.beneficioTexto4",
@@ -697,7 +697,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(4) > p",
-    "default": "Tus invitados confirman en segundos y recibes cada respuesta en tu lista privada o por WhatsApp."
+    "default": "Recibe confirmaciones por formulario o WhatsApp."
   },
   {
     "id": "inicio.beneficio5",
@@ -707,7 +707,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(5) > h3",
-    "default": "Mapa interactivo"
+    "default": "Cómo llegar"
   },
   {
     "id": "inicio.beneficioTexto5",
@@ -717,7 +717,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(5) > p",
-    "default": "Google Maps incrustado e indicaciones directas para que nadie se pierda."
+    "default": "Un toque abre la ruta al lugar en Google Maps."
   },
   {
     "id": "inicio.beneficio6",
@@ -727,7 +727,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(6) > h3",
-    "default": "Itinerario animado"
+    "default": "Horario del día"
   },
   {
     "id": "inicio.beneficioTexto6",
@@ -737,7 +737,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(6) > p",
-    "default": "Cronograma hora por hora con detalles botánicos que acompañan el recorrido."
+    "default": "De la ceremonia al brindis, cada momento a su hora."
   },
   {
     "id": "inicio.beneficio7",
@@ -757,7 +757,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(7) > p",
-    "default": "Informa el código de vestimenta y comparte tus datos de regalos, lluvia de sobres o cuentas."
+    "default": "Comparte qué vestir y cómo hacerte llegar un regalo."
   },
   {
     "id": "inicio.beneficio8",
@@ -767,7 +767,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(8) > h3",
-    "default": "Fácil de compartir"
+    "default": "Listo para enviar"
   },
   {
     "id": "inicio.beneficioTexto8",
@@ -777,7 +777,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "#funciones > div > div:nth-of-type(2) > article:nth-of-type(8) > p",
-    "default": "Un solo enlace elegante listo para enviar por WhatsApp, correo o redes sociales."
+    "default": "Envía tu enlace por WhatsApp, correo o redes."
   },
   {
     "id": "inicio.cotizadorEtiqueta",
