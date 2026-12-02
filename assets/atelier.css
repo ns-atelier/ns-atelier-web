@@ -3,17 +3,17 @@
    ========================================================================== */
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/instrument-serif-normal.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-normal.woff2") format("woff2");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/instrument-serif-italic.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-italic.woff2") format("woff2");
+  font-weight: 500;
   font-style: italic;
   font-display: swap;
 }
@@ -38,7 +38,7 @@
   --burgundy-dark: #340f20;
   --line: rgba(148, 101, 52, .2);
   --line-strong: rgba(148, 101, 52, .36);
-  --serif: "Instrument Serif", Georgia, serif;
+  --serif: "Playfair Display", Georgia, serif;
   --sans: "Manrope", system-ui, -apple-system, sans-serif;
   --radius: 20px;
   --shadow-sm: 0 10px 28px rgba(42, 20, 32, .055);
@@ -74,7 +74,7 @@ a { color: inherit; text-decoration: none; }
 .atelier-site h4 {
   font-family: var(--serif);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.16;
   letter-spacing: -.018em;
 }
 
@@ -136,7 +136,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0 auto clamp(2.4rem, 4.5vw, 3.6rem);
 }
 .atelier-site .section-head h2 {
-  font-size: clamp(2.25rem, 4.6vw, 3.65rem);
+  font-size: clamp(2rem, 3.6vw, 3rem);
   margin-bottom: 14px;
   text-wrap: balance;
 }
@@ -395,7 +395,7 @@ a { color: inherit; text-decoration: none; }
   container-type: inline-size;
 }
 .atelier-site .hero h1 {
-  font-size: clamp(2.9rem, 5.3vw, 5.15rem);
+  font-size: clamp(2.6rem, 4.4vw, 4.25rem);
   line-height: 1.02;
   letter-spacing: -.022em;
   margin-bottom: 22px;
@@ -455,7 +455,7 @@ a { color: inherit; text-decoration: none; }
   z-index: -1;
   inset: 4% -4%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(161, 100, 119, .24), rgba(227, 191, 145, .14) 45%, transparent 72%);
+  background: radial-gradient(ellipse, #e2c7bc 0%, #eee1d5 45%, transparent 72%);
   pointer-events: none;
 }
 .atelier-site .phone-frame {
@@ -564,7 +564,7 @@ a { color: inherit; text-decoration: none; }
 }
 .atelier-site #funciones .feat-icon svg { width: 26px; height: 26px; }
 .atelier-site .feat-card h3 {
-  font-size: 1.72rem;
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
   margin-bottom: 8px;
   color: var(--ink);
 }
@@ -572,53 +572,6 @@ a { color: inherit; text-decoration: none; }
   font-size: .9rem;
   color: var(--ink-soft);
   line-height: 1.6;
-}
-
-/* ==========================================================================
-   TU INVITACIÓN EN TRES PASOS
-   ========================================================================== */
-.atelier-site .how-section {
-  background: linear-gradient(180deg, var(--bg-soft) 0%, #f7f2eb 100%);
-  border-top: 1px solid rgba(148, 101, 52, .12);
-}
-.atelier-site .steps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-.atelier-site .step-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--gold-light);
-  border-radius: var(--radius);
-  padding: 32px 26px;
-  box-shadow: var(--shadow-sm);
-}
-.atelier-site .step-num {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 2.6rem;
-  line-height: 1;
-  color: var(--gold);
-  margin-bottom: 14px;
-}
-.atelier-site .step-card h3 {
-  font-size: 1.85rem;
-  margin-bottom: 10px;
-  color: var(--ink);
-}
-.atelier-site .step-card p {
-  font-size: .93rem;
-  color: var(--ink-soft);
-  line-height: 1.62;
-}
-.atelier-site .how-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 34px;
 }
 
 /* ==========================================================================
@@ -1251,10 +1204,10 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) {
   .atelier-site .reveal.is-observed:not(.visible, :focus-within) {
     opacity: 0;
-    translate: 0 16px;
+    translate: 0 9px;
   }
   .atelier-site .reveal.is-observed.visible {
-    animation: atelier-reveal .62s var(--ease-luxury) var(--reveal-delay, 0ms) backwards;
+    animation: atelier-reveal .52s var(--ease-luxury) var(--reveal-delay, 0ms) backwards;
   }
   .atelier-site .reveal.is-observed:focus-within { animation: none; }
   .atelier-site .hero :is(h1, .hero-lead, .hero-actions, .phone-stage) {
@@ -1283,7 +1236,7 @@ a { color: inherit; text-decoration: none; }
     pointer-events: none;
   }
   .atelier-site .feat-card,
-  .atelier-site .step-card,
+
   .atelier-site #catalogGrid .design-card {
     transition: transform .48s var(--ease-luxury), box-shadow .48s var(--ease-luxury),
       border-color .32s ease, opacity .75s var(--ease-luxury);
@@ -1335,9 +1288,9 @@ a { color: inherit; text-decoration: none; }
       transition: translate .72s var(--ease-luxury);
     }
     .atelier-site .feat-card:hover,
-    .atelier-site .step-card:hover,
+
     .atelier-site #catalogGrid .design-card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-3px);
       border-color: rgba(148, 101, 52, .45);
       box-shadow: var(--shadow-lg);
     }
@@ -1355,7 +1308,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @keyframes atelier-reveal {
-  from { opacity: 0; translate: 0 16px; }
+  from { opacity: 0; translate: 0 9px; }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes atelier-icon-in {
@@ -1411,9 +1364,9 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 720px) {
   .atelier-site .container { width: calc(100% - 28px); }
   .atelier-site .section { padding: 3.4rem 0; }
-  .atelier-site .step-card { padding: 20px 18px; }
-  .atelier-site .step-num { font-size: 2rem; margin-bottom: 8px; }
-  .atelier-site .steps-grid,
+
+
+
   .atelier-site .builder-controls { grid-template-columns: 1fr; }
   .atelier-site .video3d-grid { grid-template-columns: 1fr; gap: 24px; }
   .atelier-site .video3d-examples { grid-template-columns: 1fr; }
@@ -1461,8 +1414,8 @@ a { color: inherit; text-decoration: none; }
     grid-area: title;
     align-self: end;
     margin: 0;
-    font-size: clamp(1.55rem, 6.8vw, 2.3rem);
-    line-height: 1.06;
+    font-size: clamp(1.42rem, 5.6vw, 2rem);
+    line-height: 1.16;
   }
   .atelier-site .hero-gold {
     margin-top: .16em;
@@ -1498,7 +1451,7 @@ a { color: inherit; text-decoration: none; }
   .atelier-site #funciones .feat-card { padding: 14px 12px; border-radius: 16px; }
   .atelier-site #funciones .feat-icon { width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; }
   .atelier-site #funciones .feat-icon svg { width: 21px; height: 21px; }
-  .atelier-site #funciones .feat-card h3 { font-size: clamp(1.16rem, 4.6vw, 1.38rem); margin-bottom: 5px; }
+  .atelier-site #funciones .feat-card h3 { font-size: clamp(1rem, 4.1vw, 1.22rem); margin-bottom: 5px; }
   .atelier-site #funciones .feat-card p { font-size: .79rem; line-height: 1.46; }
   .atelier-site .video3d-figure { width: 100%; }
 }
@@ -1526,3 +1479,11 @@ a { color: inherit; text-decoration: none; }
 .atelier-site .legal-card p { color: var(--ink-soft); margin-bottom: .95rem; line-height: 1.7; }
 .atelier-site .legal-card p:last-child { margin-bottom: 0; }
 .legal-site .legal-nav a { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 8px; }
+
+@media (max-width: 380px) {
+  .atelier-site .hero-grid {
+    grid-template: "title title" auto "lead phone" auto "actions phone" auto / minmax(0, 1.45fr) minmax(0, 1fr);
+    row-gap: 14px;
+  }
+  .atelier-site .hero-lead { align-self: end; }
+}

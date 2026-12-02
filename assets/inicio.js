@@ -506,7 +506,7 @@
 
   // Animaciones editoriales escalonadas al hacer scroll
   const reveals = document.querySelectorAll('.reveal');
-  document.querySelectorAll('.features-grid, .steps-grid, .video3d-examples').forEach(group => {
+  document.querySelectorAll('.features-grid, .video3d-examples').forEach(group => {
     group.querySelectorAll(':scope > .reveal').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', Math.min(index, 5) * 55 + 'ms');
     });
