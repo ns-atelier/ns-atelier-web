@@ -560,3 +560,49 @@
   color: #634c5d;
   font-size: .86rem;
 }
+
+.wa-float {
+  position: fixed;
+  right: calc(19px + env(safe-area-inset-right, 0px));
+  bottom: calc(19px + env(safe-area-inset-bottom, 0px));
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #1f8f4e;
+  color: #fff;
+  box-shadow: 0 8px 24px #145a3b57;
+}
+
+.wa-float:hover { background: #187441; }
+.wa-float:focus-visible { outline: 2px solid #173d2a; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-float { animation: wa-heartbeat 3.6s ease-in-out infinite; }
+  .wa-float::before,
+  .wa-float::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid #1f8f4e;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: wa-ripple 3.6s ease-out infinite;
+  }
+  .wa-float::after { animation-delay: .22s; }
+}
+
+@keyframes wa-heartbeat {
+  0%, 18%, 100% { transform: scale(1); }
+  6% { transform: scale(1.10); }
+  10% { transform: scale(1); }
+  14% { transform: scale(1.06); }
+}
+
+@keyframes wa-ripple {
+  0% { opacity: .55; transform: scale(1); }
+  35%, 100% { opacity: 0; transform: scale(1.58); }
+}
