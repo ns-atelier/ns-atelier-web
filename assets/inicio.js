@@ -261,16 +261,61 @@
       syncPreview();
     }
 
+    const eventQuote = document.querySelector('#cotizador .quote-card');
+    if (eventQuote) {
+      const form = eventQuote.querySelector('form');
+      const conditionalFields = [...form.querySelectorAll('[data-show-for]')];
+      function syncQuoteQuestions() {
+        for (const field of conditionalFields) {
+          const select = document.getElementById(field.dataset.showFor);
+          field.hidden = select.value !== field.dataset.showValue;
+          field.querySelector('input').disabled = field.hidden;
+        }
+      }
+      form.addEventListener('change', syncQuoteQuestions);
+      window.addEventListener('pageshow', syncQuoteQuestions);
+      syncQuoteQuestions();
+
+      const design = document.getElementById('inv-diseno');
+      const status = document.getElementById('inv-diseno-estado');
+      let catalogRequested = false;
+      eventQuote.addEventListener('toggle', async () => {
+        if (!eventQuote.open || catalogRequested) return;
+        catalogRequested = true;
+        status.textContent = 'Cargando diseños del catálogo…';
+        try {
+          const {items} = await window.consultarPanel({tipo:'catalogo'});
+          const names = [...new Set(items.map(item => item.nombre.trim()).filter(Boolean))];
+          const recommendation = design.options[design.options.length - 1];
+          recommendation.before(...names.map(name => new Option(name, name)));
+          status.textContent = names.length ? '' : 'Todavía no hay diseños publicados.';
+        } catch {
+          catalogRequested = false;
+          status.textContent = 'No pudimos cargar los diseños. Puedes pedir una recomendación.';
+        }
+      });
+    }
+
     document.querySelectorAll('[data-quote] form').forEach(form => {
       form.addEventListener('submit', event => {
         event.preventDefault();
         const service = form.closest('[data-quote]').dataset.quote;
         const greeting = form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
         const data = new FormData(form);
-        const lines = [...new Set(data.keys())].flatMap(label => {
-          const values = data.getAll(label).map(value => value.trim()).filter(Boolean);
+        function answerLine(label, values) {
           return values.length ? [label.replace(' (opcional)', '') + ': ' + values.join(', ')] : [];
-        });
+        }
+        const sections = [...form.querySelectorAll('.quote-section')];
+        const lines = sections.length ? sections.flatMap(section => {
+          const answers = [...section.querySelectorAll('[name]')].flatMap(control => {
+            const values = data.getAll(control.name).map(value => value.trim()).filter(Boolean);
+            if (control.type === 'date' && values.length) values[0] = values[0].split('-').reverse().join('/');
+            const label = control.name.replace(/^¿|\?$/g, '');
+            return answerLine(label, values);
+          });
+          return answers.length ? ['*' + section.querySelector('legend').textContent + '*', ...answers, ''] : [];
+        }) : [...new Set(data.keys())].flatMap(label =>
+          answerLine(label, data.getAll(label).map(value => value.trim()).filter(Boolean)));
         window.open(waUrl([greeting, '', ...lines].join('\n')), '_blank', 'noopener,noreferrer');
       });
     });

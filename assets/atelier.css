@@ -491,3 +491,32 @@
 .atelier-site .quote-extras legend { color: #50344a; font-size: .8rem; font-weight: 700; }
 .atelier-site .quote-form .quote-send { margin-top: 1rem; }
 .atelier-site .quote-toggle:focus-visible { outline: 2px solid #aa784a; outline-offset: 3px; }
+
+.atelier-site .quote-guidance {
+  margin-bottom: 1.35rem;
+  color: #634c5d;
+  font-size: .91rem;
+}
+.atelier-site .quote-section {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  margin: 0 0 1.15rem;
+  border: 1px solid #d7b996;
+  border-radius: 14px;
+}
+.atelier-site .quote-section legend {
+  max-width: 100%;
+  padding: 0 .45rem;
+  color: #532740;
+  font: 700 clamp(1rem, 2vw, 1.22rem)/1.3 var(--serif);
+}
+.atelier-site .quote-section small {
+  display: block;
+  margin: 0 0 .4rem;
+  color: #624d5b;
+  line-height: 1.35;
+}
+.atelier-site .quote-section small:empty { display: none; }
+.atelier-site .quote-section small a { color: #6d2c49; text-decoration: underline; }
+.atelier-site .quote-section #inv-diseno-estado { margin: .35rem 0 0; }
+.atelier-site .quote-section [hidden] { display: none; }

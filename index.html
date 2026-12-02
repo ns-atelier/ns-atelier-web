@@ -519,7 +519,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=cotizadores" />
+  <link rel="stylesheet" href="assets/atelier.css?v=datos-evento" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -618,50 +618,179 @@
               <summary class="quote-toggle"><span>Cotizar invitación digital</span></summary>
               <form class="quote-form">
                 <h3>Cuéntanos sobre tu invitación</h3>
-                <div class="builder-controls">
-                  <div class="builder-field">
-                    <label for="inv-evento">Tipo de evento</label>
-                    <select id="inv-evento" name="Tipo de evento" required>
-                      <option value="">Selecciona una opción</option>
-                      <option>Boda</option>
-                      <option>Compromiso</option>
-                      <option>Aniversario</option>
-                      <option>Otro</option>
-                    </select>
-                  </div>
-                  <div class="builder-field">
-                    <label for="inv-diseno">Diseño favorito</label>
-                    <select id="inv-diseno" name="Diseño favorito">
-                      <option value="">Por definir</option>
-                      <option>Peonía Carmesí</option>
-                      <option>Nácar</option>
-                      <option>The Sacred Garden</option>
-                      <option>Otro diseño</option>
-                      <option>Quiero una recomendación</option>
-                    </select>
-                  </div>
-                  <div class="builder-field">
-                    <label for="inv-nombres">Nombres (opcional)</label>
-                    <input id="inv-nombres" name="Nombres (opcional)" type="text" placeholder="Ej. Camila y Mateo" maxlength="100">
-                  </div>
-                  <div class="builder-field">
-                    <label for="inv-fecha">Fecha aproximada (opcional)</label>
-                    <input id="inv-fecha" name="Fecha aproximada (opcional)" type="text" placeholder="Ej. Mayo de 2027" maxlength="100">
-                  </div>
-                  <fieldset class="quote-extras">
-                    <legend>Extras</legend>
-                    <div class="addons">
-                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Sobre animado"> Sobre animado</label>
-                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Música"> Música</label>
-                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Confirmación de asistencia"> Confirmación de asistencia</label>
-                      <label class="addon-pill"><input type="checkbox" name="Extras" value="Galería de fotos"> Galería de fotos</label>
+                <p class="quote-guidance">Completa lo que ya tengas definido. Indica el tipo de evento para empezar. El resto puedes completarlo cuando lo tengas definido.</p>
+                <fieldset class="quote-section">
+                  <legend>Datos de tu evento</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="inv-evento">Tipo de evento</label>
+                      <select id="inv-evento" name="Tipo de evento" required>
+                        <option value="">Selecciona una opción</option>
+                        <option>Boda</option>
+                        <option>Compromiso</option>
+                        <option>Aniversario</option>
+                        <option>Otro</option>
+                      </select>
                     </div>
-                  </fieldset>
-                  <div class="builder-field quote-wide">
-                    <label for="inv-details">Detalles adicionales (opcional)</label>
-                    <textarea id="inv-details" name="Detalles" rows="3" maxlength="600"></textarea>
+                    <div class="builder-field" data-show-for="inv-evento" data-show-value="Otro" hidden>
+                      <label for="inv-otro-evento">¿Qué tipo de evento es?</label>
+                      <input id="inv-otro-evento" name="¿Qué tipo de evento es?" type="text" maxlength="160" required disabled placeholder="Ej. Renovación de votos">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-nombres">Nombres de los protagonistas</label>
+                      <input id="inv-nombres" name="Nombres de los protagonistas" type="text" maxlength="160" placeholder="Ej. Camila y Mateo">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-fecha">Fecha del evento</label>
+                      <input id="inv-fecha" name="Fecha del evento" type="date">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-local">Nombre del local</label>
+                      <input id="inv-local" name="Nombre del local" type="text" maxlength="160" placeholder="Ej. Hacienda Los Olivos">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-ubicacion">Ubicación del evento</label>
+                      <input id="inv-ubicacion" name="Ubicación del evento" type="text" maxlength="160" placeholder="Dirección o enlace de Google Maps">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-programa">Programa del día</label>
+                      <small id="inv-programa-ayuda">Incluye los horarios que ya tengas definidos.</small>
+                      <textarea aria-describedby="inv-programa-ayuda" id="inv-programa" name="Programa del día" rows="3" maxlength="300"></textarea>
+                    </div>
                   </div>
-                </div>
+                </fieldset>
+                <fieldset class="quote-section">
+                  <legend>Diseño y contenido de tu invitación</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="inv-diseno">Diseño favorito</label>
+                      <small id="inv-diseno-ayuda">Puedes explorar los modelos en el <a href="catalogo.html" target="_blank" rel="noopener">catálogo</a>.</small>
+                      <select aria-describedby="inv-diseno-ayuda inv-diseno-estado" id="inv-diseno" name="Diseño favorito">
+                        <option value="">Por definir</option>
+                        <option>Quiero una recomendación</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-color">Color principal</label>
+                      <input id="inv-color" name="Color principal" type="text" maxlength="160" placeholder="Ej. Borgoña, lavanda o verde olivo">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-sobre">Sobre animado</label>
+                      <select id="inv-sobre" name="Sobre animado">
+                        <option value="">Por definir</option>
+                        <option>Sí</option>
+                        <option>No</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-musica">Música de fondo</label>
+                      <input id="inv-musica" name="Música de fondo" type="text" maxlength="160" placeholder="Nombre y artista o enlace de la canción">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-cuenta-regresiva">Cuenta regresiva</label>
+                      <small id="inv-cuenta-regresiva-ayuda">Muestra en tiempo real cuánto falta para tu evento.</small>
+                      <select aria-describedby="inv-cuenta-regresiva-ayuda" id="inv-cuenta-regresiva" name="Cuenta regresiva">
+                        <option value="">Por definir</option>
+                        <option>Sí</option>
+                        <option>No</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-confirmacion">Confirmación de asistencia</label>
+                      <select id="inv-confirmacion" name="Confirmación de asistencia">
+                        <option value="">Por definir</option>
+                        <option>Por formulario</option>
+                        <option>Por WhatsApp</option>
+                        <option>No incluir</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-galeria">Galería de fotos</label>
+                      <select id="inv-galeria" name="Galería de fotos">
+                        <option value="">Por definir</option>
+                        <option>Sí, enviaré las fotos por WhatsApp</option>
+                        <option>Sí, compartiré las fotos por Google Drive</option>
+                        <option>Otro</option>
+                        <option>No incluir</option>
+                      </select>
+                    </div>
+                    <div class="builder-field" data-show-for="inv-galeria" data-show-value="Otro" hidden>
+                      <label for="inv-otra-galeria">¿Cómo compartirás las fotos?</label>
+                      <input id="inv-otra-galeria" name="¿Cómo compartirás las fotos?" type="text" maxlength="160" required disabled placeholder="Ej. Dropbox o correo">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-regalos">¿Mostrarás datos de cuenta para regalos?</label>
+                      <small id="inv-regalos-ayuda">Aquí solo elige una opción. Los datos se coordinan después.</small>
+                      <select aria-describedby="inv-regalos-ayuda" id="inv-regalos" name="¿Mostrarás datos de cuenta para regalos?">
+                        <option value="">Por definir</option>
+                        <option>Sí</option>
+                        <option>No</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-playlist">¿Los invitados podrán sugerir canciones?</label>
+                      <small id="inv-playlist-ayuda">Recibe sugerencias para armar la lista de música de tu fiesta.</small>
+                      <select aria-describedby="inv-playlist-ayuda" id="inv-playlist" name="¿Los invitados podrán sugerir canciones?">
+                        <option value="">Por definir</option>
+                        <option>Sí</option>
+                        <option>No</option>
+                      </select>
+                    </div>
+                  </div>
+                </fieldset>
+                <fieldset class="quote-section">
+                  <legend>Información para tus invitados</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="inv-alimentos">¿Quién cubrirá los alimentos?</label>
+                      <select id="inv-alimentos" name="¿Quién cubrirá los alimentos?">
+                        <option value="">Por definir</option>
+                        <option>Los anfitriones</option>
+                        <option>Cada invitado</option>
+                        <option>Otro</option>
+                        <option>No aplica</option>
+                      </select>
+                    </div>
+                    <div class="builder-field" data-show-for="inv-alimentos" data-show-value="Otro" hidden>
+                      <label for="inv-otros-alimentos">¿Cómo se cubrirán los alimentos?</label>
+                      <input id="inv-otros-alimentos" name="¿Cómo se cubrirán los alimentos?" type="text" maxlength="160" required disabled>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-menu">Opciones del menú</label>
+                      <small id="inv-menu-ayuda">Comparte los platos u opciones que quieras anunciar.</small>
+                      <textarea aria-describedby="inv-menu-ayuda" id="inv-menu" name="Opciones del menú" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-vestimenta">Código de vestimenta</label>
+                      <select id="inv-vestimenta" name="Código de vestimenta">
+                        <option value="">Por definir</option>
+                        <option>Formal</option>
+                        <option>Semiformal</option>
+                        <option>Casual elegante</option>
+                        <option>Otro</option>
+                        <option>Sin código de vestimenta</option>
+                      </select>
+                    </div>
+                    <div class="builder-field" data-show-for="inv-vestimenta" data-show-value="Otro" hidden>
+                      <label for="inv-otra-vestimenta">¿Qué vestimenta recomiendas?</label>
+                      <input id="inv-otra-vestimenta" name="¿Qué vestimenta recomiendas?" type="text" maxlength="160" required disabled>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-alojamiento">Alojamiento recomendado</label>
+                      <small id="inv-alojamiento-ayuda">Indica hospedajes cercanos para quienes viajan desde lejos.</small>
+                      <textarea aria-describedby="inv-alojamiento-ayuda" id="inv-alojamiento" name="Alojamiento recomendado" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-transporte">Opciones de transporte</label>
+                      <small id="inv-transporte-ayuda">Describe cómo llegar al local y si habrá movilidad, recojo o estacionamiento.</small>
+                      <textarea aria-describedby="inv-transporte-ayuda" id="inv-transporte" name="Opciones de transporte" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-details">Detalles adicionales</label>
+                      <textarea id="inv-details" name="Detalles adicionales" rows="3" maxlength="300"></textarea>
+                    </div>
+                  </div>
+                </fieldset>
                 <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
               </form>
             </details>
@@ -738,6 +867,7 @@
                       <option>2 minutos</option>
                       <option>Quiero una recomendación</option>
                     </select>
+                    <small id="inv-diseno-estado" role="status"></small>
                   </div>
                   <div class="builder-field">
                     <label for="vid-formato">Formato</label>
@@ -892,7 +1022,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=cotizadores"></script>
+  <script src="assets/inicio.js?v=datos-evento"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>
