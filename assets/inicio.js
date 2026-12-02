@@ -412,6 +412,24 @@
       });
     });
 
+    const featureGrid = document.querySelector('#funciones .features-grid');
+    const featureMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const featureFeedback = new WeakMap();
+    featureGrid?.addEventListener('click', event => {
+      const card = event.target.closest('.feat-card');
+      if (!card || featureMotion.matches || !card.animate) return;
+      featureFeedback.get(card)?.forEach(animation => animation.cancel());
+      const timing = {duration:460, easing:'ease-out'};
+      const tile = card.animate([{scale:1}, {scale:.97, offset:.19}, {scale:1.02, offset:.55}, {scale:1}], timing);
+      const icon = card.querySelector('.feat-icon svg').animate([
+        {transform:'none'},
+        {transform:'translateY(-5px) rotate(-12deg) scale(1.17)', offset:.36},
+        {transform:'rotate(7deg)', offset:.69},
+        {transform:'none'}
+      ], timing);
+      featureFeedback.set(card, [tile, icon]);
+    });
+
     // Animaciones de aparición al hacer scroll
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
