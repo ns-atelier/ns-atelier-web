@@ -13,11 +13,21 @@
 
     const menuToggle = document.getElementById('menuToggle');
     const mainNav = document.getElementById('mainNav');
-    menuToggle.addEventListener('click', () => {
-      const open = mainNav.classList.toggle('open');
+    function setMobileMenu(open) {
+      mainNav.classList.toggle('open', open);
       menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    }
+    menuToggle.addEventListener('click', () => setMobileMenu(!mainNav.classList.contains('open')));
+    mainNav.addEventListener('click', event => {
+      if (event.target.closest('a')) setMobileMenu(false);
     });
-    mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mainNav.classList.remove('open')));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && mainNav.classList.contains('open')) {
+        setMobileMenu(false);
+        menuToggle.focus();
+      }
+    });
 
     window.addEventListener('scroll', () => {
       const h = document.documentElement.scrollHeight - window.innerHeight;

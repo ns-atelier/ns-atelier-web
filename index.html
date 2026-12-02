@@ -507,7 +507,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=diseno-compacto" />
+  <link rel="stylesheet" href="assets/atelier.css?v=interacciones" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -526,13 +526,13 @@
         <a href="#video3d">Videohistorias 3D</a>
         <a href="#funciones">¿Qué incluyen?</a>
         <a href="catalogo.html">Catálogo</a>
-        <a href="#cotizador">Cotizador</a>
         <a href="#preguntas">Preguntas</a>
         <a class="header-quote" data-wa="Hola, quiero cotizar una invitación digital o videohistoria 3D con N&S ATELIER." href="#contacto">Cotizar ahora</a>
       </nav>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
-        <svg class="menu-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
-        <svg class="menu-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        <svg class="menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+        </svg>
       </button>
     </div>
   </header>
@@ -867,13 +867,6 @@
                     </div>
                   </div>
                 </fieldset>
-                <fieldset class="quote-section quote-verification">
-                  <legend>Verificación rápida</legend>
-                  <div class="builder-field">
-                    <label id="inv-verificacion-pregunta" for="inv-verificacion">Resuelve la suma</label>
-                    <input id="inv-verificacion" type="text" inputmode="numeric" autocomplete="off" maxlength="2" required>
-                  </div>
-                </fieldset>
                 <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
               </form>
             </details>
@@ -1137,7 +1130,6 @@
           <details><summary>¿Cómo veo quiénes confirman asistencia?</summary><div class="faq-answer">Conectamos un formulario privado con su propia lista de respuestas (o confirmación directa a tu WhatsApp) para que controles quiénes asistirán en tiempo real.</div></details>
           <details><summary>¿Mis invitados necesitan instalar alguna aplicación?</summary><div class="faq-answer">No. Se abre como cualquier página web desde el navegador de su celular, tablet o computadora con un solo toque.</div></details>
           <details><summary>¿En qué se diferencia de hacer una tarjeta en Canva?</summary><div class="faq-answer">Es una experiencia web interactiva real: apertura con video y sonido, cuenta regresiva en vivo, mapa interactivo, confirmación de asistencia automática y pantalla completa, con acompañamiento personalizado.</div></details>
-          <details><summary>¿Qué medios de pago aceptan?</summary><div class="faq-answer">Contamos con varios métodos de pago para tu comodidad. Te enviamos las opciones disponibles y la confirmación de tu reserva por WhatsApp.</div></details>
           <details><summary>¿Puedo contratar solo una videohistoria animada en 3D?</summary><div class="faq-answer">¡Sí! Puedes solicitar tu videohistoria animada en 3D de manera independiente o en combo con tu invitación digital.</div></details>
         </div>
       </div>
@@ -1158,7 +1150,7 @@
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
+      <div class="footer-grid footer-grid-home">
         <div>
           <a class="brand" href="#inicio" style="margin-bottom:14px">
             <img class="brand-logo" src="assets/logo-ns.webp" alt="Logo N&amp;S ATELIER" />
@@ -1179,15 +1171,6 @@
             <a href="#preguntas">Preguntas frecuentes</a>
           </div>
         </div>
-        <div>
-          <div class="footer-title">Conversemos</div>
-          <div class="footer-links">
-            <a data-wa="Hola, quiero información sobre sus invitaciones digitales." href="#contacto">WhatsApp directo</a>
-            <a id="linkIg" href="https://instagram.com/tuusuario" target="_blank" rel="noopener">Instagram</a>
-            <a id="linkTk" href="https://tiktok.com/@tuusuario" target="_blank" rel="noopener">TikTok</a>
-            <a id="linkMail" href="mailto:hola@nsatelier.pe">hola@nsatelier.pe</a>
-          </div>
-        </div>
       </div>
       <div class="footer-bottom">
         <span>© <span id="year"></span> N&amp;S ATELIER. Todos los derechos reservados.</span>
@@ -1202,7 +1185,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=fotos-video"></script>
+  <script src="assets/inicio.js?v=interacciones"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>

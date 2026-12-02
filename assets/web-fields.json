@@ -46,7 +46,7 @@
     "label": "Botón de cotización",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > header > div > nav > a:nth-of-type(6)",
+    "selector": "#mainNav .header-quote",
     "default": "Cotizar ahora"
   },
   {
@@ -56,7 +56,7 @@
     "label": "Mensaje del botón de cotización",
     "kind": "text",
     "mode": "data-wa",
-    "selector": "html > body > header > div > nav > a:nth-of-type(6)",
+    "selector": "#mainNav .header-quote",
     "default": "Hola, quiero cotizar una invitación digital o videohistoria 3D con N&S ATELIER."
   },
   {
@@ -106,7 +106,7 @@
     "label": "Botón de cotización",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > header > div > nav > a:nth-of-type(5)",
+    "selector": "#mainNav a[data-wa]",
     "default": "Cotizar ahora"
   },
   {
@@ -116,7 +116,7 @@
     "label": "Mensaje del botón de cotización",
     "kind": "text",
     "mode": "data-wa",
-    "selector": "html > body > header > div > nav > a:nth-of-type(5)",
+    "selector": "#mainNav a[data-wa]",
     "default": "Hola, estoy viendo el catálogo de N&S ATELIER y quiero cotizar un modelo."
   },
   {
@@ -930,33 +930,13 @@
     "default": "Es una experiencia web interactiva real: apertura con video y sonido, cuenta regresiva en vivo, mapa interactivo, confirmación de asistencia automática y pantalla completa, con acompañamiento personalizado."
   },
   {
-    "id": "inicio.pregunta5",
-    "page": "inicio",
-    "group": "Preguntas frecuentes",
-    "label": "Pregunta 5",
-    "kind": "text",
-    "mode": "text",
-    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > summary",
-    "default": "¿Qué medios de pago aceptan?"
-  },
-  {
-    "id": "inicio.respuesta5",
-    "page": "inicio",
-    "group": "Preguntas frecuentes",
-    "label": "Respuesta 5",
-    "kind": "text",
-    "mode": "text",
-    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > div",
-    "default": "Contamos con varios métodos de pago para tu comodidad. Te enviamos las opciones disponibles y la confirmación de tu reserva por WhatsApp."
-  },
-  {
     "id": "inicio.pregunta6",
     "page": "inicio",
     "group": "Preguntas frecuentes",
     "label": "Pregunta 6",
     "kind": "text",
     "mode": "text",
-    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(6) > summary",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > summary",
     "default": "¿Puedo contratar solo una videohistoria animada en 3D?"
   },
   {
@@ -966,7 +946,7 @@
     "label": "Respuesta 6",
     "kind": "text",
     "mode": "text",
-    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(6) > div",
+    "selector": "#preguntas > div > div:nth-of-type(2) > details:nth-of-type(5) > div",
     "default": "¡Sí! Puedes solicitar tu videohistoria animada en 3D de manera independiente o en combo con tu invitación digital."
   },
   {
@@ -1188,25 +1168,5 @@
     "mode": "text",
     "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > p",
     "default": "Estudio creativo de invitaciones digitales interactivas y videohistorias animadas en 3D para momentos eternos, días especiales y recuerdos inolvidables."
-  },
-  {
-    "id": "inicio.instagram",
-    "page": "inicio",
-    "group": "Pie de página",
-    "label": "Enlace de Instagram",
-    "kind": "link",
-    "mode": "href",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(2)",
-    "default": "https://instagram.com/tuusuario"
-  },
-  {
-    "id": "inicio.tiktok",
-    "page": "inicio",
-    "group": "Pie de página",
-    "label": "Enlace de TikTok",
-    "kind": "link",
-    "mode": "href",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2) > a:nth-of-type(3)",
-    "default": "https://tiktok.com/@tuusuario"
   }
 ]

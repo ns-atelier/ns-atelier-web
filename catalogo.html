@@ -562,7 +562,7 @@
     }
   </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=whatsapp-ondas" />
+  <link rel="stylesheet" href="assets/atelier.css?v=interacciones" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -577,14 +577,17 @@
           <span>Catálogo de Modelos</span>
         </div>
       </a>
-      <nav class="nav-links" id="mainNav">
+      <nav class="nav-links" id="mainNav" aria-label="Navegación principal">
         <a href="index.html">← Volver al inicio</a>
         <a href="index.html#video3d">Videohistorias 3D</a>
-        <a href="catalogo.html" class="active-link">Catálogo</a>
-        <a href="index.html#paquetes">Paquetes</a>
+        <a href="catalogo.html" class="active-link" aria-current="page">Catálogo</a>
         <a class="btn btn-primary btn-sm" data-wa="Hola, estoy viendo el catálogo de N&S ATELIER y quiero cotizar un modelo." href="#contacto">Cotizar ahora</a>
       </nav>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+        <svg class="menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -673,7 +676,7 @@
   </a>
 
   <script src="assets/demo-ids.js?v=3"></script>
-  <script src="assets/catalogo.js?v=atelier"></script>
+  <script src="assets/catalogo.js?v=interacciones"></script>
   <script src="assets/web-content.js"></script>
 </body>
 </html>

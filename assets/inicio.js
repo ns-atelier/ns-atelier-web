@@ -3,9 +3,6 @@
     ===================================================================== */
     const SITE_CONFIG = {
       whatsapp: '51964513429', // Reemplaza con tu número real (ej. 51987654321)
-      instagram: 'https://instagram.com/tuusuario',
-      tiktok: 'https://tiktok.com/@tuusuario',
-      email: 'hola@nsatelier.pe',
       precios: {
         fecha: 'A consultar',
         plantilla: 'A consultar',
@@ -31,11 +28,6 @@
       const k = el.dataset.price;
       if (SITE_CONFIG.precios[k]) el.textContent = SITE_CONFIG.precios[k];
     });
-    document.getElementById('linkIg').href = SITE_CONFIG.instagram;
-    document.getElementById('linkTk').href = SITE_CONFIG.tiktok;
-    const mail = document.getElementById('linkMail');
-    mail.href = 'mailto:' + SITE_CONFIG.email;
-    mail.textContent = SITE_CONFIG.email;
     document.getElementById('year').textContent = new Date().getFullYear();
 
     // Menú móvil
@@ -46,6 +38,14 @@
       menuToggle.setAttribute('aria-expanded', String(open));
       menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     }
+    function syncNavSelection() {
+      for (const link of mainNav.querySelectorAll('a[href^="#"]')) {
+        if (link.hash === window.location.hash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    window.addEventListener('hashchange', syncNavSelection);
+    syncNavSelection();
     menuToggle.addEventListener('click', () => setMobileMenu(!mainNav.classList.contains('open')));
     mainNav.addEventListener('click', event => {
       if (event.target.closest('a')) setMobileMenu(false);
@@ -362,15 +362,8 @@
     }
 
     document.querySelectorAll('[data-quote] form').forEach(form => {
-      const verification = form.querySelector('#inv-verificacion');
       const music = form.querySelector('#inv-musica');
-      const left = 2 + Math.floor(Math.random() * 8);
-      const right = 1 + Math.floor(Math.random() * 9);
-      if (verification) {
-        form.querySelector('#inv-verificacion-pregunta').textContent = `¿Cuánto es ${left} + ${right}?`;
-        verification.addEventListener('input', () => verification.setCustomValidity(''));
-        music.addEventListener('input', () => music.setCustomValidity(''));
-      }
+      music?.addEventListener('input', () => music.setCustomValidity(''));
       const conditionalFields = form.querySelectorAll('[data-show-for]');
       function syncQuoteQuestions() {
         for (const field of conditionalFields) {
@@ -386,23 +379,16 @@
       syncQuoteQuestions();
       form.addEventListener('submit', event => {
         event.preventDefault();
-        if (verification) {
-          if (!/^\d{1,2}$/.test(verification.value.trim()) || Number(verification.value) !== left + right) {
-            verification.setCustomValidity('Revisa la suma para continuar.');
-            verification.reportValidity();
+        if (music?.value.trim()) {
+          const link = new URL(music.value.trim());
+          const youtube = /^(?:(?:www|m|music)\.)?youtube\.com$/.test(link.hostname);
+          const videoPath = link.pathname === '/watch' && link.searchParams.get('v') ||
+            /^\/(?:shorts|live|embed)\/[\w-]+/.test(link.pathname);
+          if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password ||
+              !(youtube && videoPath || link.hostname === 'youtu.be' && /^\/[\w-]+/.test(link.pathname))) {
+            music.setCustomValidity('Pega un enlace de YouTube que abra el video de la canción.');
+            music.reportValidity();
             return;
-          }
-          if (music.value.trim()) {
-            const link = new URL(music.value.trim());
-            const youtube = /^(?:(?:www|m|music)\.)?youtube\.com$/.test(link.hostname);
-            const videoPath = link.pathname === '/watch' && link.searchParams.get('v') ||
-              /^\/(?:shorts|live|embed)\/[\w-]+/.test(link.pathname);
-            if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password ||
-                !(youtube && videoPath || link.hostname === 'youtu.be' && /^\/[\w-]+/.test(link.pathname))) {
-              music.setCustomValidity('Pega un enlace de YouTube que abra el video de la canción.');
-              music.reportValidity();
-              return;
-            }
           }
         }
         const service = form.closest('[data-quote]').dataset.quote;
