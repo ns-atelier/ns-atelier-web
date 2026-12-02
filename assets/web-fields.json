@@ -7,7 +7,7 @@
     "kind": "image",
     "mode": "src",
     "selector": "html > body > header > div > a > img",
-    "default": "assets/logo-ns.webp"
+    "default": "assets/logo-ns-monograma.webp"
   },
   {
     "id": "inicio.logoAlt",
@@ -67,7 +67,7 @@
     "kind": "image",
     "mode": "src",
     "selector": "html > body > header > div > a > img",
-    "default": "assets/logo-ns.webp"
+    "default": "assets/logo-ns-monograma.webp"
   },
   {
     "id": "catalogo.logoAlt",
@@ -1137,7 +1137,7 @@
     "kind": "image",
     "mode": "src",
     "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > img",
-    "default": "assets/logo-ns.webp"
+    "default": "assets/logo-ns-monograma.webp"
   },
   {
     "id": "inicio.marcaPie",
