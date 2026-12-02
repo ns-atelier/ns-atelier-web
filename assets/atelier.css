@@ -1487,3 +1487,49 @@ a { color: inherit; text-decoration: none; }
   }
   .atelier-site .hero-lead { align-self: end; }
 }
+
+/* Cabecera en dos franjas: firma del estudio y navegación. */
+.atelier-site .site-header {
+  --nav-wine: linear-gradient(110deg, #350e20, #61223b 52%, #390f24);
+  background: #fcf9f4;
+  box-shadow: 0 5px 18px rgba(48, 15, 31, .12);
+}
+.atelier-site .nav-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  min-height: auto;
+}
+.atelier-site .nav-bar > .brand { justify-self: start; padding-block: 10px; }
+.atelier-site .language-link {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  min-height: 44px; padding-inline: 12px; border-radius: 9px;
+  color: #58213b; font: 650 .83rem var(--sans);
+}
+.atelier-site .language-link:hover { background: #f1e5e9; }
+.atelier-site .site-header .nav-links {
+  grid-column: 1 / -1; position: relative; inset: auto;
+  border: 0; border-radius: 0; background: var(--nav-wine);
+  box-shadow: 0 0 0 100vmax #48162d; clip-path: inset(0 -100vmax);
+  padding: 5px 0; gap: 8px;
+}
+.atelier-site .site-header .nav-links a:not(.header-quote) { color: #fff7ed; }
+.atelier-site .site-header .nav-links a:not(.header-quote):is(:hover,:focus-visible,[aria-current],.active-link) {
+  color: #fff; background: #75344b;
+}
+.atelier-site .site-header .nav-links .header-quote {
+  margin-inline-start: auto; color: #43172b; background: #f5e4d2; box-shadow: none;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .atelier-site .site-header .nav-links a:hover { transform: scale(1.045); }
+}
+@media (max-width:960px) {
+  .atelier-site .nav-bar { grid-template-columns: 1fr auto auto; column-gap: 4px; }
+  .atelier-site .site-header { border-bottom: 3px solid #531c34; }
+  .atelier-site .menu-toggle { grid-column: 3; grid-row: 1; background: var(--nav-wine); color: white; }
+  .atelier-site .site-header .nav-links {
+    grid-row: 2; width: 100%; padding: 8px; gap: 2px;
+  }
+  .atelier-site .site-header .nav-links .header-quote { margin: 4px 0; }
+  .atelier-site .site-header .nav-links a:not(.header-quote) { border-color: #ffffff20; }
+}
