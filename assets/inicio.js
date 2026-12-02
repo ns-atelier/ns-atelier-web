@@ -276,6 +276,81 @@
       window.addEventListener('pageshow', syncQuoteQuestions);
       syncQuoteQuestions();
 
+      const location = document.getElementById('inv-ubicacion');
+      const mapPanel = document.getElementById('inv-mapa-panel');
+      const mapToggle = document.getElementById('inv-mapa-abrir');
+      const mapFrame = document.getElementById('inv-mapa-vista');
+      const mapLink = document.getElementById('inv-mapa-google');
+      const mapInput = document.getElementById('inv-mapa-enlace');
+      const savedMap = document.getElementById('inv-mapa-guardado');
+      const mapStatus = document.getElementById('inv-mapa-estado');
+      function mapsSearch(query) {
+        return 'https://www.google.com/maps/search/?' + new URLSearchParams({api:'1', query});
+      }
+      function showMap(query) {
+        mapLink.href = mapsSearch(query);
+        mapFrame.src = 'https://maps.google.com/maps?' + new URLSearchParams({q:query, output:'embed'});
+        mapFrame.hidden = false;
+      }
+      function toggleMap(open) {
+        mapPanel.hidden = !open;
+        mapToggle.setAttribute('aria-expanded', String(open));
+      }
+      function updateMapSearch() {
+        const query = location.value.trim();
+        if (query) {
+          showMap(query);
+          mapStatus.textContent = '';
+        } else {
+          mapStatus.textContent = 'Escribe una dirección o un nombre de lugar para buscar.';
+          location.focus();
+        }
+      }
+      mapToggle.addEventListener('click', () => {
+        toggleMap(mapPanel.hidden);
+        if (!mapPanel.hidden && location.value.trim()) updateMapSearch();
+      });
+      document.getElementById('inv-mapa-buscar').addEventListener('click', updateMapSearch);
+      location.addEventListener('input', () => {
+        savedMap.value = '';
+        mapInput.value = '';
+        mapFrame.hidden = true;
+        mapLink.href = 'https://www.google.com/maps';
+        mapStatus.textContent = '';
+      });
+      mapInput.addEventListener('input', () => { savedMap.value = ''; mapStatus.textContent = ''; });
+      document.getElementById('inv-mapa-guardar').addEventListener('click', () => {
+        const pasted = mapInput.value.trim();
+        const query = location.value.trim();
+        let url;
+        if (pasted) {
+          try {
+            const candidate = new URL(pasted);
+            const isGoogleMaps = candidate.hostname === 'maps.app.goo.gl' ||
+              candidate.hostname === 'maps.google.com' ||
+              /^www\.google\.(?:com|com\.pe|pe)$/.test(candidate.hostname) && /^\/maps(?:[/?]|$)/.test(candidate.pathname) ||
+              candidate.hostname === 'goo.gl' && candidate.pathname.startsWith('/maps/');
+            if (candidate.protocol === 'https:' && isGoogleMaps && !candidate.username && !candidate.password) url = candidate.href;
+          } catch { /* El mensaje explica el formato esperado. */ }
+          if (!url) {
+            mapStatus.textContent = 'Pega un enlace válido de Google Maps.';
+            mapInput.focus();
+            return;
+          }
+        } else if (query) {
+          url = mapsSearch(query);
+        }
+        if (!url) {
+          mapStatus.textContent = 'Escribe la dirección o pega el enlace de Google Maps.';
+          location.focus();
+          return;
+        }
+        savedMap.value = url;
+        mapStatus.textContent = pasted ? 'Enlace de Google Maps guardado.' : 'Dirección guardada con su enlace de búsqueda en Google Maps.';
+        toggleMap(false);
+        mapToggle.focus();
+      });
+
       const design = document.getElementById('inv-diseno');
       const status = document.getElementById('inv-diseno-estado');
       let catalogRequested = false;
@@ -311,7 +386,7 @@
             const values = data.getAll(control.name).map(value => value.trim()).filter(Boolean);
             if (control.type === 'date' && values.length) values[0] = values[0].split('-').reverse().join('/');
             const label = control.name.replace(/^¿|\?$/g, '');
-            return answerLine(label, values);
+            return answerLine(label, values).map(line => '• ' + line.replace(/\r?\n/g, '\n  '));
           });
           return answers.length ? ['*' + section.querySelector('legend').textContent + '*', ...answers, ''] : [];
         }) : [...new Set(data.keys())].flatMap(label =>

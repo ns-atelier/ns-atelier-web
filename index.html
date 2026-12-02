@@ -519,7 +519,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=datos-evento" />
+  <link rel="stylesheet" href="assets/atelier.css?v=mapa-cotizador" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -628,6 +628,7 @@
                         <option value="">Selecciona una opción</option>
                         <option>Boda</option>
                         <option>Compromiso</option>
+                      <option>Promoción</option>
                         <option>Aniversario</option>
                         <option>Otro</option>
                       </select>
@@ -650,8 +651,24 @@
                     </div>
                     <div class="builder-field">
                       <label for="inv-ubicacion">Ubicación del evento</label>
-                      <input id="inv-ubicacion" name="Ubicación del evento" type="text" maxlength="160" placeholder="Dirección o enlace de Google Maps">
+                      <input id="inv-ubicacion" name="Ubicación del evento" type="text" maxlength="160" placeholder="Dirección, distrito y ciudad">
+                      <button class="quote-map-toggle" id="inv-mapa-abrir" type="button" aria-controls="inv-mapa-panel" aria-expanded="false">Elegir en Google Maps</button>
                     </div>
+                    <div class="quote-map-panel quote-wide" id="inv-mapa-panel" hidden>
+                      <p>Escribe la dirección arriba y búscala en el mapa. Si necesitas un pin exacto, selecciona el lugar en Google Maps y pega su enlace de «Compartir».</p>
+                      <div class="quote-map-actions">
+                        <button id="inv-mapa-buscar" type="button">Buscar en el mapa</button>
+                        <a id="inv-mapa-google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Abrir Google Maps</a>
+                      </div>
+                      <iframe id="inv-mapa-vista" title="Vista previa de la ubicación en Google Maps" referrerpolicy="no-referrer" hidden></iframe>
+                      <div class="builder-field">
+                        <label for="inv-mapa-enlace">Enlace del lugar en Google Maps (opcional)</label>
+                        <input id="inv-mapa-enlace" type="text" inputmode="url" maxlength="2048" placeholder="https://maps.app.goo.gl/…">
+                      </div>
+                      <button id="inv-mapa-guardar" class="btn btn-primary" type="button">Guardar ubicación</button>
+                    </div>
+                    <p id="inv-mapa-estado" class="quote-map-status quote-wide" role="status"></p>
+                    <input id="inv-mapa-guardado" type="hidden" name="Google Maps">
                     <div class="builder-field">
                       <label for="inv-programa">Programa del día</label>
                       <small id="inv-programa-ayuda">Incluye los horarios que ya tengas definidos.</small>
@@ -1022,7 +1039,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=datos-evento"></script>
+  <script src="assets/inicio.js?v=mapa-cotizador"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>
