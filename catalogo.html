@@ -8,7 +8,7 @@
   <meta name="description" content="Explora el catálogo completo de invitaciones digitales interactivas de N&amp;S ATELIER y prueba cada demo en vivo." />
   <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://script.googleusercontent.com" />
-  <script src="assets/panel-api.js?v=consulta-publica"></script>
+  <script src="assets/panel-api.js?v=premium-2026"></script>
   <script>
     const initialCatalogRequest = window.consultarPanel({ tipo: 'catalogo' });
     initialCatalogRequest.catch(() => {});
@@ -40,7 +40,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
     img { max-width: 100%; display: block; }
@@ -48,9 +48,10 @@
     h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12; }
 
     #scrollProgress {
-      position: fixed; top: 0; left: 0; height: 3px; width: 0;
+      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
       background: linear-gradient(90deg, var(--burgundy), var(--gold));
-      z-index: 9999; transition: width .08s linear;
+      transform: scaleX(0); transform-origin: left center; will-change: transform;
+      z-index: 9999; pointer-events: none;
     }
 
     .container { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
@@ -102,118 +103,6 @@
       display: none; background: #fff; border: 1px solid var(--line); border-radius: 10px;
       width: 42px; height: 42px; font-size: 20px; cursor: pointer; color: var(--ink);
     }
-
-    /* Hero */
-    .hero {
-      padding: 58px 0 74px;
-      background:
-        radial-gradient(620px 420px at 85% 18%, rgba(212, 180, 106, .18), transparent 70%),
-        radial-gradient(520px 380px at 10% 80%, rgba(90, 15, 27, .07), transparent 70%),
-        var(--bg);
-    }
-    .hero-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 46px; align-items: center; }
-    .hero-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line);
-      font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
-    }
-    .hero-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
-    .hero h1 { font-size: clamp(38px, 5vw, 62px); margin-bottom: 18px; letter-spacing: -.01em; }
-    .typed-wrap { color: var(--gold); font-style: italic; border-right: 2px solid var(--gold); padding-right: 4px; animation: blinkCaret .85s step-end infinite; }
-    @keyframes blinkCaret { 50% { border-color: transparent; } }
-    .hero-lead { font-size: 16px; color: var(--ink-soft); max-width: 540px; margin-bottom: 26px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
-    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 540px; }
-    .stat strong { display: block; font-family: var(--serif); font-size: 26px; color: var(--burgundy); line-height: 1.1; }
-    .stat span { font-size: 12px; color: var(--ink-soft); }
-
-    /* Interactive Phone Mockup */
-    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative; }
-    .phone-glow {
-      position: absolute; width: 320px; height: 320px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(212,180,106,.32), transparent 70%);
-      filter: blur(22px); z-index: 0; top: 40px;
-    }
-    .phone-frame {
-      position: relative; z-index: 1; width: 296px; border-radius: 38px; padding: 11px;
-      background: linear-gradient(145deg, #2d2420, #16110f);
-      box-shadow: 0 30px 70px rgba(34, 28, 25, .26), 0 0 0 1px rgba(212,180,106,.35);
-      animation: floatPhone 5.5s ease-in-out infinite;
-    }
-    @keyframes floatPhone { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-    .phone-notch { width: 92px; height: 20px; background: #16110f; border-radius: 0 0 14px 14px; margin: 0 auto -12px; position: relative; z-index: 2; }
-    .phone-screen {
-      border-radius: 28px; min-height: 468px; padding: 34px 20px 24px;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
-      transition: background .45s ease, color .45s ease;
-      background: #f9f0e0; color: #6c513f; border: 1px solid rgba(255,255,255,.35);
-    }
-    .phone-screen .p-kicker { font-family: var(--cinzel); font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; opacity: .8; }
-    .phone-screen .p-date { font-family: var(--cinzel); font-size: 12px; letter-spacing: .16em; margin-top: 6px; }
-    .phone-screen .p-names { font-family: var(--serif); font-size: 38px; line-height: 1; margin: 16px 0 8px; }
-    .phone-screen .p-names em { display: block; font-size: 24px; font-weight: 400; margin: 4px 0; }
-    .phone-screen .p-msg { font-size: 12px; opacity: .85; max-width: 210px; line-height: 1.5; }
-    .phone-screen .p-cd { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; width: 100%; margin: 14px 0; }
-    .phone-screen .p-cd div { background: rgba(255,255,255,.45); border-radius: 10px; padding: 7px 4px; border: 1px solid rgba(166,125,43,.2); }
-    .phone-screen .p-cd b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1; }
-    .phone-screen .p-cd small { font-size: 8.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
-    .phone-screen .p-cta { display: inline-block; padding: 9px 18px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--burgundy); color: #faf6f0; }
-    .theme-switcher { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .theme-chip {
-      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
-      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-      transition: all .2s;
-    }
-    .theme-chip.active, .theme-chip:hover { background: var(--ink); color: #faf6f0; border-color: var(--ink); }
-
-    /* Marquee */
-    .marquee-strip {
-      overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-      background: #fff; padding: 14px 0;
-    }
-    .marquee-track { display: flex; gap: 38px; width: max-content; animation: marquee 28s linear infinite; }
-    .marquee-track span { font-family: var(--cinzel); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
-    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-    /* Video 3D */
-    .video3d-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: center; }
-    .video3d-card {
-      border-radius: 24px; padding: 34px;
-      background: linear-gradient(145deg, #2b211e, #181210);
-      border: 1px solid rgba(212, 180, 106, .28);
-      box-shadow: 0 26px 60px rgba(0, 0, 0, .35);
-    }
-    .video3d-list { list-style: none; display: grid; gap: 14px; margin: 24px 0 30px; }
-    .video3d-list li { display: flex; gap: 12px; align-items: flex-start; color: #e2d8d0; font-size: 14.5px; }
-    .video3d-list li span { color: var(--gold-light); font-weight: 700; }
-
-    /* Features */
-    .features-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-    .feat-card {
-      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 24px 20px; box-shadow: var(--shadow-sm);
-      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-    }
-    .feat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--gold); }
-    .feat-icon {
-      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-      background: linear-gradient(135deg, rgba(166,125,43,.16), rgba(90,15,27,.08));
-      color: var(--burgundy); font-size: 20px; margin-bottom: 14px;
-    }
-    .feat-card h3 { font-size: 21px; margin-bottom: 6px; }
-    .feat-card p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
-
-    /* Catalog Banner on Home */
-    .catalog-callout {
-      margin-top: 40px; border-radius: 24px; padding: 34px 36px;
-      background: linear-gradient(135deg, #fff, #f5ede0);
-      border: 1.5px solid var(--gold-light);
-      box-shadow: var(--shadow-sm);
-      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-    }
-    .catalog-callout h3 { font-size: clamp(26px, 3.2vw, 36px); margin-bottom: 6px; }
-    .catalog-callout p { color: var(--ink-soft); font-size: 14.5px; max-width: 560px; }
 
     /* Catalog Page Grid */
     #catalogGrid[hidden] { display: none; }
@@ -285,56 +174,6 @@
     .design-body p { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 18px; flex: 1; }
     .design-actions { display: flex; gap: 10px; }
     .design-actions .btn { flex: 1; padding: 10px 14px; font-size: 12.5px; }
-
-    /* Packages & Builder */
-    .packages-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-bottom: 44px; }
-    .pkg {
-      background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 30px 26px;
-      display: flex; flex-direction: column; box-shadow: var(--shadow-sm); position: relative;
-    }
-    .pkg.popular { border: 2px solid var(--gold); box-shadow: var(--shadow-lg); transform: translateY(-6px); }
-    .pkg-tag {
-      position: absolute; top: -13px; left: 26px; background: var(--gold); color: #fff;
-      font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-      padding: 5px 12px; border-radius: 999px;
-    }
-    .pkg h3 { font-size: 28px; margin: 6px 0; }
-    .pkg-price { font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--burgundy); margin: 12px 0 4px; }
-    .pkg-time { font-size: 12px; color: var(--ink-soft); margin-bottom: 18px; }
-    .pkg ul { list-style: none; display: grid; gap: 10px; margin-bottom: 24px; flex: 1; font-size: 13.5px; color: var(--ink-soft); }
-    .pkg ul li::before { content: '✓'; color: var(--gold); font-weight: 700; margin-right: 8px; }
-
-    .builder-box {
-      background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 30px;
-      box-shadow: var(--shadow-sm); display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; align-items: center;
-    }
-    .builder-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .builder-field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
-    .builder-field select, .builder-field input {
-      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--bg); font-family: var(--sans); font-size: 13.5px; color: var(--ink);
-    }
-    .addons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-    .addon-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; cursor: pointer; }
-    .builder-summary { background: var(--bg-soft); border-radius: 18px; padding: 22px; border: 1px solid var(--line); }
-    .builder-summary h4 { font-family: var(--serif); font-size: 24px; margin-bottom: 8px; }
-    .builder-summary p { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; min-height: 54px; }
-
-    /* Steps */
-    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-    .step-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; }
-    .step-num { font-family: var(--cinzel); font-size: 32px; color: var(--gold); margin-bottom: 10px; line-height: 1; }
-    .step-card h3 { font-size: 24px; margin-bottom: 8px; }
-    .step-card p { font-size: 14px; color: var(--ink-soft); }
-
-    /* FAQ */
-    .faq-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: start; }
-    .faq-list { display: grid; gap: 12px; }
-    details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
-    summary { font-weight: 600; font-size: 14.5px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    summary::after { content: '+'; font-size: 20px; color: var(--gold); font-weight: 400; }
-    details[open] summary::after { content: '−'; }
-    details .faq-answer { padding-top: 12px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; }
 
     /* Final CTA & Footer */
     .final-cta {
@@ -533,10 +372,11 @@
 
   </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns-monograma.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=barra-atelier" />
+  <link rel="stylesheet" href="assets/atelier.css?v=premium-2026" />
 </head>
 <body class="atelier-site">
-  <div id="scrollProgress"></div>
+  <a class="skip-link" href="#catalogo-contenido">Saltar al catálogo</a>
+  <div id="scrollProgress" aria-hidden="true"></div>
 
   <!-- HEADER -->
   <header class="site-header">
@@ -562,7 +402,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="catalogo-contenido">
     <section class="section section-soft catalog-page" style="padding-top:52px">
       <div class="container">
         <div class="section-head">
@@ -571,6 +411,15 @@
           <p>Prueba cualquier demo interactivo en tu celular. Todos los modelos se personalizan con tus nombres, colores, fuente, música y fotografías.</p>
         </div>
         
+        <div class="catalog-toolbar" id="catalogSearchWrap" hidden>
+          <div class="catalog-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input class="catalog-search-input" id="catalogSearch" type="search" placeholder="Buscar modelo por nombre o estilo…" aria-label="Buscar modelo en el catálogo" autocomplete="off" />
+          </div>
+          <span class="catalog-count" id="catalogCount" aria-live="polite"></span>
+        </div>
         <p id="catalogStatus" role="status">Cargando modelos publicados…</p>
         <button class="btn btn-outline btn-sm catalog-retry" id="catalogRetry" type="button" hidden>Reintentar carga</button>
         <div class="catalog-grid" id="catalogGrid" aria-busy="true" aria-label="Catálogo de demos públicas">
@@ -641,7 +490,7 @@
   </a>
 
   <script src="assets/demo-ids.js?v=3"></script>
-  <script src="assets/catalogo.js?v=interacciones"></script>
-  <script src="assets/web-content.js"></script>
+  <script src="assets/catalogo.js?v=premium-2026"></script>
+  <script src="assets/web-content.js?v=premium-2026"></script>
 </body>
 </html>

@@ -943,3 +943,246 @@
   from { opacity: 0; translate: 0 -5px; }
   to { opacity: 1; translate: 0 0; }
 }
+/* === Mejoras Premium, Navegación Unificada y Accesibilidad (2026) === */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body.atelier-site {
+  overflow-x: clip;
+}
+
+.atelier-site #scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--burgundy), var(--gold), var(--gold-light));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  transition: none;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.atelier-site .skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--burgundy);
+  color: #fff8f1;
+  font-size: .88rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px #2c122244;
+  transition: top .2s ease;
+}
+.atelier-site .skip-link:focus {
+  top: 14px;
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* Cabecera elevada con glassmorphism suave al desplazarse */
+.atelier-site .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  transition: box-shadow .28s ease, background .28s ease, border-color .28s ease;
+}
+.atelier-site .site-header.is-scrolled {
+  border-bottom-color: #b790a56b;
+  box-shadow: 0 12px 32px #36182c1f, inset 0 1px 0 #fff;
+}
+
+/* Navegación móvil consistente en inicio, catálogo y condiciones */
+@media (max-width: 875px) {
+  .atelier-site .site-header .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: max(12px, calc((100vw - 1180px) / 2));
+    left: auto;
+    width: min(350px, calc(100vw - 24px));
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid #c7a6bc;
+    border-radius: 16px;
+    background: #fffaf7fa;
+    box-shadow: 0 18px 42px #3c1c312b;
+  }
+  .atelier-site .site-header .nav-links.open {
+    display: flex;
+  }
+  .atelier-site .site-header .nav-links a:not(.header-quote) {
+    min-height: 46px;
+    padding-inline: 12px;
+    border-bottom: 1px solid #eadcd3;
+    border-radius: 10px;
+  }
+  .atelier-site .site-header .nav-links a:not(.header-quote):last-of-type {
+    border-bottom: 0;
+  }
+  .atelier-site .site-header .nav-links .header-quote {
+    margin: 6px 0 0;
+    width: 100%;
+  }
+  .atelier-site .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+  }
+}
+
+/* Estados de foco accesibles en formularios y controles */
+.atelier-site :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: var(--gold);
+  background: #fff;
+}
+
+/* Buscador elegante para el catálogo (solo visible cuando hay >= 4 demos) */
+.atelier-site .catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 0 auto 26px;
+  max-width: 720px;
+}
+.atelier-site .catalog-toolbar[hidden] {
+  display: none;
+}
+.atelier-site .catalog-search-box {
+  position: relative;
+  flex: 1 1 280px;
+}
+.atelier-site .catalog-search-box svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: #826a75;
+  pointer-events: none;
+}
+.atelier-site .catalog-search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px 10px 42px;
+  border: 1px solid #d5bcc8;
+  border-radius: 999px;
+  background: #fffdfb;
+  color: var(--ink);
+  font: 500 .94rem/1.3 var(--sans);
+  box-shadow: 0 6px 18px #3d1d300d;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+.atelier-site .catalog-search-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 8px 24px #8958311f;
+}
+.atelier-site .catalog-count {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #6b5360;
+  white-space: nowrap;
+}
+.atelier-site .catalog-grid .design-card[hidden] {
+  display: none;
+}
+
+/* Ajuste fino en móviles muy estrechos para evitar recortes en titulares */
+@media (max-width: 420px) {
+  .atelier-site .hero-gold {
+    white-space: normal;
+  }
+  .atelier-site .catalog-toolbar {
+    justify-content: center;
+  }
+}
+
+/* Página legal (condiciones.html) con estética editorial coherente */
+.atelier-site .legal-page {
+  padding: clamp(2.2rem, 5vw, 4.2rem) 0 clamp(3.5rem, 6vw, 5.5rem);
+  background: radial-gradient(ellipse at 50% 0, #f2e4e6, transparent 28rem), var(--bg);
+}
+.atelier-site .legal-wrap {
+  width: min(820px, calc(100% - 32px));
+  margin: 0 auto;
+}
+.atelier-site .legal-head {
+  margin-bottom: 2rem;
+}
+.atelier-site .legal-head h1 {
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  margin-bottom: .75rem;
+}
+.atelier-site .legal-head p {
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+.atelier-site .legal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 1.4rem 0 2rem;
+}
+.atelier-site .legal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(1.4rem, 3.5vw, 2.4rem);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.atelier-site .legal-card h2 {
+  font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+  color: var(--burgundy);
+  margin: 1.6rem 0 .65rem;
+}
+.atelier-site .legal-card h2:first-child {
+  margin-top: 0;
+}
+.atelier-site .legal-card p {
+  color: var(--ink-soft);
+  margin-bottom: .95rem;
+  line-height: 1.7;
+}
+.atelier-site .legal-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* La página de condiciones comparte la cabecera y el pie de la web. */
+.legal-site { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+.legal-site *, .legal-site *::before, .legal-site *::after { box-sizing: border-box; }
+.legal-site .container { width: min(1180px, calc(100% - 36px)); margin-inline: auto; }
+.legal-site :is(a, button) { font-family: inherit; }
+.legal-site a { color: inherit; text-decoration: none; }
+.legal-site :is(h1,h2) { font-family: var(--serif); }
+.legal-site .nav-bar, .legal-site .brand, .legal-site .nav-links { align-items: center; display: flex; gap: 10px; }
+.legal-site .nav-bar { min-height: 74px; justify-content: space-between; }
+.legal-site .brand-text > * { display: block; }
+.legal-site .brand-logo { width: 45px; height: 45px; }
+.legal-site .nav-links a { padding: .6rem .8rem; }
+.legal-site .menu-toggle { display: none; cursor: pointer; width: 44px; height: 44px; border: 1px solid; }
+.legal-site .legal-nav a { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.legal-site .site-footer { padding: 1rem 0; color: #f4e5ed; }
+.legal-site .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+@media (max-width: 875px) {
+  .atelier-site.legal-site .menu-toggle { display: inline-grid; }
+}

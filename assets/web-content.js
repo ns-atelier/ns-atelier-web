@@ -1,148 +1,198 @@
-/* N&S Atelier — contenido público y vista previa del panel. */
+/* N&S Atelier — contenido público y vista previa segura del panel. */
 (() => {
   'use strict';
-  const assets = new URL('./', document.currentScript.src);
+  const scriptSrc = document.currentScript?.src || new URL('assets/web-content.js', location.href).href;
+  const assets = new URL('./', scriptSrc);
   const page = /\/catalogo\.html$/i.test(location.pathname) ? 'catalogo' : 'inicio';
   const preview = window.parent !== window && new URLSearchParams(location.search).get('atelierweb') === '1';
   const original = new Map(), applied = new Map();
-  let fields, published = {}, lastHighlight;
+  let fields = [], published = {}, lastHighlight;
+
+  function isAllowedPanelOrigin(origin) {
+    if (origin === location.origin) return true;
+    const appsScript = /^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+-)?script\.googleusercontent\.com)$/i;
+    if (appsScript.test(origin)) return true;
+    if (origin !== 'null') return false;
+    try {
+      return appsScript.test(new URL(document.referrer).origin);
+    } catch {
+      return false;
+    }
+  }
+
   function read(file) {
-    return fetch(new URL(file,assets), {cache:'no-cache'}).then(res=>{
+    return fetch(new URL(file, assets), { cache: 'no-cache' }).then(res => {
       if (!res.ok) throw Error('No se pudo cargar el contenido web.');
       return res.json();
     });
   }
+
   function resourceUrl(value) {
-    if (!value || /[\s<>"'\\]/.test(value)) return '';
+    if (typeof value !== 'string' || !value || /[\s<>"'\\]/.test(value)) return '';
+    if (/^(?:javascript|vbscript|data):/i.test(value)) return '';
     const local = /^(?!\/\/)(?:\/?(?:assets|inv|images|demos)\/|(?:index|catalogo|condiciones)\.html(?:[?#]|$)|#)/i.test(value);
     if (!local && !/^https:\/\//i.test(value)) return '';
     try {
-      const url = new URL(local && value.startsWith('/') ? value.slice(1) : value,new URL('../',assets));
-      return url.protocol === 'https:' || local && url.origin === location.origin ? url.href : '';
-    } catch (error) { return ''; }
+      const url = new URL(local && value.startsWith('/') ? value.slice(1) : value, new URL('../', assets));
+      return url.protocol === 'https:' || (local && url.origin === location.origin) ? url.href : '';
+    } catch {
+      return '';
+    }
   }
+
   function targets(field) {
-    return document.querySelectorAll(field.selector);
+    try {
+      return document.querySelectorAll(field.selector);
+    } catch {
+      return [];
+    }
   }
+
   function initialMedia() {
     for (const node of document.querySelectorAll('[data-web-src],[data-web-poster]')) {
-      for (const attr of ['src','poster']) {
+      for (const attr of ['src', 'poster']) {
         const url = node.getAttribute('data-web-' + attr);
         if (url && !node.hasAttribute(attr)) {
-          node.setAttribute(attr,url);
+          node.setAttribute(attr, url);
         }
       }
     }
   }
-  function snapshot(field,el) {
-    const {mode}=field;
-    if (mode==='video') return el.getAttribute('src');
-    if (['src','poster','href','alt','data-wa'].includes(mode)) return el.getAttribute('data-web-' + mode) ?? el.getAttribute(mode);
-    if (mode==='lead' || mode==='after') {
-      const text = [...el.childNodes].filter(node=>node.nodeType===3 && node.textContent.trim());
-      const node = mode==='after' ? text.at(-1) : text[0];
-      return node ? {node,text:node.textContent} : null;
+
+  function snapshot(field, el) {
+    const { mode } = field;
+    if (mode === 'video') return el.getAttribute('src');
+    if (['src', 'poster', 'href', 'alt', 'data-wa'].includes(mode)) {
+      return el.getAttribute('data-web-' + mode) ?? el.getAttribute(mode);
+    }
+    if (mode === 'lead' || mode === 'after') {
+      const text = [...el.childNodes].filter(node => node.nodeType === 3 && node.textContent.trim());
+      const node = mode === 'after' ? text.at(-1) : text[0];
+      return node ? { node, text: node.textContent } : null;
     }
     return el.textContent;
   }
-  function update(field,el,previous,value) {
-    const mode=field.mode;
-    const unset=value===undefined;
-    if (mode==='lead' || mode==='after') {
-      if (previous) previous.node.textContent = unset ? previous.text :
-        previous.text.replace(previous.text.trim(),()=>value);
-      return;
-    }
-    if (mode==='video') {
-      if (unset && previous===null) el.removeAttribute('src');
-      else el.setAttribute('src',unset ? previous : value);
-      // Un src en <video> tiene prioridad sobre las fuentes originales.
-      el.load();
-      return;
-    }
-    if (mode==='typing') {
-      el.textContent=unset ? previous : value;
-      if (unset) delete el.dataset.webPhrase;
-      else el.dataset.webPhrase=value;
-      return;
-    }
-    if (mode==='data-wa') {
-      if (unset && previous===null) delete el.dataset.wa;
-      else el.dataset.wa=unset ? previous : value;
-      if (!el.matches('a[href]')) return;
-      const url=new URL(el.href,document.baseURI);
-      if (url.hostname==='wa.me') {
-        url.searchParams.set('text',el.dataset.wa);
-        el.href=url.href;
+
+  function update(field, el, previous, value) {
+    const mode = field.mode;
+    const unset = value === undefined;
+    if (mode === 'lead' || mode === 'after') {
+      if (previous) {
+        previous.node.textContent = unset
+          ? previous.text
+          : previous.text.replace(previous.text.trim(), () => value);
       }
       return;
     }
-    if (['src','poster','href','alt'].includes(mode)) {
-      if (unset && previous===null) el.removeAttribute(mode);
-      else el.setAttribute(mode,unset ? previous : value);
+    if (mode === 'video') {
+      if (unset && previous === null) el.removeAttribute('src');
+      else el.setAttribute('src', unset ? previous : value);
+      // Un src en <video> tiene prioridad sobre las fuentes originales.
+      if (typeof el.load === 'function') el.load();
       return;
     }
-    el.textContent=unset ? previous : value;
+    if (mode === 'typing') {
+      el.textContent = unset ? previous : value;
+      if (unset) delete el.dataset.webPhrase;
+      else el.dataset.webPhrase = value;
+      return;
+    }
+    if (mode === 'data-wa') {
+      if (unset && previous === null) delete el.dataset.wa;
+      else el.dataset.wa = unset ? previous : value;
+      if (!el.matches('a[href]')) return;
+      try {
+        const url = new URL(el.href, document.baseURI);
+        if (url.hostname === 'wa.me') {
+          url.searchParams.set('text', el.dataset.wa || '');
+          el.href = url.href;
+        }
+      } catch { /* Conservar enlace actual si no es válido. */ }
+      return;
+    }
+    if (['src', 'poster', 'href', 'alt'].includes(mode)) {
+      const nextValue = unset ? previous : value;
+      if (nextValue === null || nextValue === undefined) {
+        el.removeAttribute(mode);
+      } else if (mode === 'href' && /^(?:javascript|vbscript|data):/i.test(String(nextValue).trim())) {
+        return;
+      } else {
+        el.setAttribute(mode, nextValue);
+      }
+      return;
+    }
+    el.textContent = unset ? previous : value;
   }
+
   function apply(values) {
     for (const field of fields) {
       const elements = targets(field);
       const deferred = [...elements].some(el => el.matches('[data-web-src],[data-web-poster]'));
-      const configured = Object.hasOwn(values,field.id) && typeof values[field.id] === 'string'
+      const configured = Object.hasOwn(values, field.id) && typeof values[field.id] === 'string'
         ? values[field.id].trim() : '';
       const raw = configured || (deferred ? field.default : '');
       const url = field.kind === 'text' ? '' : resourceUrl(raw);
       const mismatched = url && (
-        field.kind === 'image' && /\.(?:mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(url) ||
-        field.kind === 'video' && /\.(?:png|webp|jpe?g|gif|svg|avif)(?:[?#]|$)/i.test(url));
+        (field.kind === 'image' && /\.(?:mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(url)) ||
+        (field.kind === 'video' && /\.(?:png|webp|jpe?g|gif|svg|avif)(?:[?#]|$)/i.test(url))
+      );
       const value = (field.kind === 'text' ? raw : !mismatched && url) || undefined;
       if (applied.get(field.id) === value) continue;
-      if (!original.has(field.id)) original.set(field.id,[...elements].map(el=>snapshot(field,el)));
-      elements.forEach((el,index)=>update(field,el,original.get(field.id)[index],value));
-      if (value===undefined) applied.delete(field.id); else applied.set(field.id,value);
+      if (!original.has(field.id)) original.set(field.id, [...elements].map(el => snapshot(field, el)));
+      elements.forEach((el, index) => update(field, el, original.get(field.id)[index], value));
+      if (value === undefined) applied.delete(field.id);
+      else applied.set(field.id, value);
     }
     initialMedia();
-    const video=document.getElementById('videoHistorias');
+    const video = document.getElementById('videoHistorias');
     if (video && !preview) document.dispatchEvent(new Event('ns-web-content-updated'));
   }
-  const settings=read('web-content.json').catch(()=>({}));
-  const initialized=settings.then(async values=>{
-    published=values&&typeof values==='object'&&!Array.isArray(values) ? values : {};
-    fields=(await read('web-fields.json')).filter(field=>field.page===page);
+
+  const settings = read('web-content.json').catch(() => ({}));
+  const initialized = settings.then(async values => {
+    published = values && typeof values === 'object' && !Array.isArray(values) ? values : {};
+    const allFields = await read('web-fields.json');
+    fields = Array.isArray(allFields) ? allFields.filter(field => field && field.page === page) : [];
     apply(published);
-  }).catch(error=>{initialMedia();if(preview)throw error;});
+  }).catch(error => {
+    initialMedia();
+    if (preview) throw error;
+  });
+
   if (!preview) return;
 
-  // La vista previa es temporal. Solo la página padre puede mandar cambios.
-  // En Apps Script el iframe padre puede tener un origen opaco.
+  // La vista previa solo acepta mensajes del panel autorizado (Apps Script o mismo origen).
   let panelOrigin;
-  window.addEventListener('message',async event=>{
-    if (event.source!==window.parent || !['atelier-web-preview','atelier-web-focus'].includes(event.data?.type)) return;
-    if (panelOrigin!==undefined && panelOrigin!==event.origin) return;
-    panelOrigin=event.origin;
+  window.addEventListener('message', async event => {
+    if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus'].includes(event.data?.type)) return;
+    if (!isAllowedPanelOrigin(event.origin)) return;
+    if (panelOrigin !== undefined && panelOrigin !== event.origin) return;
+    panelOrigin = event.origin;
+    const targetOrigin = panelOrigin === 'null' ? '*' : panelOrigin;
     try {
       await initialized;
-      if (event.data.type==='atelier-web-preview' && event.data.values && typeof event.data.values==='object') {
+      if (event.data.type === 'atelier-web-preview' && event.data.values && typeof event.data.values === 'object' && !Array.isArray(event.data.values)) {
         apply(event.data.values);
-        parent.postMessage({type:'atelier-web-ready'},panelOrigin==='null' ? '*' : panelOrigin);
+        parent.postMessage({ type: 'atelier-web-ready' }, targetOrigin);
       }
-      if (event.data.type==='atelier-web-focus') {
-        const field=fields.find(item=>item.id===event.data.key);
-        const node=field && targets(field)[0];
+      if (event.data.type === 'atelier-web-focus' && typeof event.data.key === 'string') {
+        const field = fields.find(item => item.id === event.data.key);
+        const node = field && targets(field)[0];
         if (!node) return;
-        if (lastHighlight) lastHighlight.style.outline=lastHighlight.dataset.webOutline || '';
-        node.dataset.webOutline=node.style.outline;
-        node.style.outline='3px solid #b47b49';
-        lastHighlight=node;
-        node.closest('details')?.setAttribute('open','');
-        node.scrollIntoView({block:'center',behavior:'instant'});
+        if (lastHighlight) lastHighlight.style.outline = lastHighlight.dataset.webOutline || '';
+        node.dataset.webOutline = node.style.outline;
+        node.style.outline = '3px solid #b47b49';
+        lastHighlight = node;
+        node.closest('details')?.setAttribute('open', '');
+        node.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
-    } catch (error) {
-      parent.postMessage({type:'atelier-web-error'},panelOrigin==='null' ? '*' : panelOrigin);
+    } catch {
+      parent.postMessage({ type: 'atelier-web-error' }, targetOrigin);
     }
   });
-  document.addEventListener('click', event=>{
+
+  document.addEventListener('click', event => {
     // Mantener la vista previa en la misma página y evitar abrir contactos reales.
     if (event.target.closest('a')) event.preventDefault();
-  },true);
+  }, true);
 })();

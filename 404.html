@@ -2,35 +2,66 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>Redirigiendo · N&amp;S ATELIER</title>
   <script>
     (function () {
-      const p = location.pathname;
-      const parts = p.split('/').filter(Boolean);
-      const i = parts.indexOf('inv');
-      // /ns-atelier-web/inv/TOKEN -> /ns-atelier-web/inv/?t=TOKEN
-      if (i >= 0 && parts[i+1] && parts[i+1] !== 'index.html') {
-        const base = '/' + parts.slice(0, i + 1).join('/') + '/';
+      const root = location.pathname === '/ns-atelier-web' || location.pathname.startsWith('/ns-atelier-web/')
+        ? '/ns-atelier-web/' : '/';
+      const path = location.pathname.slice(root.length).replace(/\/+$/, '');
+      const token = path.match(/^inv\/([a-zA-Z0-9._-]{1,128})$/)?.[1];
+      if (token && token !== 'index.html' && token !== '.' && token !== '..') {
         const params = new URLSearchParams(location.search);
-        params.set('t', parts[i+1]);
-        location.replace(base + '?' + params.toString() + location.hash);
+        params.set('t', token);
+        location.replace(root + 'inv/?' + params.toString() + location.hash);
         return;
       }
-      // /ns-atelier-web/catalogo -> /ns-atelier-web/catalogo.html
-      const known = { catalogo: 'catalogo.html', condiciones: 'condiciones.html' };
-      const last = parts[parts.length - 1] || '';
-      if (known[last]) {
-        location.replace('./' + known[last] + location.search + location.hash);
+      if (/^(catalogo|condiciones)$/i.test(path)) {
+        location.replace(root + path.toLowerCase() + '.html' + location.search + location.hash);
         return;
       }
-      // Return to this project's root; do not jump to ns-atelier.github.io/.
-      const root = p.startsWith('/ns-atelier-web/') ? '/ns-atelier-web/' : '/';
-      location.replace(root);
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('return-home').href = root;
+      });
     })();
   </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 25%, #f5eae6, #fbf8f4 70%);
+      color: #361223;
+      font-family: Georgia, serif;
+      text-align: center;
+    }
+    .card {
+      max-width: 380px;
+      padding: 32px 28px;
+      border-radius: 20px;
+      background: #fffdfb;
+      border: 1px solid rgba(137, 88, 49, .24);
+      box-shadow: 0 18px 42px rgba(52, 26, 35, .10);
+    }
+    p { margin: 0 0 14px; font-size: 1.05rem; }
+    a {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #502035;
+      color: #fff8f1;
+      text-decoration: none;
+      font: 600 .88rem/1 system-ui, sans-serif;
+    }
+  </style>
 </head>
-<body style="font-family:Georgia,serif;background:#f9f0e0;color:#6c513f;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
-  <p>Abriendo tu invitación…</p>
+<body>
+  <div class="card">
+    <p>No encontramos esta página.</p>
+    <a id="return-home" href="/ns-atelier-web/">Ir a N&amp;S ATELIER</a>
+  </div>
 </body>
 </html>
