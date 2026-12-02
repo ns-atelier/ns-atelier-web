@@ -950,7 +950,7 @@
                     </div>
                     <div class="builder-field" data-show-for="vid-ocasion" data-show-value="Otro" hidden>
                       <label for="vid-otra-ocasion">¿Qué ocasión celebrarás?</label>
-                      <input id="vid-otra-ocasion" name="Otra ocasión" required disabled placeholder="Ej. Renovación de votos" type="text" maxlength="160">
+                      <input id="vid-otra-ocasion" name="Otra ocasión" required disabled placeholder="Ej. Reencuentro familiar" type="text" maxlength="160">
                     </div>
                     <div class="builder-field">
                       <label for="vid-anos">Años que celebran</label>
@@ -997,31 +997,58 @@
                 </fieldset>
                 <fieldset class="quote-section">
                   <legend>Fotos de referencia</legend>
-                  <p class="quote-section-note">Puedes pegar un enlace a una carpeta compartida o adjuntar las fotos en el chat de WhatsApp al continuar.</p>
                   <div class="builder-controls">
-                    <div class="builder-field">
-                      <label for="vid-foto-primera">Fotos de la primera persona</label>
-                      <small id="vid-foto-primera-ayuda">Incluye al menos una foto frontal y clara. Indica cuáles enviarás.</small>
-                      <input id="vid-foto-primera" name="Fotos de la primera persona" aria-describedby="vid-foto-primera-ayuda" type="text" maxlength="160">
+                    <div class="builder-field quote-wide">
+                      <label for="vid-envio-fotos">¿Cómo compartirás las fotos?</label>
+                      <select id="vid-envio-fotos" name="Cómo compartirás las fotos">
+                        <option value="">Selecciona una opción</option>
+                        <option>Por enlace</option>
+                        <option>Por WhatsApp</option>
+                        <option>No tengo fotos</option>
+                      </select>
                     </div>
-                    <div class="builder-field">
-                      <label for="vid-foto-segunda">Fotos de la segunda persona</label>
-                      <small id="vid-foto-segunda-ayuda">Si hay una segunda persona, incluye al menos una foto frontal y clara.</small>
-                      <input id="vid-foto-segunda" name="Fotos de la segunda persona" aria-describedby="vid-foto-segunda-ayuda" type="text" maxlength="160">
+                    <div class="builder-field quote-wide" data-show-for="vid-envio-fotos" data-show-value="Por enlace" hidden>
+                      <label for="vid-enlace-fotos">Enlace a las fotos</label>
+                      <input id="vid-enlace-fotos" name="Enlace a las fotos" placeholder="https://…" type="url" maxlength="2048" required disabled>
                     </div>
-                    <div class="builder-field">
-                      <label for="vid-lugares">Fotos de los lugares a recrear</label>
-                      <small id="vid-lugares-ayuda">Indica qué lugares te gustaría que aparezcan.</small>
-                      <input id="vid-lugares" name="Lugares a recrear" aria-describedby="vid-lugares-ayuda" type="text" maxlength="160">
+                    <p class="quote-section-note quote-wide" data-show-for="vid-envio-fotos" data-show-value="Por WhatsApp" hidden>
+                      Adjunta las fotos en el chat después de tocar «Continuar a WhatsApp».
+                    </p>
+                    <div class="builder-controls quote-wide" data-show-for="vid-envio-fotos" data-show-value="Por enlace|Por WhatsApp" hidden>
+                      <div class="builder-field">
+                        <label for="vid-foto-primera">Fotos de la primera persona</label>
+                        <small id="vid-foto-primera-ayuda">Incluye al menos una foto frontal y clara. Indica cuáles enviarás.</small>
+                        <input id="vid-foto-primera" name="Fotos de la primera persona" aria-describedby="vid-foto-primera-ayuda" type="text" maxlength="160" disabled>
+                      </div>
+                      <div class="builder-field">
+                        <label for="vid-foto-segunda">Fotos de la segunda persona</label>
+                        <small id="vid-foto-segunda-ayuda">Si hay una segunda persona, incluye al menos una foto frontal y clara.</small>
+                        <input id="vid-foto-segunda" name="Fotos de la segunda persona" aria-describedby="vid-foto-segunda-ayuda" type="text" maxlength="160" disabled>
+                      </div>
+                      <div class="builder-field">
+                        <label for="vid-lugares">Fotos de los lugares a recrear</label>
+                        <small id="vid-lugares-ayuda">Indica qué lugares te gustaría que aparezcan.</small>
+                        <input id="vid-lugares" name="Lugares a recrear" aria-describedby="vid-lugares-ayuda" type="text" maxlength="160" disabled>
+                      </div>
+                      <div class="builder-field">
+                        <label for="vid-foto-imprescindible">¿Hay una foto que deba aparecer?</label>
+                        <small id="vid-foto-imprescindible-ayuda">Descríbela para poder identificarla.</small>
+                        <input id="vid-foto-imprescindible" name="Foto imprescindible" aria-describedby="vid-foto-imprescindible-ayuda" type="text" maxlength="160" disabled>
+                      </div>
                     </div>
-                    <div class="builder-field">
-                      <label for="vid-foto-imprescindible">¿Hay una foto que deba aparecer?</label>
-                      <small id="vid-foto-imprescindible-ayuda">Descríbela para poder identificarla.</small>
-                      <input id="vid-foto-imprescindible" name="Foto imprescindible" aria-describedby="vid-foto-imprescindible-ayuda" type="text" maxlength="160">
-                    </div>
-                    <div class="builder-field">
-                      <label for="vid-enlace-fotos">Enlace a las fotos (opcional)</label>
-                      <input id="vid-enlace-fotos" name="Enlace a las fotos" placeholder="https://…" type="url" maxlength="2048">
+                    <div class="builder-controls quote-wide" data-show-for="vid-envio-fotos" data-show-value="No tengo fotos" hidden>
+                      <div class="builder-field">
+                        <label for="vid-escena-lugar">¿Dónde ocurrió?</label>
+                        <input id="vid-escena-lugar" name="Lugar de la escena" type="text" placeholder="Ej. Plaza de Armas de Cajamarca" maxlength="160" required disabled>
+                      </div>
+                      <div class="builder-field">
+                        <label for="vid-escena-fecha">¿Cuándo ocurrió?</label>
+                        <input id="vid-escena-fecha" name="Fecha de la escena" type="text" placeholder="Ej. 12 de mayo de 2024 o mayo de 2024" maxlength="100" required disabled>
+                      </div>
+                      <div class="builder-field quote-wide">
+                        <label for="vid-escena-detalles">¿Qué pasó en ese momento?</label>
+                        <textarea id="vid-escena-detalles" name="Situación que quieres recrear" rows="3" maxlength="300" required disabled></textarea>
+                      </div>
                     </div>
                   </div>
                 </fieldset>
@@ -1032,21 +1059,17 @@
                       <label for="vid-duracion">Duración aproximada</label>
                       <select id="vid-duracion" name="Duración aproximada">
                         <option value="">Por definir</option>
-                        <option>30 segundos</option>
                         <option>1 minuto</option>
                         <option>2 minutos</option>
-                        <option>3 minutos</option>
-                        <option>Otra duración por acordar</option>
                         <option>Quiero una recomendación</option>
                       </select>
                     </div>
                     <div class="builder-field">
                       <label for="vid-formato">Formato de entrega</label>
-                      <select id="vid-formato" name="Formato de entrega">
-                        <option value="">Por definir</option>
+                      <select id="vid-formato" name="Formato de entrega" required>
+                        <option value="" disabled selected>Selecciona un formato</option>
                         <option>Vertical</option>
                         <option>Horizontal</option>
-                        <option>Ambos</option>
                       </select>
                     </div>
                     <div class="builder-field">
@@ -1178,7 +1201,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=agenda-evento"></script>
+  <script src="assets/inicio.js?v=fotos-video"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>

@@ -375,8 +375,10 @@
       function syncQuoteQuestions() {
         for (const field of conditionalFields) {
           const select = document.getElementById(field.dataset.showFor);
-          field.hidden = select.value !== field.dataset.showValue;
-          field.querySelector('input').disabled = field.hidden;
+          field.hidden = !field.dataset.showValue.split('|').includes(select.value);
+          for (const control of field.querySelectorAll('input, select, textarea')) {
+            control.disabled = field.hidden;
+          }
         }
       }
       form.addEventListener('change', syncQuoteQuestions);
