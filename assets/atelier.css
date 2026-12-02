@@ -634,14 +634,66 @@
 }
 
 @media (max-width: 600px) {
-  .atelier-site #funciones { padding-block: 2.2rem; }
-  .atelier-site #funciones .section-head { margin-bottom: 1.2rem; }
-  .atelier-site #funciones .features-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-  .atelier-site #funciones .feat-card { padding: 12px 10px; border-radius: 13px; }
-  .atelier-site #funciones .feat-icon { width: 42px; height: 42px; margin-bottom: 8px; border-radius: 11px; }
-  .atelier-site #funciones .feat-icon svg { width: 26px; height: 26px; }
-  .atelier-site #funciones .feat-card h3 { font-size: clamp(.96rem,4vw,1.13rem); line-height: 1.15; }
-  .atelier-site #funciones .feat-card p { font-size: .76rem; line-height: 1.42; }
+  .atelier-site #funciones {
+    padding-block: 2.5rem 1.65rem;
+    background: linear-gradient(150deg, #faf1e8, #fcf8f4 42%, #f6edf2);
+  }
+  .atelier-site #funciones .section-head {
+    margin: 0 auto 1.3rem;
+    max-width: 28rem;
+  }
+  .atelier-site #funciones .section-head h2 {
+    font-size: clamp(1.85rem, 8vw, 2.55rem);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .atelier-site #funciones .section-head p {
+    font-size: .88rem;
+    line-height: 1.48;
+  }
+  .atelier-site #funciones .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 2.8vw, 14px);
+  }
+  .atelier-site #funciones .feat-card {
+    --card-tint: #fbefe2;
+    --card-line: #e5c6aa;
+    --card-ink: #784634;
+    padding: clamp(10px, 3vw, 16px);
+    border: 1px solid var(--card-line);
+    border-radius: 16px;
+    background: linear-gradient(150deg, var(--card-tint), #fffaf5 78%);
+    box-shadow: 0 4px 12px #6136440d;
+  }
+  .atelier-site #funciones .feat-card:nth-child(4n + 2),
+  .atelier-site #funciones .feat-card:nth-child(4n + 3) {
+    --card-tint: #f4e9f2;
+    --card-line: #dfc8dc;
+    --card-ink: #70405f;
+  }
+  .atelier-site #funciones .feat-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 9px;
+    border: 1px solid var(--card-line);
+    border-radius: 12px;
+    background: #fff9f4;
+    color: var(--card-ink);
+  }
+  .atelier-site #funciones .feat-icon svg { width: 27px; height: 27px; }
+  .atelier-site #funciones .feat-card h3 {
+    margin-bottom: 5px;
+    font-size: clamp(1rem, 4.3vw, 1.24rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    color: #382638;
+  }
+  .atelier-site #funciones .feat-card p {
+    font-size: clamp(.79rem, 3.4vw, .91rem);
+    line-height: 1.46;
+    color: #55434a;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
