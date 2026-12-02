@@ -27,7 +27,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "html > body > header > div > a > div > strong",
-    "default": "N&S ATELIER"
+    "default": "NyS Atelier"
   },
   {
     "id": "inicio.headerDescripcion",
@@ -37,7 +37,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "html > body > header > div > a > div > span",
-    "default": "Invitaciones · Videohistorias 3D"
+    "default": "Para momentos eternos"
   },
   {
     "id": "inicio.headerContacto",
