@@ -950,33 +950,13 @@
     "default": "¡Sí! Puedes solicitar tu videohistoria animada en 3D de manera independiente o en combo con tu invitación digital."
   },
   {
-    "id": "catalogo.volver",
-    "page": "catalogo",
-    "group": "Presentación del catálogo",
-    "label": "Botón Volver a la página principal",
-    "kind": "text",
-    "mode": "text",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(1) > a > span:nth-of-type(2)",
-    "default": "Volver a la página principal"
-  },
-  {
-    "id": "catalogo.volverUrl",
-    "page": "catalogo",
-    "group": "Presentación del catálogo",
-    "label": "Destino del botón Volver",
-    "kind": "link",
-    "mode": "href",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(1) > a",
-    "default": "index.html"
-  },
-  {
     "id": "catalogo.catalogoAntetitulo",
     "page": "catalogo",
     "group": "Presentación del catálogo",
     "label": "Texto sobre el título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(2) > div",
+    "selector": ".catalog-page .section-head > div",
     "default": "Colección de invitaciones"
   },
   {
@@ -986,7 +966,7 @@
     "label": "Título",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(2) > h1",
+    "selector": ".catalog-page .section-head > h1",
     "default": "Modelos que"
   },
   {
@@ -996,7 +976,7 @@
     "label": "Parte destacada del título",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(2) > h1 > span",
+    "selector": ".catalog-page .section-head > h1 > span",
     "default": "cuentan tu historia"
   },
   {
@@ -1006,7 +986,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > main > section:nth-of-type(1) > div > div:nth-of-type(2) > p",
+    "selector": ".catalog-page .section-head > p",
     "default": "Prueba cualquier demo interactivo en tu celular. Todos los modelos se personalizan con tus nombres, colores, fuente, música y fotografías."
   },
   {
