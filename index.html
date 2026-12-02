@@ -634,34 +634,94 @@
                       <input id="inv-fecha" name="Fecha del evento" type="date">
                     </div>
                     <div class="builder-field">
-                      <label for="inv-local">Nombre del local</label>
-                      <input id="inv-local" name="Nombre del local" type="text" maxlength="160" placeholder="Ej. Hacienda Los Olivos">
-                    </div>
-                    <div class="builder-field">
-                      <label for="inv-ubicacion">Ubicación del evento</label>
-                      <input id="inv-ubicacion" name="Ubicación del evento" type="text" maxlength="160" placeholder="Dirección, distrito y ciudad">
-                      <button class="quote-map-toggle" id="inv-mapa-abrir" type="button" aria-controls="inv-mapa-panel" aria-expanded="false">Elegir en Google Maps</button>
-                    </div>
-                    <div class="quote-map-panel quote-wide" id="inv-mapa-panel" hidden>
-                      <p>Escribe la dirección arriba y búscala en el mapa. Si necesitas un pin exacto, selecciona el lugar en Google Maps y pega su enlace de «Compartir».</p>
-                      <div class="quote-map-actions">
-                        <button id="inv-mapa-buscar" type="button">Buscar en el mapa</button>
-                        <a id="inv-mapa-google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Abrir Google Maps</a>
-                      </div>
-                      <iframe id="inv-mapa-vista" title="Vista previa de la ubicación en Google Maps" referrerpolicy="no-referrer" hidden></iframe>
-                      <div class="builder-field">
-                        <label for="inv-mapa-enlace">Enlace del lugar en Google Maps (opcional)</label>
-                        <input id="inv-mapa-enlace" type="text" inputmode="url" maxlength="2048" placeholder="https://maps.app.goo.gl/…">
-                      </div>
-                      <button id="inv-mapa-guardar" class="btn btn-primary" type="button">Guardar ubicación</button>
-                    </div>
-                    <p id="inv-mapa-estado" class="quote-map-status quote-wide" role="status"></p>
-                    <input id="inv-mapa-guardado" type="hidden" name="Google Maps">
-                    <div class="builder-field">
                       <label for="inv-programa">Programa del día</label>
                       <small id="inv-programa-ayuda">Incluye los horarios que ya tengas definidos.</small>
                       <textarea aria-describedby="inv-programa-ayuda" id="inv-programa" name="Programa del día" rows="3" maxlength="300"></textarea>
                     </div>
+                  </div>
+                </fieldset>
+                <fieldset class="quote-section" data-quote-map="ceremonia">
+                  <legend>Ceremonia</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="inv-ceremonia-dia">Fecha</label>
+                      <input id="inv-ceremonia-dia" name="Fecha de ceremonia" type="date">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-ceremonia-inicio">Hora de inicio</label>
+                      <input id="inv-ceremonia-inicio" name="Hora de inicio de ceremonia" type="time">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-ceremonia-fin">Hora de fin</label>
+                      <small id="inv-ceremonia-fin-ayuda">Puede ser aproximada. Nos ayuda a preparar la agenda.</small>
+                      <input id="inv-ceremonia-fin" name="Hora de fin de ceremonia" type="time" aria-describedby="inv-ceremonia-fin-ayuda">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-ceremonia-local">Lugar de ceremonia</label>
+                      <input id="inv-ceremonia-local" name="Lugar de ceremonia" type="text" maxlength="160" placeholder="Ej. Iglesia Santa María">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-ceremonia-ubicacion">Dirección de ceremonia</label>
+                      <input id="inv-ceremonia-ubicacion" name="Dirección de ceremonia" type="text" maxlength="160" placeholder="Ej. Avenida Roca 858, Centro">
+                      <button class="quote-map-toggle" id="inv-ceremonia-mapa-abrir" type="button" aria-controls="inv-ceremonia-mapa-panel" aria-expanded="false">Elegir en Google Maps</button>
+                    </div>
+                    <div class="quote-map-panel quote-wide" id="inv-ceremonia-mapa-panel" hidden>
+                      <p>Escribe la dirección arriba y búscala en el mapa. Si necesitas un pin exacto, selecciona el lugar en Google Maps y pega su enlace de «Compartir».</p>
+                      <div class="quote-map-actions">
+                        <button id="inv-ceremonia-mapa-buscar" type="button">Buscar en el mapa</button>
+                        <a id="inv-ceremonia-mapa-google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Abrir Google Maps</a>
+                      </div>
+                      <iframe id="inv-ceremonia-mapa-vista" title="Vista previa de la ubicación en Google Maps" referrerpolicy="no-referrer" hidden></iframe>
+                      <div class="builder-field">
+                        <label for="inv-ceremonia-mapa-enlace">Enlace del lugar en Google Maps (opcional)</label>
+                        <input id="inv-ceremonia-mapa-enlace" type="text" inputmode="url" maxlength="2048" placeholder="https://maps.app.goo.gl/…">
+                      </div>
+                      <button id="inv-ceremonia-mapa-guardar" class="btn btn-primary" type="button">Guardar ubicación</button>
+                    </div>
+                    <p id="inv-ceremonia-mapa-estado" class="quote-map-status quote-wide" role="status"></p>
+                    <input id="inv-ceremonia-mapa-guardado" type="hidden" name="Google Maps de ceremonia">
+                  </div>
+                </fieldset>
+                <fieldset class="quote-section" data-quote-map="celebracion">
+                  <legend>Celebración</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="inv-celebracion-dia">Fecha</label>
+                      <input id="inv-celebracion-dia" name="Fecha de celebración" type="date">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-celebracion-inicio">Hora de inicio</label>
+                      <input id="inv-celebracion-inicio" name="Hora de inicio de celebración" type="time">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-celebracion-fin">Hora de fin</label>
+                      <small id="inv-celebracion-fin-ayuda">Puede ser aproximada. Nos ayuda a preparar la agenda.</small>
+                      <input id="inv-celebracion-fin" name="Hora de fin de celebración" type="time" aria-describedby="inv-celebracion-fin-ayuda">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-celebracion-local">Lugar de celebración</label>
+                      <input id="inv-celebracion-local" name="Lugar de celebración" type="text" maxlength="160" placeholder="Ej. Salón Arcoíris">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-celebracion-ubicacion">Dirección de celebración</label>
+                      <input id="inv-celebracion-ubicacion" name="Dirección de celebración" type="text" maxlength="160" placeholder="Ej. Calle Las Rosas 587, Centro">
+                      <button class="quote-map-toggle" id="inv-celebracion-mapa-abrir" type="button" aria-controls="inv-celebracion-mapa-panel" aria-expanded="false">Elegir en Google Maps</button>
+                    </div>
+                    <div class="quote-map-panel quote-wide" id="inv-celebracion-mapa-panel" hidden>
+                      <p>Escribe la dirección arriba y búscala en el mapa. Si necesitas un pin exacto, selecciona el lugar en Google Maps y pega su enlace de «Compartir».</p>
+                      <div class="quote-map-actions">
+                        <button id="inv-celebracion-mapa-buscar" type="button">Buscar en el mapa</button>
+                        <a id="inv-celebracion-mapa-google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Abrir Google Maps</a>
+                      </div>
+                      <iframe id="inv-celebracion-mapa-vista" title="Vista previa de la ubicación en Google Maps" referrerpolicy="no-referrer" hidden></iframe>
+                      <div class="builder-field">
+                        <label for="inv-celebracion-mapa-enlace">Enlace del lugar en Google Maps (opcional)</label>
+                        <input id="inv-celebracion-mapa-enlace" type="text" inputmode="url" maxlength="2048" placeholder="https://maps.app.goo.gl/…">
+                      </div>
+                      <button id="inv-celebracion-mapa-guardar" class="btn btn-primary" type="button">Guardar ubicación</button>
+                    </div>
+                    <p id="inv-celebracion-mapa-estado" class="quote-map-status quote-wide" role="status"></p>
+                    <input id="inv-celebracion-mapa-guardado" type="hidden" name="Google Maps de celebración">
                   </div>
                 </fieldset>
                 <fieldset class="quote-section">
@@ -689,8 +749,18 @@
                       </select>
                     </div>
                     <div class="builder-field">
+                      <label for="inv-frase">Frase de portada</label>
+                      <input id="inv-frase" name="Frase de portada" type="text" maxlength="160" placeholder="Ej. Celebremos juntos este día especial">
+                    </div>
+                    <div class="builder-field">
+                      <label for="inv-idiomas">Idioma o idiomas de la invitación</label>
+                      <input id="inv-idiomas" name="Idiomas de la invitación" type="text" maxlength="120" placeholder="Ej. Español e inglés">
+                    </div>
+                    <div class="builder-field">
                       <label for="inv-musica">Música de fondo</label>
-                      <input id="inv-musica" name="Música de fondo" type="text" maxlength="160" placeholder="Nombre y artista o enlace de la canción">
+                      <input id="inv-musica" name="Música de fondo" type="url" maxlength="512" placeholder="https://www.youtube.com/watch?v=…"
+                        aria-describedby="inv-musica-ayuda">
+                      <small id="inv-musica-ayuda">Pega un enlace de YouTube a la canción que quieres usar.</small>
                     </div>
                     <div class="builder-field">
                       <label for="inv-cuenta-regresiva">Cuenta regresiva</label>
@@ -795,6 +865,13 @@
                       <label for="inv-details">Detalles adicionales</label>
                       <textarea id="inv-details" name="Detalles adicionales" rows="3" maxlength="300"></textarea>
                     </div>
+                  </div>
+                </fieldset>
+                <fieldset class="quote-section quote-verification">
+                  <legend>Verificación rápida</legend>
+                  <div class="builder-field">
+                    <label id="inv-verificacion-pregunta" for="inv-verificacion">Resuelve la suma</label>
+                    <input id="inv-verificacion" type="text" inputmode="numeric" autocomplete="off" maxlength="2" required>
                   </div>
                 </fieldset>
                 <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
@@ -1101,7 +1178,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=solicitud-video"></script>
+  <script src="assets/inicio.js?v=agenda-evento"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>

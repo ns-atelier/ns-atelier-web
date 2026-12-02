@@ -263,80 +263,83 @@
 
     const eventQuote = document.querySelector('#cotizador .quote-card');
     if (eventQuote) {
-      const location = document.getElementById('inv-ubicacion');
-      const mapPanel = document.getElementById('inv-mapa-panel');
-      const mapToggle = document.getElementById('inv-mapa-abrir');
-      const mapFrame = document.getElementById('inv-mapa-vista');
-      const mapLink = document.getElementById('inv-mapa-google');
-      const mapInput = document.getElementById('inv-mapa-enlace');
-      const savedMap = document.getElementById('inv-mapa-guardado');
-      const mapStatus = document.getElementById('inv-mapa-estado');
-      function mapsSearch(query) {
-        return 'https://www.google.com/maps/search/?' + new URLSearchParams({api:'1', query});
-      }
-      function showMap(query) {
-        mapLink.href = mapsSearch(query);
-        mapFrame.src = 'https://maps.google.com/maps?' + new URLSearchParams({q:query, output:'embed'});
-        mapFrame.hidden = false;
-      }
-      function toggleMap(open) {
-        mapPanel.hidden = !open;
-        mapToggle.setAttribute('aria-expanded', String(open));
-      }
-      function updateMapSearch() {
-        const query = location.value.trim();
-        if (query) {
-          showMap(query);
-          mapStatus.textContent = '';
-        } else {
-          mapStatus.textContent = 'Escribe una dirección o un nombre de lugar para buscar.';
-          location.focus();
+      for (const section of eventQuote.querySelectorAll("[data-quote-map]")) {
+        const mapElement = id => document.getElementById("inv-" + section.dataset.quoteMap + "-" + id);
+        const location = mapElement('ubicacion');
+        const mapPanel = mapElement('mapa-panel');
+        const mapToggle = mapElement('mapa-abrir');
+        const mapFrame = mapElement('mapa-vista');
+        const mapLink = mapElement('mapa-google');
+        const mapInput = mapElement('mapa-enlace');
+        const savedMap = mapElement('mapa-guardado');
+        const mapStatus = mapElement('mapa-estado');
+        function mapsSearch(query) {
+          return 'https://www.google.com/maps/search/?' + new URLSearchParams({api:'1', query});
         }
-      }
-      mapToggle.addEventListener('click', () => {
-        toggleMap(mapPanel.hidden);
-        if (!mapPanel.hidden && location.value.trim()) updateMapSearch();
-      });
-      document.getElementById('inv-mapa-buscar').addEventListener('click', updateMapSearch);
-      location.addEventListener('input', () => {
-        savedMap.value = '';
-        mapInput.value = '';
-        mapFrame.hidden = true;
-        mapLink.href = 'https://www.google.com/maps';
-        mapStatus.textContent = '';
-      });
-      mapInput.addEventListener('input', () => { savedMap.value = ''; mapStatus.textContent = ''; });
-      document.getElementById('inv-mapa-guardar').addEventListener('click', () => {
-        const pasted = mapInput.value.trim();
-        const query = location.value.trim();
-        let url;
-        if (pasted) {
-          try {
-            const candidate = new URL(pasted);
-            const isGoogleMaps = candidate.hostname === 'maps.app.goo.gl' ||
-              candidate.hostname === 'maps.google.com' ||
-              /^www\.google\.(?:com|com\.pe|pe)$/.test(candidate.hostname) && /^\/maps(?:[/?]|$)/.test(candidate.pathname) ||
-              candidate.hostname === 'goo.gl' && candidate.pathname.startsWith('/maps/');
-            if (candidate.protocol === 'https:' && isGoogleMaps && !candidate.username && !candidate.password) url = candidate.href;
-          } catch { /* El mensaje explica el formato esperado. */ }
+        function showMap(query) {
+          mapLink.href = mapsSearch(query);
+          mapFrame.src = 'https://maps.google.com/maps?' + new URLSearchParams({q:query, output:'embed'});
+          mapFrame.hidden = false;
+        }
+        function toggleMap(open) {
+          mapPanel.hidden = !open;
+          mapToggle.setAttribute('aria-expanded', String(open));
+        }
+        function updateMapSearch() {
+          const query = location.value.trim();
+          if (query) {
+            showMap(query);
+            mapStatus.textContent = '';
+          } else {
+            mapStatus.textContent = 'Escribe una dirección o un nombre de lugar para buscar.';
+            location.focus();
+          }
+        }
+        mapToggle.addEventListener('click', () => {
+          toggleMap(mapPanel.hidden);
+          if (!mapPanel.hidden && location.value.trim()) updateMapSearch();
+        });
+        mapElement('mapa-buscar').addEventListener('click', updateMapSearch);
+        location.addEventListener('input', () => {
+          savedMap.value = '';
+          mapInput.value = '';
+          mapFrame.hidden = true;
+          mapLink.href = 'https://www.google.com/maps';
+          mapStatus.textContent = '';
+        });
+        mapInput.addEventListener('input', () => { savedMap.value = ''; mapStatus.textContent = ''; });
+        mapElement('mapa-guardar').addEventListener('click', () => {
+          const pasted = mapInput.value.trim();
+          const query = location.value.trim();
+          let url;
+          if (pasted) {
+            try {
+              const candidate = new URL(pasted);
+              const isGoogleMaps = candidate.hostname === 'maps.app.goo.gl' ||
+                candidate.hostname === 'maps.google.com' ||
+                /^www\.google\.(?:com|com\.pe|pe)$/.test(candidate.hostname) && /^\/maps(?:[/?]|$)/.test(candidate.pathname) ||
+                candidate.hostname === 'goo.gl' && candidate.pathname.startsWith('/maps/');
+              if (candidate.protocol === 'https:' && isGoogleMaps && !candidate.username && !candidate.password) url = candidate.href;
+            } catch { /* El mensaje explica el formato esperado. */ }
+            if (!url) {
+              mapStatus.textContent = 'Pega un enlace válido de Google Maps.';
+              mapInput.focus();
+              return;
+            }
+          } else if (query) {
+            url = mapsSearch(query);
+          }
           if (!url) {
-            mapStatus.textContent = 'Pega un enlace válido de Google Maps.';
-            mapInput.focus();
+            mapStatus.textContent = 'Escribe la dirección o pega el enlace de Google Maps.';
+            location.focus();
             return;
           }
-        } else if (query) {
-          url = mapsSearch(query);
-        }
-        if (!url) {
-          mapStatus.textContent = 'Escribe la dirección o pega el enlace de Google Maps.';
-          location.focus();
-          return;
-        }
-        savedMap.value = url;
-        mapStatus.textContent = pasted ? 'Enlace de Google Maps guardado.' : 'Dirección guardada con su enlace de búsqueda en Google Maps.';
-        toggleMap(false);
-        mapToggle.focus();
-      });
+          savedMap.value = url;
+          mapStatus.textContent = pasted ? 'Enlace de Google Maps guardado.' : 'Dirección guardada con su enlace de búsqueda en Google Maps.';
+          toggleMap(false);
+          mapToggle.focus();
+        });
+      }
 
       const design = document.getElementById('inv-diseno');
       const status = document.getElementById('inv-diseno-estado');
@@ -359,6 +362,15 @@
     }
 
     document.querySelectorAll('[data-quote] form').forEach(form => {
+      const verification = form.querySelector('#inv-verificacion');
+      const music = form.querySelector('#inv-musica');
+      const left = 2 + Math.floor(Math.random() * 8);
+      const right = 1 + Math.floor(Math.random() * 9);
+      if (verification) {
+        form.querySelector('#inv-verificacion-pregunta').textContent = `¿Cuánto es ${left} + ${right}?`;
+        verification.addEventListener('input', () => verification.setCustomValidity(''));
+        music.addEventListener('input', () => music.setCustomValidity(''));
+      }
       const conditionalFields = form.querySelectorAll('[data-show-for]');
       function syncQuoteQuestions() {
         for (const field of conditionalFields) {
@@ -372,6 +384,25 @@
       syncQuoteQuestions();
       form.addEventListener('submit', event => {
         event.preventDefault();
+        if (verification) {
+          if (!/^\d{1,2}$/.test(verification.value.trim()) || Number(verification.value) !== left + right) {
+            verification.setCustomValidity('Revisa la suma para continuar.');
+            verification.reportValidity();
+            return;
+          }
+          if (music.value.trim()) {
+            const link = new URL(music.value.trim());
+            const youtube = /^(?:(?:www|m|music)\.)?youtube\.com$/.test(link.hostname);
+            const videoPath = link.pathname === '/watch' && link.searchParams.get('v') ||
+              /^\/(?:shorts|live|embed)\/[\w-]+/.test(link.pathname);
+            if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password ||
+                !(youtube && videoPath || link.hostname === 'youtu.be' && /^\/[\w-]+/.test(link.pathname))) {
+              music.setCustomValidity('Pega un enlace de YouTube que abra el video de la canción.');
+              music.reportValidity();
+              return;
+            }
+          }
+        }
         const service = form.closest('[data-quote]').dataset.quote;
         const greeting = form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
         const data = new FormData(form);
