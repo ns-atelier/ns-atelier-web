@@ -1536,3 +1536,164 @@ a { color: inherit; text-decoration: none; }
 .atelier-site button.language-link { border: 1px solid var(--line); background: var(--surface); cursor: pointer; letter-spacing: .08em; }
 html[lang="en"] .atelier-site .typed-output { display: none; }
 html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity: 1; }
+/* ==========================================================================
+   SECCIÓN FUNCIONES — TIPEO SIN SALTOS + TARJETAS INTERACTIVAS DE LUJO
+   ========================================================================== */
+.atelier-site #funciones .typed-funciones {
+  display: grid;
+  justify-items: center;
+  margin-top: .08em;
+  min-height: 1.24em;
+  color: var(--gold);
+}
+
+.atelier-site #funciones .features-grid {
+  counter-reset: feat-index;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.atelier-site #funciones .feat-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  counter-increment: feat-index;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform .44s var(--ease-luxury),
+    background .42s var(--ease-luxury),
+    border-color .36s ease,
+    box-shadow .44s var(--ease-luxury),
+    color .36s ease;
+}
+
+/* Numeración editorial discreta (01-08) sin alterar selectores del panel */
+.atelier-site #funciones .feat-card::after {
+  content: counter(feat-index, decimal-leading-zero);
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: rgba(148, 101, 52, .45);
+  transition: color .36s ease, transform .42s var(--ease-luxury);
+  pointer-events: none;
+}
+
+/* Destello satinado suave al activar o pasar el cursor */
+.atelier-site #funciones .feat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(243, 215, 173, .18) 50%, transparent 70%);
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+.atelier-site #funciones .feat-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.atelier-site #funciones .feat-icon {
+  transition:
+    transform .44s var(--ease-luxury),
+    background .38s ease,
+    border-color .38s ease,
+    color .38s ease,
+    box-shadow .38s ease;
+}
+
+.atelier-site #funciones .feat-card h3,
+.atelier-site #funciones .feat-card p {
+  transition: color .34s ease;
+}
+
+/* Estado activo (al tocar en móvil o hacer clic) */
+.atelier-site #funciones .feat-card.is-active {
+  background: linear-gradient(145deg, #5c213c 0%, #340f20 100%);
+  border-color: rgba(227, 191, 145, .58);
+  box-shadow: 0 22px 48px rgba(52, 15, 32, .26), inset 0 1px 0 rgba(255, 240, 224, .2);
+  transform: translateY(-4px);
+}
+.atelier-site #funciones .feat-card.is-active::before {
+  translate: 120% 0;
+  transition: translate .78s var(--ease-luxury);
+}
+.atelier-site #funciones .feat-card.is-active::after {
+  color: var(--gold-light);
+  transform: translateY(-2px);
+}
+.atelier-site #funciones .feat-card.is-active .feat-icon {
+  background: linear-gradient(145deg, #f3d7ad, #d6a56a);
+  border-color: rgba(255, 243, 224, .65);
+  color: #340f20;
+  box-shadow: 0 8px 20px rgba(20, 6, 12, .28);
+  transform: scale(1.06) rotate(-5deg);
+}
+.atelier-site #funciones .feat-card.is-active h3 {
+  color: #fff8f0;
+}
+.atelier-site #funciones .feat-card.is-active p {
+  color: #e9d9e0;
+}
+
+/* Mismo cambio elegante al pasar el cursor en escritorio */
+@media (hover: hover) and (pointer: fine) {
+  .atelier-site #funciones .feat-card:hover {
+    background: linear-gradient(145deg, #5c213c 0%, #340f20 100%);
+    border-color: rgba(227, 191, 145, .58);
+    box-shadow: 0 24px 52px rgba(52, 15, 32, .26), inset 0 1px 0 rgba(255, 240, 224, .2);
+    transform: translateY(-6px);
+  }
+  .atelier-site #funciones .feat-card:hover::before {
+    translate: 120% 0;
+    transition: translate .78s var(--ease-luxury);
+  }
+  .atelier-site #funciones .feat-card:hover::after {
+    color: var(--gold-light);
+    transform: translateY(-2px);
+  }
+  .atelier-site #funciones .feat-card:hover .feat-icon {
+    background: linear-gradient(145deg, #f3d7ad, #d6a56a);
+    border-color: rgba(255, 243, 224, .65);
+    color: #340f20;
+    box-shadow: 0 8px 20px rgba(20, 6, 12, .28);
+    transform: scale(1.08) rotate(-6deg);
+  }
+  .atelier-site #funciones .feat-card:hover h3 {
+    color: #fff8f0;
+  }
+  .atelier-site #funciones .feat-card:hover p {
+    color: #e9d9e0;
+  }
+}
+
+.atelier-site #funciones .feat-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .atelier-site #funciones .feat-card {
+    padding: 16px 13px;
+  }
+  .atelier-site #funciones .feat-card::after {
+    top: 13px;
+    right: 13px;
+    font-size: .88rem;
+  }
+  .atelier-site #funciones .feat-card.is-active {
+    transform: translateY(-2px);
+  }
+}

@@ -117,6 +117,7 @@
 
   const goldPhrases = {
     inicio: ['para recuerdos eternos.', 'para días inolvidables.', 'para momentos especiales.'],
+    funciones: ['único.', 'a tu medida.', 'inolvidable.', 'creado para sorprender.'],
     videohistorias: ['una película.']
   };
 
@@ -482,27 +483,50 @@
     });
   });
 
-  // Micro-interacción táctil en tarjetas de características
+  // Interacción táctil y cambio de color en tarjetas de características
   const featureGrid = document.querySelector('#funciones .features-grid');
   const featureMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const featureFeedback = new WeakMap();
-  featureGrid?.addEventListener('click', event => {
-    const card = event.target.closest('.feat-card');
-    if (!card || featureMotion.matches || !card.animate) return;
-    featureFeedback.get(card)?.forEach(animation => animation.cancel());
-    const timing = { duration: 460, easing: 'ease-out' };
-    const tile = card.animate([{ scale: 1 }, { scale: 0.985, offset: 0.35 }, { scale: 1 }], timing);
-    const svg = card.querySelector('.feat-icon svg');
-    const animations = [tile];
-    if (svg?.animate) {
-      animations.push(svg.animate([
-        { transform: 'none' },
-        { transform: 'translateY(-4px) rotate(-8deg) scale(1.08)', offset: 0.4 },
-        { transform: 'none' }
-      ], timing));
+  if (featureGrid) {
+    const featureCards = [...featureGrid.querySelectorAll('.feat-card')];
+    featureCards.forEach(card => {
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-pressed', 'false');
+    });
+    function toggleFeatureCard(card) {
+      const willActivate = !card.classList.contains('is-active');
+      featureCards.forEach(item => {
+        const active = item === card && willActivate;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      if (featureMotion.matches || !card.animate) return;
+      featureFeedback.get(card)?.forEach(animation => animation.cancel());
+      const timing = { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+      const tile = card.animate([{ scale: 1 }, { scale: 0.975, offset: 0.32 }, { scale: 1 }], timing);
+      const svg = card.querySelector('.feat-icon svg');
+      const animations = [tile];
+      if (svg?.animate) {
+        animations.push(svg.animate([
+          { transform: 'none' },
+          { transform: 'translateY(-4px) rotate(-8deg) scale(1.1)', offset: 0.42 },
+          { transform: 'none' }
+        ], timing));
+      }
+      featureFeedback.set(card, animations);
     }
-    featureFeedback.set(card, animations);
-  });
+    featureGrid.addEventListener('click', event => {
+      const card = event.target.closest('.feat-card');
+      if (card) toggleFeatureCard(card);
+    });
+    featureGrid.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const card = event.target.closest('.feat-card');
+      if (!card) return;
+      event.preventDefault();
+      toggleFeatureCard(card);
+    });
+  }
 
   // Animaciones editoriales escalonadas al hacer scroll
   const reveals = document.querySelectorAll('.reveal');
