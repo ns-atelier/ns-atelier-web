@@ -361,8 +361,7 @@
       .catalog-grid, .packages-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pkg.popular { transform: none; }
     }
-    @media (max-width: 720px) {
-      .section { padding: 62px 0; }
+    @media (max-width: 800px) {
       .nav-links {
         display: none; position: absolute; top: 74px; left: 0; right: 0;
         background: var(--bg); border-bottom: 1px solid var(--line);
@@ -370,6 +369,9 @@
       }
       .nav-links.open { display: flex; }
       .menu-toggle { display: inline-grid; place-items: center; }
+    }
+    @media (max-width: 720px) {
+      .section { padding: 62px 0; }
       .features-grid, .catalog-grid, .packages-grid, .steps-grid, .builder-controls { grid-template-columns: 1fr; }
       .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .stat strong { font-size: 21px; }
@@ -531,7 +533,7 @@
 
   </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns-monograma.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=interacciones" />
+  <link rel="stylesheet" href="assets/atelier.css?v=barra-atelier" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -550,7 +552,7 @@
         <a href="index.html">← Volver al inicio</a>
         <a href="index.html#video3d">Videohistorias 3D</a>
         <a href="catalogo.html" class="active-link" aria-current="page">Catálogo</a>
-        <a class="btn btn-primary btn-sm" data-wa="Hola, estoy viendo el catálogo de N&S ATELIER y quiero cotizar un modelo." href="#contacto">Cotizar ahora</a>
+        <a class="btn btn-primary btn-sm header-quote" data-wa="Hola, estoy viendo el catálogo de N&S ATELIER y quiero cotizar un modelo." href="#contacto">Cotizar ahora</a>
       </nav>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
         <svg class="menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
