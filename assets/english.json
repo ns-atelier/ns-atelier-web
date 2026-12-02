@@ -297,5 +297,9 @@
   "Pega un enlace válido de Google Maps.": "Paste a valid Google Maps link.",
   "Escribe la dirección o pega el enlace de Google Maps.": "Enter the address or paste a Google Maps link.",
   "Enlace de Google Maps guardado.": "Google Maps link saved.",
-  "Dirección guardada con su enlace de búsqueda en Google Maps.": "Address and Google Maps search link saved."
+  "Dirección guardada con su enlace de búsqueda en Google Maps.": "Address and Google Maps search link saved.",
+  "Idioma de la invitación": "Invitation language",
+  "Idioma de la videohistoria": "Video story language",
+  "Español": "Spanish",
+  "Inglés": "English"
 }

@@ -254,8 +254,12 @@
                       <input id="inv-frase" name="Frase de portada" type="text" maxlength="160" placeholder="Ej. Celebremos juntos este día especial">
                     </div>
                     <div class="builder-field">
-                      <label for="inv-idiomas">Idioma o idiomas de la invitación</label>
-                      <input id="inv-idiomas" name="Idiomas de la invitación" type="text" maxlength="120" placeholder="Ej. Español e inglés">
+                      <label for="inv-idiomas">Idioma de la invitación</label>
+                      <select id="inv-idiomas" name="Idioma de la invitación">
+                        <option value="">Selecciona una opción</option>
+                        <option value="Español">Español</option>
+                        <option value="Inglés">Inglés</option>
+                      </select>
                     </div>
                     <div class="builder-field">
                       <label for="inv-musica">Música de fondo</label>
@@ -572,6 +576,14 @@
                     <option>1 minuto</option>
                     <option>2 minutos</option>
                     <option>Quiero una recomendación</option>
+                  </select>
+                </div>
+                <div class="builder-field">
+                  <label for="vid-idioma">Idioma de la videohistoria</label>
+                  <select id="vid-idioma" name="Idioma de la videohistoria">
+                    <option value="">Selecciona una opción</option>
+                    <option value="Español">Español</option>
+                    <option value="Inglés">Inglés</option>
                   </select>
                 </div>
                 <div class="builder-field">
