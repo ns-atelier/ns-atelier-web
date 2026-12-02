@@ -389,7 +389,10 @@
         }
       });
     }, { threshold: 0.12 });
-    reveals.forEach(r => io.observe(r));
+    reveals.forEach(element => {
+      element.classList.add('is-observed');
+      io.observe(element);
+    });
   } else {
     reveals.forEach(r => r.classList.add('visible'));
   }

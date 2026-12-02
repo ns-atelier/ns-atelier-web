@@ -491,22 +491,26 @@
     if (!card || featureMotion.matches || !card.animate) return;
     featureFeedback.get(card)?.forEach(animation => animation.cancel());
     const timing = { duration: 460, easing: 'ease-out' };
-    const tile = card.animate([{ scale: 1 }, { scale: 0.97, offset: 0.19 }, { scale: 1.02, offset: 0.55 }, { scale: 1 }], timing);
+    const tile = card.animate([{ scale: 1 }, { scale: 0.985, offset: 0.35 }, { scale: 1 }], timing);
     const svg = card.querySelector('.feat-icon svg');
     const animations = [tile];
     if (svg?.animate) {
       animations.push(svg.animate([
         { transform: 'none' },
-        { transform: 'translateY(-5px) rotate(-12deg) scale(1.17)', offset: 0.36 },
-        { transform: 'rotate(7deg)', offset: 0.69 },
+        { transform: 'translateY(-4px) rotate(-8deg) scale(1.08)', offset: 0.4 },
         { transform: 'none' }
       ], timing));
     }
     featureFeedback.set(card, animations);
   });
 
-  // Animaciones de aparición al hacer scroll
+  // Animaciones editoriales escalonadas al hacer scroll
   const reveals = document.querySelectorAll('.reveal');
+  document.querySelectorAll('.features-grid, .steps-grid, .video3d-examples').forEach(group => {
+    group.querySelectorAll(':scope > .reveal').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', Math.min(index, 5) * 55 + 'ms');
+    });
+  });
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
@@ -515,8 +519,11 @@
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.12 });
-    reveals.forEach(r => io.observe(r));
+    }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+    reveals.forEach(element => {
+      element.classList.add('is-observed');
+      io.observe(element);
+    });
   } else {
     reveals.forEach(r => r.classList.add('visible'));
   }
