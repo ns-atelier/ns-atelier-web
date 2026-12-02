@@ -519,7 +519,7 @@
     }
 </style>
 <link rel="icon" type="image/webp" href="assets/logo-ns.webp">
-  <link rel="stylesheet" href="assets/atelier.css?v=mapa-cotizador" />
+  <link rel="stylesheet" href="assets/atelier.css?v=solicitud-video" />
 </head>
 <body class="atelier-site">
   <div id="scrollProgress"></div>
@@ -686,6 +686,7 @@
                         <option value="">Por definir</option>
                         <option>Quiero una recomendación</option>
                       </select>
+                      <small id="inv-diseno-estado" role="status"></small>
                     </div>
                     <div class="builder-field">
                       <label for="inv-color">Color principal</label>
@@ -861,69 +862,143 @@
             <details class="quote-card" data-quote="una videohistoria 3D">
               <summary class="quote-toggle"><span>Cotizar videohistoria 3D</span></summary>
               <form class="quote-form">
-                <h3>Cuéntanos sobre tu historia</h3>
-                <div class="builder-controls">
-                  <div class="builder-field">
-                    <label for="vid-ocasion">Ocasión</label>
-                    <select id="vid-ocasion" name="Ocasión" required>
-                      <option value="">Selecciona una opción</option>
-                      <option>Boda</option>
-                      <option>Aniversario</option>
-                      <option>Familia</option>
-                      <option>Graduación</option>
-                      <option>Viaje</option>
-                      <option>Otra</option>
-                    </select>
+                <h3>Solicita tu videohistoria personalizada</h3>
+                <p class="quote-guidance">Cuéntanos qué celebras y qué recuerdos quieres convertir en video. Indica los nombres y la ocasión para empezar. Puedes completar los demás datos después.</p>
+                <fieldset class="quote-section">
+                  <legend>Protagonistas y celebración</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="vid-nombres">Nombres de los protagonistas</label>
+                      <input id="vid-nombres" name="Nombres de los protagonistas" required placeholder="Ej. Ana y Luis" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-ocasion">Ocasión</label>
+                      <select id="vid-ocasion" name="Ocasión" required>
+                        <option value="">Selecciona una opción</option>
+                        <option>Aniversario</option>
+                        <option>Boda</option>
+                        <option>Graduación</option>
+                        <option>Familia</option>
+                        <option>Viaje</option>
+                        <option>Otro</option>
+                      </select>
+                    </div>
+                    <div class="builder-field" data-show-for="vid-ocasion" data-show-value="Otro" hidden>
+                      <label for="vid-otra-ocasion">¿Qué ocasión celebrarás?</label>
+                      <input id="vid-otra-ocasion" name="Otra ocasión" required disabled placeholder="Ej. Renovación de votos" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-anos">Años que celebran</label>
+                      <small id="vid-anos-ayuda">Si aplica. Por ejemplo, 10 años de matrimonio.</small>
+                      <input id="vid-anos" name="Años que celebran" aria-describedby="vid-anos-ayuda" type="number" min="0" max="150" step="1">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-celebracion">Fecha de la celebración</label>
+                      <input id="vid-celebracion" name="Fecha de la celebración" type="date">
+                    </div>
                   </div>
-                  <div class="builder-field">
-                    <label for="vid-duracion">Duración aproximada</label>
-                    <select id="vid-duracion" name="Duración aproximada">
-                      <option value="">Por definir</option>
-                      <option>30 segundos</option>
-                      <option>1 minuto</option>
-                      <option>2 minutos</option>
-                      <option>Quiero una recomendación</option>
-                    </select>
-                    <small id="inv-diseno-estado" role="status"></small>
+                </fieldset>
+                <fieldset class="quote-section">
+                  <legend>La historia que contaremos</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="vid-historia">¿Cómo se conocieron o cómo empezó su historia?</label>
+                      <small id="vid-historia-ayuda">Unas frases bastan. Si es una graduación, puedes contarnos cómo empezó esa etapa.</small>
+                      <textarea id="vid-historia" name="Cómo empezó la historia" aria-describedby="vid-historia-ayuda" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-recuerdo-1">Primer recuerdo especial</label>
+                      <textarea id="vid-recuerdo-1" name="Primer recuerdo especial" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-recuerdo-2">Segundo recuerdo especial</label>
+                      <textarea id="vid-recuerdo-2" name="Segundo recuerdo especial" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-recuerdo-3">Tercer recuerdo especial</label>
+                      <textarea id="vid-recuerdo-3" name="Tercer recuerdo especial" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-estilo">Tono del video</label>
+                      <select id="vid-estilo" name="Tono del video">
+                        <option value="">Por definir</option>
+                        <option>Romántico</option>
+                        <option>Divertido</option>
+                        <option>Nostálgico</option>
+                        <option>Elegante</option>
+                      </select>
+                    </div>
                   </div>
-                  <div class="builder-field">
-                    <label for="vid-formato">Formato</label>
-                    <select id="vid-formato" name="Formato">
-                      <option value="">Por definir</option>
-                      <option>Vertical</option>
-                      <option>Horizontal</option>
-                      <option>Ambos</option>
-                    </select>
+                </fieldset>
+                <fieldset class="quote-section">
+                  <legend>Fotos de referencia</legend>
+                  <p class="quote-section-note">Puedes pegar un enlace a una carpeta compartida o adjuntar las fotos en el chat de WhatsApp al continuar.</p>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="vid-foto-primera">Fotos de la primera persona</label>
+                      <small id="vid-foto-primera-ayuda">Incluye al menos una foto frontal y clara. Indica cuáles enviarás.</small>
+                      <input id="vid-foto-primera" name="Fotos de la primera persona" aria-describedby="vid-foto-primera-ayuda" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-foto-segunda">Fotos de la segunda persona</label>
+                      <small id="vid-foto-segunda-ayuda">Si hay una segunda persona, incluye al menos una foto frontal y clara.</small>
+                      <input id="vid-foto-segunda" name="Fotos de la segunda persona" aria-describedby="vid-foto-segunda-ayuda" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-lugares">Fotos de los lugares a recrear</label>
+                      <small id="vid-lugares-ayuda">Indica qué lugares te gustaría que aparezcan.</small>
+                      <input id="vid-lugares" name="Lugares a recrear" aria-describedby="vid-lugares-ayuda" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-foto-imprescindible">¿Hay una foto que deba aparecer?</label>
+                      <small id="vid-foto-imprescindible-ayuda">Descríbela para poder identificarla.</small>
+                      <input id="vid-foto-imprescindible" name="Foto imprescindible" aria-describedby="vid-foto-imprescindible-ayuda" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-enlace-fotos">Enlace a las fotos (opcional)</label>
+                      <input id="vid-enlace-fotos" name="Enlace a las fotos" placeholder="https://…" type="url" maxlength="2048">
+                    </div>
                   </div>
-                  <div class="builder-field">
-                    <label for="vid-estilo">Estilo</label>
-                    <select id="vid-estilo" name="Estilo">
-                      <option value="">Por definir</option>
-                      <option>Romántico</option>
-                      <option>Divertido</option>
-                      <option>Nostálgico</option>
-                      <option>Elegante</option>
-                    </select>
+                </fieldset>
+                <fieldset class="quote-section">
+                  <legend>Video y entrega</legend>
+                  <div class="builder-controls">
+                    <div class="builder-field">
+                      <label for="vid-duracion">Duración aproximada</label>
+                      <select id="vid-duracion" name="Duración aproximada">
+                        <option value="">Por definir</option>
+                        <option>30 segundos</option>
+                        <option>1 minuto</option>
+                        <option>2 minutos</option>
+                        <option>3 minutos</option>
+                        <option>Otra duración por acordar</option>
+                        <option>Quiero una recomendación</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-formato">Formato de entrega</label>
+                      <select id="vid-formato" name="Formato de entrega">
+                        <option value="">Por definir</option>
+                        <option>Vertical</option>
+                        <option>Horizontal</option>
+                        <option>Ambos</option>
+                      </select>
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-cancion">Canción especial</label>
+                      <input id="vid-cancion" name="Canción especial" placeholder="Nombre de la canción y artista" type="text" maxlength="160">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-entrega">Fecha límite de entrega</label>
+                      <small id="vid-entrega-ayuda">Indica hasta qué día necesitas recibir el video.</small>
+                      <input id="vid-entrega" name="Fecha límite de entrega" aria-describedby="vid-entrega-ayuda" type="date">
+                    </div>
+                    <div class="builder-field">
+                      <label for="vid-details">Detalles adicionales</label>
+                      <textarea id="vid-details" name="Detalles adicionales" rows="3" maxlength="300"></textarea>
+                    </div>
                   </div>
-                  <div class="builder-field">
-                    <label for="vid-fotos">Fotos disponibles</label>
-                    <select id="vid-fotos" name="Fotos disponibles">
-                      <option value="">Por definir</option>
-                      <option>Sí, ya tengo fotos</option>
-                      <option>Tengo algunas</option>
-                      <option>Todavía no</option>
-                    </select>
-                  </div>
-                  <div class="builder-field">
-                    <label for="vid-entrega">Fecha de entrega (opcional)</label>
-                    <input id="vid-entrega" name="Fecha de entrega (opcional)" type="text" placeholder="Ej. Mayo de 2027" maxlength="100">
-                  </div>
-
-                  <div class="builder-field quote-wide">
-                    <label for="vid-details">Detalles adicionales (opcional)</label>
-                    <textarea id="vid-details" name="Detalles" rows="3" maxlength="600"></textarea>
-                  </div>
-                </div>
+                </fieldset>
                 <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
               </form>
             </details>
@@ -1039,7 +1114,7 @@
   </a>
 
   <script src="assets/panel-api.js?v=revalidar"></script>
-  <script src="assets/inicio.js?v=mapa-cotizador"></script>
+  <script src="assets/inicio.js?v=solicitud-video"></script>
   <script src="assets/web-content.js?v=cotizadores"></script>
 </body>
 </html>

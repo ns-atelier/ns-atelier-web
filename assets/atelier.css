@@ -553,3 +553,10 @@
 .atelier-site .quote-map-actions { display: flex; flex-wrap: wrap; gap: .4rem .6rem; }
 .atelier-site .quote-map-panel iframe { width: 100%; height: 240px; border: 0; border-radius: 8px; }
 .atelier-site .quote-map-panel > .btn { justify-self: start; }
+
+.atelier-site .quote-section:nth-of-type(4) { background: #edf2f7; border-color: #c7d7e5; }
+.atelier-site .quote-section-note {
+  margin-bottom: .8rem;
+  color: #634c5d;
+  font-size: .86rem;
+}

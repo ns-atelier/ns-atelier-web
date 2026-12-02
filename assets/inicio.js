@@ -263,19 +263,6 @@
 
     const eventQuote = document.querySelector('#cotizador .quote-card');
     if (eventQuote) {
-      const form = eventQuote.querySelector('form');
-      const conditionalFields = [...form.querySelectorAll('[data-show-for]')];
-      function syncQuoteQuestions() {
-        for (const field of conditionalFields) {
-          const select = document.getElementById(field.dataset.showFor);
-          field.hidden = select.value !== field.dataset.showValue;
-          field.querySelector('input').disabled = field.hidden;
-        }
-      }
-      form.addEventListener('change', syncQuoteQuestions);
-      window.addEventListener('pageshow', syncQuoteQuestions);
-      syncQuoteQuestions();
-
       const location = document.getElementById('inv-ubicacion');
       const mapPanel = document.getElementById('inv-mapa-panel');
       const mapToggle = document.getElementById('inv-mapa-abrir');
@@ -372,6 +359,17 @@
     }
 
     document.querySelectorAll('[data-quote] form').forEach(form => {
+      const conditionalFields = form.querySelectorAll('[data-show-for]');
+      function syncQuoteQuestions() {
+        for (const field of conditionalFields) {
+          const select = document.getElementById(field.dataset.showFor);
+          field.hidden = select.value !== field.dataset.showValue;
+          field.querySelector('input').disabled = field.hidden;
+        }
+      }
+      form.addEventListener('change', syncQuoteQuestions);
+      window.addEventListener('pageshow', syncQuoteQuestions);
+      syncQuoteQuestions();
       form.addEventListener('submit', event => {
         event.preventDefault();
         const service = form.closest('[data-quote]').dataset.quote;
