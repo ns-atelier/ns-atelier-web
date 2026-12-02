@@ -606,3 +606,49 @@
   0% { opacity: .55; transform: scale(1); }
   35%, 100% { opacity: 0; transform: scale(1.58); }
 }
+
+.atelier-site #funciones .feat-icon {
+  width: 57px;
+  height: 57px;
+  color: #733650;
+  border: 1px solid #dfc8b4;
+  background: linear-gradient(145deg,#fbeddc,#f1e2eb);
+}
+.atelier-site #funciones .feat-icon svg { width: 31px; height: 31px; }
+.atelier-site #funciones .feat-card { min-width: 0; }
+.atelier-site #video3d > .container > .quote-card { margin: clamp(1.2rem, 4vw, 2rem) auto; }
+.atelier-site .quote-invitation-inner { max-width: 70rem; }
+.atelier-site .quote-card .quote-form { min-width: 0; }
+.atelier-site .quote-verification input { max-width: 8rem; }
+
+@media (min-width: 880px) {
+  .atelier-site .quote-card[open] .quote-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: .9rem 1.1rem;
+  }
+  .atelier-site .quote-form > :is(h3,.quote-guidance,.quote-send) { grid-column: 1 / -1; }
+  .atelier-site .quote-form > :is(h3,.quote-guidance,.quote-section,.quote-send) { margin: 0; }
+  .atelier-site .quote-form .quote-send { justify-self: start; }
+}
+
+@media (max-width: 600px) {
+  .atelier-site #funciones { padding-block: 2.2rem; }
+  .atelier-site #funciones .section-head { margin-bottom: 1.2rem; }
+  .atelier-site #funciones .features-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .atelier-site #funciones .feat-card { padding: 12px 10px; border-radius: 13px; }
+  .atelier-site #funciones .feat-icon { width: 42px; height: 42px; margin-bottom: 8px; border-radius: 11px; }
+  .atelier-site #funciones .feat-icon svg { width: 26px; height: 26px; }
+  .atelier-site #funciones .feat-card h3 { font-size: clamp(.96rem,4vw,1.13rem); line-height: 1.15; }
+  .atelier-site #funciones .feat-card p { font-size: .76rem; line-height: 1.42; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .atelier-site #funciones .feat-icon { transition: transform .3s ease, background .3s ease; }
+  .atelier-site #funciones .feat-card:hover { transform: translateY(-5px); border-color: #bc8f70; }
+  .atelier-site #funciones .feat-card:hover .feat-icon {
+    transform: rotate(-7deg) scale(1.10);
+    background: #efdae6;
+  }
+}
