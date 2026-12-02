@@ -1697,3 +1697,201 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
     transform: translateY(-2px);
   }
 }
+/* ==========================================================================
+   BOTONES CON ANIMACIÓN Y BRILLO SATINADO (ESCRITORIO & MÓVIL)
+   ========================================================================== */
+.atelier-site .btn,
+.atelier-site .header-quote,
+.atelier-site .quote-card .quote-toggle {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.atelier-site .btn::before,
+.atelier-site .header-quote::before,
+.atelier-site .quote-card .quote-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 243, 222, .42) 48%,
+    rgba(255, 255, 255, .58) 52%,
+    transparent 80%
+  );
+  transform: translateX(-135%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.atelier-site .btn-outline::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(227, 191, 145, .36) 50%,
+    transparent 80%
+  );
+}
+
+.atelier-site .btn-light::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(227, 191, 145, .5) 50%,
+    transparent 80%
+  );
+}
+
+/* Brillo en bordes y profundidad cálida */
+.atelier-site .btn-primary {
+  background: linear-gradient(135deg, #6b2543 0%, #4b182f 52%, #340f20 100%);
+  border-color: rgba(227, 191, 145, .42);
+  box-shadow:
+    0 10px 26px rgba(56, 18, 36, .26),
+    0 0 0 1px rgba(227, 191, 145, .14),
+    inset 0 1px 0 rgba(255, 244, 232, .26);
+}
+
+.atelier-site .site-header .nav-links .header-quote {
+  border: 1px solid rgba(227, 191, 145, .62);
+  background: linear-gradient(135deg, #fbf0e2 0%, #efd6b7 100%);
+  color: #3a1224;
+  box-shadow:
+    0 6px 18px rgba(20, 6, 12, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+
+.atelier-site .btn-light {
+  border-color: rgba(227, 191, 145, .5);
+  box-shadow:
+    0 12px 30px rgba(10, 4, 8, .28),
+    0 0 22px rgba(227, 191, 145, .18),
+    inset 0 1px 0 #fff;
+}
+
+.atelier-site .btn-outline {
+  border-color: rgba(148, 101, 52, .38);
+  box-shadow: 0 6px 18px rgba(52, 15, 32, .06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atelier-site .btn,
+  .atelier-site .header-quote,
+  .atelier-site .quote-card .quote-toggle {
+    transition:
+      transform .34s var(--ease-luxury),
+      box-shadow .34s var(--ease-luxury),
+      border-color .28s ease,
+      background .32s ease,
+      filter .28s ease;
+  }
+
+  /* Destello satinado periódico (visible en móvil y escritorio sin rebotes bruscos) */
+  .atelier-site .btn-primary::before,
+  .atelier-site .btn-light::before,
+  .atelier-site .header-quote::before,
+  .atelier-site .quote-card:not([open]) .quote-toggle::before {
+    animation: atelier-luxe-sheen 4.6s var(--ease-luxury) infinite;
+  }
+
+  .atelier-site .header-quote::before { animation-delay: 1.4s; }
+  .atelier-site .quote-card:not([open]) .quote-toggle::before { animation-delay: .8s; }
+
+  /* Respuesta táctil inmediata en móvil y escritorio */
+  .atelier-site :is(.btn, .header-quote, .quote-card .quote-toggle):active {
+    transform: scale(.965);
+    box-shadow: 0 4px 14px rgba(148, 101, 52, .32);
+  }
+
+  /* Elevación y halo luminoso en escritorio */
+  @media (hover: hover) and (pointer: fine) {
+    .atelier-site .btn-primary:hover {
+      transform: translateY(-3px);
+      border-color: rgba(227, 191, 145, .78);
+      box-shadow:
+        0 16px 36px rgba(56, 18, 36, .34),
+        0 0 24px rgba(227, 191, 145, .34),
+        inset 0 1px 0 rgba(255, 248, 238, .38);
+      filter: brightness(1.06);
+    }
+
+    .atelier-site .site-header .nav-links .header-quote:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: #fff3df;
+      box-shadow:
+        0 10px 26px rgba(20, 6, 12, .32),
+        0 0 22px rgba(243, 215, 173, .45);
+    }
+
+    .atelier-site .btn-outline:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      background: #fff;
+      box-shadow:
+        0 12px 28px rgba(148, 101, 52, .18),
+        0 0 18px rgba(227, 191, 145, .25);
+    }
+
+    .atelier-site .btn-light:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 16px 38px rgba(10, 4, 8, .35),
+        0 0 28px rgba(243, 215, 173, .42);
+    }
+
+    .atelier-site .quote-card .quote-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 32px rgba(52, 15, 32, .26),
+        0 0 20px rgba(227, 191, 145, .28);
+      filter: brightness(1.05);
+    }
+
+    .atelier-site .btn-outline:hover::before,
+    .atelier-site .btn-primary:hover::before,
+    .atelier-site .btn-light:hover::before,
+    .atelier-site .header-quote:hover::before,
+    .atelier-site .quote-card .quote-toggle:hover::before {
+      animation: atelier-luxe-sheen-hover .78s var(--ease-luxury) forwards;
+    }
+  }
+
+  /* Halo luminoso suave en el botón flotante de WhatsApp */
+  .wa-float::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    border: 1.5px solid rgba(114, 224, 158, .55);
+    opacity: 0;
+    pointer-events: none;
+    animation: wa-luxe-glow 3.8s ease-out infinite;
+  }
+}
+
+@keyframes atelier-luxe-sheen {
+  0%, 70% { transform: translateX(-135%) skewX(-18deg); }
+  100% { transform: translateX(155%) skewX(-18deg); }
+}
+
+@keyframes atelier-luxe-sheen-hover {
+  from { transform: translateX(-135%) skewX(-18deg); }
+  to { transform: translateX(155%) skewX(-18deg); }
+}
+
+@keyframes wa-luxe-glow {
+  0% { opacity: .65; transform: scale(1); }
+  55%, 100% { opacity: 0; transform: scale(1.42); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-site .btn::before,
+  .atelier-site .header-quote::before,
+  .atelier-site .quote-card .quote-toggle::before,
+  .wa-float::after {
+    animation: none !important;
+    display: none !important;
+  }
+}
