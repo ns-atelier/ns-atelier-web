@@ -1915,3 +1915,58 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
     display: none !important;
   }
 }
+
+/* Portada de la colección y ficha de funciones */
+.atelier-site #funciones {
+  background: linear-gradient(180deg,#faf6ef,#f7f1e9);
+}
+.atelier-site #funciones .section-head {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(160px,25%);
+  column-gap: clamp(22px,6vw,90px);
+  align-content: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: none;
+  padding: clamp(24px,4vw,60px);
+  margin: 0 0 16px;
+  border-radius: 24px;
+  text-align: left;
+  background: radial-gradient(ellipse at 94% 10%,#803c51,transparent 55%),linear-gradient(115deg,#2c1222,#531d34);
+  color: #fff7ef;
+}
+.atelier-site #funciones .section-head::before {
+  content: ""; position: absolute; inset: 9px; z-index: -1;
+  border: 1px solid #dab48755; border-radius: 17px; pointer-events: none;
+}
+.atelier-site #funciones .section-head > :is(.eyebrow,h2,p) { grid-column: 1; }
+.atelier-site #funciones .section-head .eyebrow { color: #e7c39d; align-self: end; }
+.atelier-site #funciones .section-head h2 { align-self: center; font-size: clamp(2.2rem,4.6vw,4rem); line-height: 1.1; margin: 8px 0 14px; }
+.atelier-site #funciones .section-head h2 span { color: #edcda6; display: block; }
+.atelier-site #funciones .section-head p { color: #eadcdd; max-width: 45ch; }
+.atelier-site #funciones .feature-preview {
+  grid-area: 1 / 2 / 4 / 3; display: grid; align-self: center;
+  max-width: 200px; width: 100%; justify-self: center;
+  border: 1px solid #d5b697; border-radius: 4px; overflow: hidden;
+  background: #f9efe2; color: #411a2c; box-shadow: 0 12px 26px #17061165;
+}
+.feature-preview img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: contain; }
+.feature-preview span { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font: 500 .94rem var(--serif); }
+.atelier-site #funciones .features-grid { gap: 1px; padding: 1px; background: #d9c8ba; border-radius: 16px; overflow: hidden; }
+.atelier-site #funciones .feat-card { border: 0; box-shadow: none; border-radius: 0; padding: clamp(16px,2vw,28px); }
+.atelier-site #funciones .feat-card::after { content: none; }
+.atelier-site #funciones .feat-icon { border-radius: 50%; margin-bottom: 12px; }
+.atelier-site #funciones .feat-card:focus-visible { outline-offset: -4px; }
+@media (max-width:600px) {
+  .atelier-site #funciones .section-head { grid-template-columns: minmax(0,1fr) 32%; gap: 0 12px; padding: 24px 18px; border-radius: 16px; }
+  .atelier-site #funciones .section-head h2 { font-size: clamp(1.55rem,6vw,2.25rem); }
+  .atelier-site #funciones .section-head p { grid-column: 1/-1; margin-top: 12px; font-size: .9rem; }
+  .atelier-site #funciones .feature-preview { grid-row: 1/3; }
+  .feature-preview span { padding: 5px; font-size: .72rem; }
+  .atelier-site #funciones .feat-card { padding: 15px 12px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .feature-preview { transition: transform .35s var(--ease-luxury); }
+  .feature-preview:is(:hover,:focus-visible) { transform: translateY(-3px) rotate(1deg); }
+}
