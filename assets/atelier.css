@@ -1917,12 +1917,8 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
 .atelier-site .phone-demo { position:absolute; inset:3% 7%; z-index:1; border-radius:12%; }
 .atelier-site .phone-playback { z-index:2; }
 .atelier-site .quote-more { grid-column:1/-1; min-width:0; }
-.atelier-site .quote-more summary,.atelier-site .comparison summary { cursor:pointer; font-weight:700; padding:.85rem 0; }
+.atelier-site .quote-more summary { cursor:pointer; font-weight:700; padding:.85rem 0; }
 .atelier-site .quote-more fieldset { margin-block:.7rem; }
-.atelier-site .comparison { max-width:54rem; margin:3rem auto; text-align:center; }
-.atelier-site .comparison img,.atelier-site .comparison video { width:100%; border-radius:14px; margin:1rem auto; }
-.atelier-site .comparison video { max-width:30rem; }
-.atelier-site .comparison h3 { font-size:clamp(1.6rem,3vw,2.4rem); }
 @media(min-width:880px) {
   .atelier-site .quote-more[open] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
   .atelier-site .quote-more summary,.atelier-site .quote-form > .quote-section:first-of-type { grid-column:1/-1; }
