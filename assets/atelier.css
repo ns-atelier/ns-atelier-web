@@ -1547,48 +1547,47 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   color: var(--gold);
 }
 
+/* Tarjetas de papelería con filete interior y sello en relieve. */
 .atelier-site #funciones .features-grid {
-  counter-reset: feat-index;
-  grid-auto-rows: 1fr;
+  gap: clamp(10px, 1.5vw, 22px);
   align-items: stretch;
 }
-
 .atelier-site #funciones .feat-card {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  counter-increment: feat-index;
+  overflow: hidden;
+  min-width: 0;
+  padding: clamp(20px, 2.2vw, 32px);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform .44s var(--ease-luxury),
-    background .42s var(--ease-luxury),
-    border-color .36s ease,
-    box-shadow .44s var(--ease-luxury),
-    color .36s ease;
+  border: 1px solid #dfcebb;
+  border-radius: 5px 24px 5px 24px;
+  background: linear-gradient(145deg, #fffefa 30%, #f5ecdf);
+  box-shadow: inset 0 1px white, 0 6px 16px #4023360c;
 }
-
-/* Numeración editorial discreta (01-08) sin alterar selectores del panel */
+.atelier-site #funciones .feat-card:where(:nth-child(4n + 2)),
+.atelier-site #funciones .feat-card:where(:nth-child(4n + 3)) {
+  background: linear-gradient(145deg, #fffaf8 30%, #f4e8e6);
+}
 .atelier-site #funciones .feat-card::after {
-  content: counter(feat-index, decimal-leading-zero);
+  content: "";
   position: absolute;
-  top: 20px;
-  right: 20px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.05rem;
-  line-height: 1;
-  color: rgba(148, 101, 52, .45);
-  transition: color .36s ease, transform .42s var(--ease-luxury);
+  inset: 5px;
   pointer-events: none;
+  border: 1px solid #b7926638;
+  border-radius: 2px 19px 2px 19px;
 }
-
+.atelier-site #funciones .feat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #ffe6bb;
+  background: radial-gradient(circle at 35% 20%, #88425a, #47172e 75%);
+  border: 1px solid #72344a;
+  box-shadow: inset 0 0 0 3px #64283f, inset 0 0 0 4px #d5aa827a, 0 3px 7px #49223823;
+  margin-bottom: 16px;
+}
+.atelier-site #funciones .feat-card h3 { text-wrap: balance; }
 /* Destello satinado suave al activar o pasar el cursor */
 .atelier-site #funciones .feat-card::before {
   content: "";
@@ -1688,11 +1687,10 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   .atelier-site #funciones .feat-card {
     padding: 16px 13px;
   }
-  .atelier-site #funciones .feat-card::after {
-    top: 13px;
-    right: 13px;
-    font-size: .88rem;
+  .atelier-site #funciones .feat-icon {
+    width: 38px; height: 38px; margin-bottom: 10px;
   }
+  .atelier-site #funciones .feat-card p { font-size: .83rem; line-height: 1.5; }
   .atelier-site #funciones .feat-card.is-active {
     transform: translateY(-2px);
   }
