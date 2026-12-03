@@ -404,6 +404,8 @@
 
     const design = document.getElementById('inv-diseno');
     const status = document.getElementById('inv-diseno-estado');
+    const requestedModel = new URLSearchParams(location.search).get('modelo');
+    if (requestedModel) eventQuote.open = true;
     let catalogRequested = false;
     eventQuote.addEventListener('toggle', async () => {
       if (!eventQuote.open || catalogRequested || !design || !status || typeof window.consultarPanel !== 'function') return;
@@ -414,6 +416,8 @@
         const names = [...new Set(items.map(item => item.nombre.trim()).filter(Boolean))];
         const recommendation = design.options[design.options.length - 1];
         if (recommendation) recommendation.before(...names.map(name => new Option(name, name)));
+        const requested = items.find(item => item.id === requestedModel);
+        if (requested && !design.value) design.value = requested.nombre.trim();
         status.textContent = names.length ? '' : 'Todavía no hay diseños publicados.';
       } catch {
         catalogRequested = false;
@@ -437,6 +441,10 @@
         }
       }
     }
+    form.addEventListener('invalid', event => {
+      const details = event.target.closest('.quote-more');
+      if (details) details.open = true;
+    }, true);
     form.addEventListener('change', syncQuoteQuestions);
     window.addEventListener('pageshow', syncQuoteQuestions);
     syncQuoteQuestions();
@@ -457,12 +465,17 @@
         }
         if (!validYoutube) {
           music.setCustomValidity('Pega un enlace de YouTube que abra el video de la canción.');
+          const more = music.closest('.quote-more');
+          if (more) more.open = true;
           music.reportValidity();
           return;
         }
       }
       const service = form.closest('[data-quote]')?.dataset.quote || 'un servicio';
-      const greeting = form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
+      const english = document.documentElement.lang === 'en';
+      const greeting = english
+        ? (music ? 'Hello NyS Atelier, I would like a digital invitation quote.' : 'Hello NyS Atelier, I would like a 3D video story quote.')
+        : form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
       const data = new FormData(form);
       function answerLine(label, values) {
         return values.length ? [label.replace(' (opcional)', '') + ': ' + values.join(', ')] : [];
@@ -470,9 +483,11 @@
       const sections = [...form.querySelectorAll('.quote-section')];
       const lines = sections.length ? sections.flatMap(section => {
         const answers = [...section.querySelectorAll('[name]')].flatMap(control => {
-          const values = data.getAll(control.name).map(value => String(value).trim()).filter(Boolean);
+          const entries = english && control.tagName === 'SELECT' && control.value
+            ? [...control.selectedOptions].map(option => option.textContent) : data.getAll(control.name);
+          const values = entries.map(value => String(value).trim()).filter(Boolean);
           if (control.type === 'date' && values.length) values[0] = values[0].split('-').reverse().join('/');
-          const label = control.name.replace(/^¿|\?$/g, '');
+          const label = (english ? (control.labels?.[0]?.textContent || window.atelierEnglish?.(control.name) || control.name) : control.name).replace(/^¿|\?$/g, '');
           return answerLine(label, values).map(line => '• ' + line.replace(/\r?\n/g, '\n  '));
         });
         const legendText = section.querySelector('legend')?.textContent || '';

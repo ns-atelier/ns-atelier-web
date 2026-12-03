@@ -12,6 +12,7 @@
       .replace(/^Portada de /, 'Cover of ').replace(/^Ver demo de /, 'View demo of ');
     return label === key ? value : value.replace(key, () => label);
   }
+  window.atelierEnglish = value => dictionary ? translate(value) : value;
   function update(node, attr) {
     const value = attr ? node.getAttribute(attr) : node.data;
     if (!value) return;

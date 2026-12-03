@@ -177,7 +177,7 @@
     "kind": "text",
     "mode": "text",
     "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > div > a:nth-of-type(2)",
-    "default": "Ver videohistorias 3D"
+    "default": "Ver videohistoria 3D"
   },
   {
     "id": "inicio.demoBoton",
@@ -186,8 +186,8 @@
     "label": "Botón Ver invitación completa",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
-    "default": "Ver invitación completa"
+    "selector": ".phone-demo span",
+    "default": "Abrir invitación"
   },
   {
     "id": "inicio.demoUrl",
@@ -196,8 +196,8 @@
     "label": "Destino del botón Ver invitación completa",
     "kind": "link",
     "mode": "href",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
-    "default": "inv/?demo=vitral-floral"
+    "selector": ".phone-demo",
+    "default": "inv/?demo=peonia-carmesi"
   },
   {
     "id": "inicio.demoNombres",

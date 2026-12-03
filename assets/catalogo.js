@@ -267,11 +267,8 @@
       card.querySelector('.design-actions')?.before(price);
     }
 
-    const quote = card.querySelector('[data-wa]');
-    if (quote) {
-      quote.dataset.wa = 'Hola, quiero cotizar el modelo ' + item.nombre + '.';
-      quote.href = waUrl(quote.dataset.wa);
-    }
+    const quote = card.querySelector('[data-quote-design]');
+    if (quote) quote.href = 'index.html?modelo=' + encodeURIComponent(item.id) + '#cotizador';
     return card;
   }
 

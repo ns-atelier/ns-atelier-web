@@ -48,8 +48,8 @@
           <h1>Invitaciones digitales y videohistorias 3D <span class="hero-gold typed-gold" data-typing="inicio"><span class="typed-original">para recuerdos eternos.</span></span></h1>
           <p class="hero-lead">Abre un sobre animado y descubre una invitación con música, mapa y confirmación de asistencia. Personalizamos cada diseño con tu historia.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="catalogo.html">Ver catálogo</a>
-            <a class="btn btn-outline" href="inv/?demo=peonia-carmesi">Abrir invitación</a>
+            <a class="btn btn-primary" href="catalogo.html">Explorar invitaciones</a>
+            <a class="btn btn-outline" href="#videoHistorias">Ver videohistoria 3D</a>
           </div>
         </div>
 
@@ -64,6 +64,7 @@
               </video>
               <span class="media-brand media-brand-phone" aria-hidden="true">N&amp;S ATELIER</span>
             </div>
+            <a class="phone-demo" href="inv/?demo=peonia-carmesi" ><span>Abrir invitación</span></a>
             <img class="phone-bezel" data-web-src="assets/portada/marco-lavanda.webp"
               width="600" height="1183" decoding="async" draggable="false" alt="">
             <button class="phone-playback" type="button" aria-controls="heroPreviewVideo"
@@ -134,14 +135,19 @@
                       <label for="inv-fecha">Fecha del evento</label>
                       <input id="inv-fecha" name="Fecha del evento" type="date">
                     </div>
-                    <div class="builder-field">
-                      <label for="inv-programa">Programa del día</label>
-                      <small id="inv-programa-ayuda">Incluye los horarios que ya tengas definidos.</small>
-                      <textarea aria-describedby="inv-programa-ayuda" id="inv-programa" name="Programa del día" rows="3" maxlength="300"></textarea>
+                                      <div class="builder-field">
+                      <label for="inv-diseno">Diseño favorito</label>
+                      <small id="inv-diseno-ayuda">Puedes explorar los modelos en el <a href="catalogo.html" target="_blank" rel="noopener">catálogo</a>.</small>
+                      <select aria-describedby="inv-diseno-ayuda inv-diseno-estado" id="inv-diseno" name="Diseño favorito">
+                        <option value="">Por definir</option>
+                        <option>Quiero una recomendación</option>
+                      </select>
+                      <small id="inv-diseno-estado" role="status"></small>
                     </div>
-                  </div>
+</div>
                 </fieldset>
-                <fieldset class="quote-section" data-quote-map="ceremonia">
+                <details class="quote-more"><summary>Añadir detalles</summary>
+<fieldset class="quote-section" data-quote-map="ceremonia">
                   <legend>Ceremonia</legend>
                   <div class="builder-controls">
                     <div class="builder-field">
@@ -229,15 +235,6 @@
                   <legend>Diseño y contenido de tu invitación</legend>
                   <div class="builder-controls">
                     <div class="builder-field">
-                      <label for="inv-diseno">Diseño favorito</label>
-                      <small id="inv-diseno-ayuda">Puedes explorar los modelos en el <a href="catalogo.html" target="_blank" rel="noopener">catálogo</a>.</small>
-                      <select aria-describedby="inv-diseno-ayuda inv-diseno-estado" id="inv-diseno" name="Diseño favorito">
-                        <option value="">Por definir</option>
-                        <option>Quiero una recomendación</option>
-                      </select>
-                      <small id="inv-diseno-estado" role="status"></small>
-                    </div>
-                    <div class="builder-field">
                       <label for="inv-color">Color principal</label>
                       <input id="inv-color" name="Color principal" type="text" maxlength="160" placeholder="Ej. Borgoña, lavanda o verde olivo">
                     </div>
@@ -323,6 +320,12 @@
                   <legend>Información para tus invitados</legend>
                   <div class="builder-controls">
                     <div class="builder-field">
+                      <label for="inv-programa">Programa del día</label>
+                      <small id="inv-programa-ayuda">Incluye los horarios que ya tengas definidos.</small>
+                      <textarea aria-describedby="inv-programa-ayuda" id="inv-programa" name="Programa del día" rows="3" maxlength="300"></textarea>
+                    </div>
+
+                    <div class="builder-field">
                       <label for="inv-alimentos">¿Quién cubrirá los alimentos?</label>
                       <select id="inv-alimentos" name="¿Quién cubrirá los alimentos?">
                         <option value="">Por definir</option>
@@ -372,6 +375,7 @@
                     </div>
                   </div>
                 </fieldset>
+                </details>
                 <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
               </form>
             </details>
@@ -475,9 +479,18 @@
                   <label for="vid-celebracion">Fecha de la celebración</label>
                   <input id="vid-celebracion" name="Fecha de la celebración" type="date">
                 </div>
-              </div>
+                              <div class="builder-field">
+                  <label for="vid-formato">Formato de entrega</label>
+                  <select id="vid-formato" name="Formato de entrega" required>
+                    <option value="" disabled selected>Selecciona un formato</option>
+                    <option>Vertical</option>
+                    <option>Horizontal</option>
+                  </select>
+                </div>
+</div>
             </fieldset>
-            <fieldset class="quote-section">
+            <details class="quote-more"><summary>Añadir detalles</summary>
+<fieldset class="quote-section">
               <legend>La historia que contaremos</legend>
               <div class="builder-controls">
                 <div class="builder-field">
@@ -587,14 +600,6 @@
                   </select>
                 </div>
                 <div class="builder-field">
-                  <label for="vid-formato">Formato de entrega</label>
-                  <select id="vid-formato" name="Formato de entrega" required>
-                    <option value="" disabled selected>Selecciona un formato</option>
-                    <option>Vertical</option>
-                    <option>Horizontal</option>
-                  </select>
-                </div>
-                <div class="builder-field">
                   <label for="vid-cancion">Canción especial</label>
                   <input id="vid-cancion" name="Canción especial" placeholder="Nombre de la canción y artista" type="text" maxlength="160">
                 </div>
@@ -609,10 +614,19 @@
                 </div>
               </div>
             </fieldset>
-            <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
+            </details>
+                <button type="submit" class="btn btn-primary quote-send">Continuar a WhatsApp</button>
           </form>
         </details>
 
+        <figure class="comparison">
+          <h3>De la foto a la escena</h3>
+          <img src="assets/videohistorias/muestra-comparada.webp" loading="lazy" decoding="async" alt="La misma pareja aparece en una referencia fotográfica y en una escena de propuesta en 3D">
+          <figcaption>Ejemplo ilustrativo con personajes ficticios.</figcaption>
+          <details><summary>Ver la escena</summary>
+            <video controls playsinline preload="none" src="assets/videohistorias/escena-muestra.mp4"></video>
+          </details>
+        </figure>
         <div class="video3d-examples">
           <figure class="reveal">
             <img src="assets/videohistorias/escenas-pareja-alpha.webp" width="840" height="630" loading="lazy" decoding="async" alt="Tres escenas animadas de boda, propuesta y aniversario">
