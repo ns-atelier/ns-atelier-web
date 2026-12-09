@@ -23,11 +23,20 @@ function nsRsvpKey_(key) {
 function nsRsvpRows_(name) {
   const sh = ss_().getSheetByName(name);
   if (!sh || sh.getLastRow() < 2) return [];
-  return sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues()
+  const width=name===NS_RSVP.access?NS_RSVP.accessHead.length:NS_RSVP.guestHead.length;
+  return sh.getRange(2,1,sh.getLastRow()-1,width).getValues()
     .map((v,i)=>({v,row:i+2}));
 }
 function nsRsvpSheet_(name,head) {
-  const sh = hoja_(ss_(),name,head);
+  const ss=ss_();
+  const existing=ss.getSheetByName(name);
+  if(existing&&existing.getLastRow()>0){
+    const header=existing.getRange(1,1,1,head.length).getValues()[0];
+    if(head.some((label,i)=>String(header[i])!==label))
+      throw new Error('La estructura de '+name+' no coincide. No se ha modificado la hoja.');
+    return existing;
+  }
+  const sh = hoja_(ss,name,head);
   sh.getRange('A:B').setNumberFormat('@');
   sh.setFrozenRows(1);
   return sh;
@@ -120,7 +129,7 @@ function nsRsvpAdminEstado(id) {
   const row=nsRsvpAccess_(event.id);
   const expires=row?Number(row.v[2]):0;
   const guests=nsRsvpRows_(NS_RSVP.guests).filter(r=>String(r.v[0])===event.id);
-  return {habilitado:!!row,activo:!!row&&expires>Date.now()&&event.estado==='Publicada',
+  return {habilitado:!!row,vigente:!!row&&expires>Date.now(),activo:!!row&&expires>Date.now()&&event.estado==='Publicada',
     vence:expires>0?new Date(expires).toISOString():'',total:guests.length,
     confirmados:guests.filter(r=>r.v[4]==='Sí').length,
     rechazados:guests.filter(r=>r.v[4]==='No').length,
@@ -217,7 +226,7 @@ function nsRsvpRespond(key,answer,count) {
     return {ok:true};
   });
 }
-function nsRsvpEvento_(token,guestKey) {
+function nsRsvpEvento_(token,guestKey,skipCache) {
   // Mantiene la API existente. No comparte claves de cliente ni lista de invitados.
   if(!/^[a-f0-9]{40}$/i.test(String(token)))return {ok:false,error:'Invitación no disponible'};
   if(guestKey&&!/^[a-f0-9]{64}$/.test(String(guestKey)))return {ok:false,error:'Invitación no disponible'};
@@ -236,7 +245,7 @@ function nsRsvpEvento_(token,guestKey) {
       result.datos=Object.assign({},result.datos,{rsvpMetodo:'formulario',googleFormUrl:url,whatsapp:''});
       return result;
     }
-    return obtenerEventoPublico_(token,Boolean(access));
+    return obtenerEventoPublico_(token,Boolean(access)||Boolean(skipCache));
   } catch(e) {return {ok:false,error:'Invitación no disponible o vencida.'};}
 }
 function nsRsvpRoute_(p) {
@@ -247,8 +256,7 @@ function nsRsvpRoute_(p) {
     const template=HtmlService.createTemplateFromFile('Invitados');
     template.key=key;template.mode=client?'cliente':'confirmar';
     const out=template.evaluate().setTitle(client?'NyS Atelier · Mis invitados':'NyS Atelier · Confirma tu asistencia')
-      .addMetaTag('viewport','width=device-width, initial-scale=1')
-      .addMetaTag('robots','noindex,nofollow,noarchive,nosnippet');
+      .addMetaTag('viewport','width=device-width, initial-scale=1');
     // Solo la respuesta individual se incrusta dentro del visor.
     if(!client)out.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     return out;
