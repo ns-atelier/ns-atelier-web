@@ -1710,7 +1710,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=confirmacion-peonia','red-vibrante.js?v=rsvp-canales'],
+      'red-vibrante': ['red-vibrante.css?v=confirmacion-peonia','red-vibrante.js?v=rsvp-metodo'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],
@@ -1749,8 +1749,17 @@
       'inv/assets/uploads/the-sacred-garden/20261122-233425-a4bc00c1-sobre-beige-con-sello-de-cera-roja-a-e.png'
     ].map(path=>[window.nsSiteUrl(path),window.nsSiteUrl(path.replace(/\.png$/,'.webp'))]));
 
+    function datosParaConfirmacion(payload) {
+      const datos = payload.datos || {};
+      if (payload.tipo !== 'evento') return datos;
+      const metodo = datos.rsvpMetodo || (safeUrl(datos.googleFormUrl) ? 'formulario' : 'whatsapp');
+      if (metodo === 'formulario') return { ...datos, whatsapp: '' };
+      if (metodo === 'whatsapp') return { ...datos, googleFormUrl: '' };
+      return datos;
+    }
+
     async function renderAll(payload) {
-      const d = payload.datos || {}, t = payload.plantilla || {};
+      const d = datosParaConfirmacion(payload), t = payload.plantilla || {};
       explicitMedia=d.medios||{};
       const m = Object.assign({}, t.media || {});
       Object.entries(d.medios || {}).forEach(([k, v]) => { if (v) m[k] = v; });

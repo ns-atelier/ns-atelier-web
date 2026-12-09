@@ -110,25 +110,13 @@
     if (!isDemo && hasWhatsApp && form) {
       const submit = form.querySelector('button[type="submit"]');
       if (submit) submit.textContent = 'Enviar por WhatsApp';
-
-      if (formUrl) {
-        const alternative = document.createElement('p');
-        alternative.className = 'modal-subtitle';
-        const formLink = document.createElement('a');
-        formLink.href = formUrl;
-        formLink.target = '_blank';
-        formLink.rel = 'noopener noreferrer';
-        formLink.textContent = 'Confirmar mediante el formulario';
-        alternative.append(formLink);
-        form.before(alternative);
-      }
     }
     function dismiss() {
       modal?.classList.remove('open');
       trigger?.focus({preventScroll:true});
     }
     trigger?.addEventListener('click', () => {
-      if (!isDemo && formUrl && (!hasWhatsApp || !modal || !form)) {
+      if (!isDemo && formUrl) {
         window.open(formUrl, '_blank', 'noopener');
         return;
       }
