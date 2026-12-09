@@ -104,14 +104,34 @@
     const formUrl = validMedia(data.googleFormUrl);
     const number = String(data.whatsapp || '').replace(/\D/g, '');
     const isDemo = payloadType !== 'evento';
+    const hasWhatsApp = /^[1-9]\d{9,14}$/.test(number);
     const trigger = root.querySelector('#open-rsvp');
     const close = root.querySelector('#close-rsvp');
+    if (!isDemo && hasWhatsApp && form) {
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.textContent = 'Enviar por WhatsApp';
+
+      if (formUrl) {
+        const alternative = document.createElement('p');
+        alternative.className = 'modal-subtitle';
+        const formLink = document.createElement('a');
+        formLink.href = formUrl;
+        formLink.target = '_blank';
+        formLink.rel = 'noopener noreferrer';
+        formLink.textContent = 'Confirmar mediante el formulario';
+        alternative.append(formLink);
+        form.before(alternative);
+      }
+    }
     function dismiss() {
       modal?.classList.remove('open');
       trigger?.focus({preventScroll:true});
     }
     trigger?.addEventListener('click', () => {
-      if (!isDemo && formUrl) { window.open(formUrl, '_blank', 'noopener'); return; }
+      if (!isDemo && formUrl && (!hasWhatsApp || !modal || !form)) {
+        window.open(formUrl, '_blank', 'noopener');
+        return;
+      }
       if (!modal) return;
       modal.classList.add('open');
       close?.focus({preventScroll:true});
@@ -148,8 +168,8 @@
       const name = form.querySelector('[name="name"]')?.value.trim() || '';
       const attendance = form.querySelector('[name="attendance"]:checked')?.value || '';
       const intolerances = form.querySelector('[name="intolerances"]')?.value.trim() || '';
-      if (number.length >= 10 && number.length <= 15) {
-        const msg = 'Hola, confirmo mi asistencia: ' + name + '. Respuesta: ' + attendance +
+      if (hasWhatsApp) {
+        const msg = 'Hola, respondo a la invitación. Nombre: ' + name + '. Respuesta: ' + attendance +
           (intolerances ? '. Intolerancias: ' + intolerances : '');
         window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
       } else {
