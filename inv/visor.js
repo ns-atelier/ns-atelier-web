@@ -2109,7 +2109,8 @@
 
     function mountAttendance(config) {
       if (!config?.url) return;
-      const url = new URL(config.url);
+      let url;
+      try { url = new URL(config.url); } catch { return; }
       if (url.origin !== 'https://script.google.com' ||
           !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname)) return;
 
@@ -2123,15 +2124,26 @@
       close.type = 'button';
       close.textContent = 'Cerrar';
       close.addEventListener('click', () => dialog.close());
+      close.style.cssText = 'float:right;padding:8px 14px;border-radius:8px;border:1px solid #d6c8bc;background:#fff;cursor:pointer';
+      const label = document.createElement('p');
+      label.textContent = config.nombre ? 'Invitación para ' + config.nombre : 'Confirmación de asistencia';
+      label.style.cssText = 'margin:8px 0;color:#4b3730;font-size:15px;overflow-wrap:anywhere';
+      const fallback = document.createElement('a');
+      fallback.href = url.href;
+      fallback.target = '_blank';
+      fallback.rel = 'noopener noreferrer';
+      fallback.textContent = 'Si el formulario no carga, ábrelo aquí';
+      fallback.style.cssText = 'display:block;padding:6px 0;color:#63394a;font-size:13px;text-align:center';
       const frame = document.createElement('iframe');
       frame.title = 'Formulario de confirmación de asistencia';
       frame.referrerPolicy = 'no-referrer';
-      Object.assign(frame.style, {width:'100%',height:'calc(100% - 36px)',border:'0',display:'block'});
-      dialog.append(close,frame);
+      Object.assign(frame.style, {width:'100%',height:'calc(100% - 80px)',border:'0',display:'block'});
+      dialog.append(close,label,frame,fallback);
       document.body.append(dialog);
 
       function openForm() {
         if (!frame.hasAttribute('src')) frame.src = url.href;
+        if (typeof dialog.showModal !== 'function') { window.open(url.href, '_blank', 'noopener,noreferrer'); return; }
         if (!dialog.open) dialog.showModal();
       }
       document.addEventListener('click', event => {
