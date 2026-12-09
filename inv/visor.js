@@ -2153,7 +2153,16 @@
         event.stopPropagation();
         openForm();
       },true);
-      if (![...document.links].some(link => link.href === url.href && !dialog.contains(link))) {
+      const nativeLinks = [...document.links].filter(link => link.href === url.href && !dialog.contains(link));
+      if (config.nombre && nativeLinks.length) {
+        // El nombre personalizado aparece junto a la confirmación, sin modificar
+        // la carátula, el sobre ni la composición original del modelo.
+        const greeting = document.createElement('p');
+        greeting.textContent = 'Invitación para ' + config.nombre;
+        greeting.style.cssText = 'text-align:center;font-size:1.05em;line-height:1.5;margin:12px auto;max-width:90%;overflow-wrap:anywhere';
+        nativeLinks[0].before(greeting);
+      }
+      if (!nativeLinks.length) {
         const section = document.createElement('section');
         Object.assign(section.style, {padding:'1.5rem',textAlign:'center'});
         const heading = document.createElement('h2');
@@ -2164,7 +2173,7 @@
         button.textContent = 'Responder invitación';
         button.addEventListener('click',openForm);
         section.append(heading,button);
-        (document.querySelector('main') || document.body).append(section);
+        (document.querySelector('main') || document.getElementById('root') || document.body).append(section);
       }
     }
 
