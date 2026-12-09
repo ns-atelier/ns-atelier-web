@@ -31,6 +31,13 @@
 <div id="countBox" hidden><label for="count">Personas que asistirán (incluyéndote)</label><input id="count" type="number" min="1" value="1"></div><p id="allowed" class="muted"></p><button id="send" style="width:100%">Enviar confirmación</button>
 </form><p id="saved" role="status"></p></section>
 </main>
+<dialog id="guestEdit" style="width:min(440px,94vw);border:1px solid #e8dfd7;border-radius:16px;padding:22px;background:white;color:#302522">
+  <h2>Editar invitado</h2><form id="guestEditForm">
+  <input id="guestEditKey" type="hidden"><label for="guestEditName">Nombre o familia</label>
+  <input id="guestEditName" required maxlength="100"><p><label for="guestEditCapacity">Cupos</label><input id="guestEditCapacity" type="number" min="1" max="30" required></p>
+  <p id="guestEditError" class="notice" role="status"></p><div class="actions"><button type="submit">Guardar cambios</button><button type="button" class="secondary" id="guestEditClose">Cancelar</button></div>
+  </form>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), app=$('app'), key=app.dataset.key, mode=app.dataset.mode;
@@ -62,7 +69,10 @@ function renderList(){
     info.append(name,detail);
     const actions=document.createElement('div');actions.className='actions';
     const wa=document.createElement('a');wa.textContent='WhatsApp';wa.href='https://wa.me/?text='+encodeURIComponent('¡Nos encantaría celebrar contigo! '+g.url);wa.target='_blank';wa.rel='noopener noreferrer';wa.style.cssText='align-self:center;color:#7b263e;font-size:13px';
-    actions.append(button('Copiar enlace',()=>copy(g.url)),wa,button('Eliminar',()=>{if(window.confirm('¿Eliminar este invitado y su respuesta? El enlace dejará de funcionar.'))run(async()=>{await call('nsRsvpRemoveGuest',key,g.key);await loadClient()})}));
+    actions.append(button('Copiar enlace',()=>copy(g.url)),wa,button('Editar',()=>{
+      $('guestEditKey').value=g.key;$('guestEditName').value=g.nombre;$('guestEditCapacity').value=g.cupos;
+      $('guestEdit').showModal();
+    }),button('Eliminar',()=>{if(window.confirm('¿Eliminar este invitado y su respuesta? El enlace dejará de funcionar.'))run(async()=>{await call('nsRsvpRemoveGuest',key,g.key);await loadClient()})}));
     row.append(info,actions);list.append(row);
   });
 }
@@ -85,6 +95,19 @@ $('add').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const re
 $('search').addEventListener('input',renderList);$('filter').addEventListener('change',renderList);$('refresh').addEventListener('click',()=>run(loadClient));
 $('respond').addEventListener('change',toggleCount);
 $('respond').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const answer=document.querySelector('input[name=answer]:checked').value;await call('nsRsvpRespond',key,answer,$('count').value);await loadGuest();$('saved').textContent='Gracias, tu respuesta ha sido guardada.'})});
+$('guestEditClose').onclick=()=>$('guestEdit').close();
+$('guestEditForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('guestEditError').textContent='';
+  if(busy)return;
+  busy=true;
+  const buttons=[...$('guestEdit').querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+  try{
+    await call('nsRsvpUpdateGuest',key,$('guestEditKey').value,$('guestEditName').value,$('guestEditCapacity').value);
+    $('guestEdit').close();await loadClient();notice('Invitado actualizado. Su enlace no ha cambiado.');
+  }catch(e){if($('guestEdit').open)$('guestEditError').textContent=e.message||String(e);else failure(e)}
+  finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+});
+$('guestEdit').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 run(mode==='cliente'?loadClient:loadGuest);
 </script>
 </body>
