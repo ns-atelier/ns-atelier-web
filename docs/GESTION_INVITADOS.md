@@ -9,30 +9,35 @@ Módulo complementario para el panel Apps Script v5.2 existente. Conserva las ho
 - Vigencia: 1m, 2m, 3m, otro número de meses (hasta 99), o fecha AAAA-MM-DD (fin del día en Perú).
 - Regenerar el enlace de cliente invalida el anterior y conserva los invitados. Revocar el acceso deshabilita el módulo y los enlaces de ese evento.
 - Los eventos anteriores sin acceso RSVP conservan su funcionamiento.
-- Panel responsive, filtro, búsqueda, copiar y compartir por WhatsApp. La confirmación se integra en el visor, con enlace alternativo si el iframe no carga.
+- Panel responsive, edición de nombres y cupos, filtros, búsqueda, copiar y compartir por WhatsApp. La confirmación se integra en el visor, con nombre personalizado y enlace alternativo si el iframe no carga.
 
 ## Integrar en Apps Script (necesario antes de usar)
 
-1. Guardar una copia de la versión actual y de la hoja administrativa. No reemplazar el código del editor.
-2. Añadir un archivo de script llamado Invitados.gs con el contenido de tools/apps-script/Invitados.gs y un archivo HTML llamado Invitados con el contenido de tools/apps-script/Invitados.html.
-3. En el onOpen existente, añadir antes de .addToUi():
+El integrador genera cinco archivos completos partiendo del Código.gs y Panel.html actuales, sin publicar los originales privados en el repositorio. Requiere Node.js 18 o superior. No ejecuta una implementación ni escribe en Google Sheets.
 
-    .addItem('Gestionar invitados y vigencia', 'nsRsvpAdminMenu')
+1. Guardar una copia de la versión actual de Apps Script y una copia de la hoja administrativa.
+2. Desde la carpeta local del repositorio, con esta rama descargada:
 
-4. En doGet(e), justo después de la declaración de p y antes de comprobar p.panel, añadir:
+   ```sh
+   node tools/apps-script/integrar-panel.mjs "ruta/Código.gs" "ruta/Panel.html" "nys-actualizacion"
+   node tools/apps-script/test-rsvp.mjs
+   ```
 
-    const rsvpPage = nsRsvpRoute_(p);
-    if (rsvpPage) return rsvpPage;
+   Si una firma del código no coincide, el integrador se detiene antes de escribir archivos. No usar una versión antigua del panel; fue comprobado con el Código.gs v5.2 y el Panel.html suministrados el 9 de diciembre de 2026. La salida debe ser una carpeta nueva.
+3. En Apps Script, sustituir Código.gs y Panel.html por los archivos completos generados y añadir los tres archivos complementarios: Invitados.gs, Invitados.html y MejorasPanel.gs (el editor HTML utiliza el nombre Invitados sin extensión).
+4. Guardar y actualizar **la implementación web existente** con una nueva versión, manteniendo su URL /exec. Verificar que las rutas cliente y confirmar funcionan sin sesión de Google y que el panel administrador conserva la validación ADMIN_EMAIL. No ampliar permisos de la hoja.
+5. En el panel administrativo, abrir Invitaciones → Invitados y vigencia. Elegir 1, 2 o 3 meses, otro número de meses o fecha personalizada y crear el enlace privado. Renovar conserva enlaces; regenerar invalida solo la clave del cliente. El plazo empieza desde la fecha de renovación.
+6. En Demos, usar Categoría. En Plantillas con estilo personalizado, usar Duplicar bloque o Copiar bloque de otra plantilla compatible. Los cambios permanecen en borrador hasta guardar, y conservan el historial Deshacer/Rehacer.
+7. Antes de eliminar un evento que tenga invitados registrados, desactivar el enlace y borrar sus datos desde Invitados y vigencia, con confirmación explícita. Esto evita registros huérfanos.
 
-5. Sustituir exclusivamente la rama de consulta de evento de doGet:
+No activar en eventos reales hasta completar las pruebas. Conservar en privado los archivos generados: no añadirlos a GitHub. Para volver atrás, restablecer los dos archivos originales y la versión anterior de Apps Script. No borrar las nuevas hojas si contienen respuestas de clientes.
 
-    if (p.tipo === 'evento') result = nsRsvpEvento_(String(p.token || ''), String(p.g || ''));
+### Comprobaciones realizadas
 
-   Dejar intactas las otras ramas y la función obtenerEventoPublico_.
-6. Guardar y actualizar **la implementación web existente**, con una nueva versión (mantener URL /exec). Verificar que los invitados externos puedan acceder a las rutas cliente y confirmar y que el panel administrador continúe validando ADMIN_EMAIL.
-7. Recargar la hoja, abrir N&S ATELIER > Gestionar invitados y vigencia. Elegir el ID de un evento publicado, indicar vigencia y copiar el enlace privado de cliente. Para revocar desde el editor, llamar nsRsvpAdminRevocar con el ID autorizado.
-
-No activar en eventos reales hasta completar las pruebas.
+- El integrador se ejecutó sobre ambos archivos recuperados y se verificó que todos los puntos de modificación existieran exactamente una vez.
+- Se validó la sintaxis JavaScript de ambos archivos generados, del complemento de invitados y del visor.
+- 46 comprobaciones de lógica pasaron con un entorno simulado de Sheets y Apps Script: autorización, claves separadas, aislamiento entre eventos, cupos, confirmaciones, cambio de nombre, vencimiento, revocación, borrado y categorías.
+- Las pruebas no equivalen a una comprobación en el navegador ni en una implementación real. Las pruebas de aceptación siguientes todavía deben ejecutarse.
 
 ## Pruebas de aceptación (crear dos eventos de prueba, no usar datos reales)
 
@@ -49,7 +54,7 @@ No activar en eventos reales hasta completar las pruebas.
 
 ## Privacidad y límites
 
-Los enlaces son credenciales de acceso por posesión: compartirlos permite su uso por terceros. No publicar claves ni listas de invitados. La codificación de nombres en la hoja evita fórmulas inyectadas, pero no constituye cifrado; restringir los permisos de Sheets a administradores. No almacenar información personal innecesaria. El vencimiento no borra automáticamente datos históricos. Para eventos grandes, comprobar cuotas y tiempo de respuesta de Apps Script. Los archivos de este directorio son código fuente; GitHub Pages no ejecuta .gs. El editor visual por secciones existente no se reemplaza con este módulo.
+Los enlaces son credenciales de acceso por posesión: compartirlos permite su uso por terceros. No publicar claves ni listas de invitados. La codificación de nombres en la hoja evita fórmulas inyectadas, pero no constituye cifrado; restringir los permisos de Sheets a administradores. No almacenar información personal innecesaria. El vencimiento no borra automáticamente datos históricos. Para eventos grandes, comprobar cuotas y tiempo de respuesta de Apps Script. Los archivos de este directorio son código fuente; GitHub Pages no ejecuta .gs. El editor visual por secciones existente no se reemplaza con este módulo. El vencimiento se aplica a las invitaciones dinámicas del visor que pasan por el API; no retira archivos estáticos ni multimedia previamente publicados. Los enlaces por posesión no autentican la identidad de la persona que responde. No subir fotografías privadas al repositorio público.
 
 ## Estado de publicación
 
