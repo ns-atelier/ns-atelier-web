@@ -2148,12 +2148,12 @@
       }
       document.addEventListener('click', event => {
         const link = event.target.closest?.('a[href]');
-        if (link?.href !== url.href) return;
+        if (link?.href !== url.href || dialog.contains(link)) return;
         event.preventDefault();
         event.stopPropagation();
         openForm();
       },true);
-      if (![...document.links].some(link => link.href === url.href)) {
+      if (![...document.links].some(link => link.href === url.href && !dialog.contains(link))) {
         const section = document.createElement('section');
         Object.assign(section.style, {padding:'1.5rem',textAlign:'center'});
         const heading = document.createElement('h2');
