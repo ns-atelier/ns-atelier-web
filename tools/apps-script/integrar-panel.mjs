@@ -14,6 +14,57 @@ function patchCode(code) {
   code=patchOnce(code,"    .addItem('Abrir panel administrativo', 'abrirPanel')", "    .addItem('Abrir panel administrativo', 'abrirPanel')\n    .addItem('Gestionar invitados y vigencia', 'nsRsvpAdminMenu')","Menú");
   code=patchOnce(code,"function doGet(e) {\n  const p = (e && e.parameter) || {};", "function doGet(e) {\n  const p = (e && e.parameter) || {};\n  const rsvpPage=nsRsvpRoute_(p);\n  if(rsvpPage)return rsvpPage;","Ruta de Apps Script");
   code=patchOnce(code,"if (p.tipo === 'evento') result = obtenerEventoPublico_(String(p.token || ''), p.nocache === '1');","if (p.tipo === 'evento') result = nsRsvpEvento_(String(p.token || ''), String(p.g || ''), p.nocache === '1');","Consulta privada");
+  code=patchOnce(code,`function eliminarEvento(id) {
+  exigirAdministrador_();
+  const ss = ss_();
+  const sh = ss.getSheetByName(NS.EVENTS);
+  const e = leerEventos_(ss).find(x => x.id === String(id));
+  if (!e) throw new Error('No se encontró la invitación a eliminar');
+  sh.deleteRow(filaId_(sh, e.id));
+  CacheService.getScriptCache().remove('ns:' + e.token);
+  return { ok: true };
+}`,`function eliminarEvento(id) {
+  exigirAdministrador_();
+  return nsRsvpLocked_(()=>{
+    const ss=ss_(),sh=ss.getSheetByName(NS.EVENTS);
+    const e=leerEventos_(ss).find(x=>x.id===String(id));
+    if(!e)throw new Error('No se encontró la invitación a eliminar');
+    if(nsRsvpRows_(NS_RSVP.guests).some(r=>String(r.v[0])===e.id))
+      throw new Error('En Invitados y vigencia, desactiva el enlace y elimina los datos de invitados antes de borrar el evento.');
+    const access=nsRsvpAccess_(e.id);
+    sh.deleteRow(filaId_(sh,e.id));
+    if(access)ss.getSheetByName(NS_RSVP.access).deleteRow(access.row);
+    CacheService.getScriptCache().remove('ns:'+e.token);
+    return {ok:true};
+  });
+}`,"Protección de datos al eliminar evento");
+  code=patchOnce(code,`function cambiarEstadoEvento(id, nuevoEstado) {
+  exigirAdministrador_();
+  if (!NS.STATUSES.includes(nuevoEstado)) throw new Error('Estado no permitido');
+  const ss = ss_(); const sh = ss.getSheetByName(NS.EVENTS);
+  const e = leerEventos_(ss).find(x => x.id === String(id));
+  if (!e) throw new Error('No se encontró la invitación');
+  if (nuevoEstado === 'Publicada') validarPublicacion_(e.datos);
+  const n = filaId_(sh, e.id);
+  sh.getRange(n, 5).setValue(nuevoEstado);
+  sh.getRange(n, 9).setValue(fecha_());
+  CacheService.getScriptCache().remove('ns:' + e.token);
+  return { ok: true, estado: nuevoEstado };
+}`,`function cambiarEstadoEvento(id, nuevoEstado) {
+  exigirAdministrador_();
+  if(!NS.STATUSES.includes(nuevoEstado))throw new Error('Estado no permitido');
+  return nsRsvpLocked_(()=>{
+    const ss=ss_(),sh=ss.getSheetByName(NS.EVENTS);
+    const e=leerEventos_(ss).find(x=>x.id===String(id));
+    if(!e)throw new Error('No se encontró la invitación');
+    if(nuevoEstado==='Publicada')validarPublicacion_(e.datos);
+    const n=filaId_(sh,e.id);
+    sh.getRange(n,5).setValue(nuevoEstado);
+    sh.getRange(n,9).setValue(fecha_());
+    CacheService.getScriptCache().remove('ns:'+e.token);
+    return {ok:true,estado:nuevoEstado};
+  });
+}`,"Bloqueo de cambios de estado");
   return code;
 }
 function patchPanel(panel, ui) {
