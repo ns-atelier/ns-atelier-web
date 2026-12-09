@@ -2134,14 +2134,17 @@
         if (!frame.hasAttribute('src')) frame.src = url.href;
         if (!dialog.open) dialog.showModal();
       }
+      const attendanceButtons = '#open-rsvp, #openSealBtn, #openCueBtn, #openUniRsvp, #openUniRsvpBtn';
       document.addEventListener('click', event => {
-        const link = event.target.closest?.('a[href]');
-        if (link?.href !== url.href) return;
+        const target = event.target;
+        const link = target.closest?.('a[href]');
+        if (link?.href !== url.href && !target.closest?.(attendanceButtons)) return;
         event.preventDefault();
         event.stopPropagation();
         openForm();
       },true);
-      if (![...document.links].some(link => link.href === url.href)) {
+      if (!document.querySelector(attendanceButtons) &&
+          ![...document.links].some(link => link.href === url.href)) {
         const section = document.createElement('section');
         Object.assign(section.style, {padding:'1.5rem',textAlign:'center'});
         const heading = document.createElement('h2');
