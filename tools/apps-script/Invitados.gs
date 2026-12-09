@@ -113,12 +113,40 @@ function nsRsvpAdminMenu() {
   const escaped=result.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
   ui.showModalDialog(HtmlService.createHtmlOutput('<p>Enlace privado para el cliente. Cópialo y envíalo únicamente a la pareja.</p><textarea readonly style="width:95%;height:85px">'+escaped+'</textarea><p>Vence: '+result.vence+'</p>').setWidth(480).setHeight(210),'Enlace de cliente');
 }
+function nsRsvpAdminEstado(id) {
+  exigirAdministrador_();
+  const event = leerEventos_(ss_()).find(e=>e.id===String(id));
+  if (!event) throw new Error('Evento no encontrado.');
+  const row=nsRsvpAccess_(event.id);
+  const expires=row?Number(row.v[2]):0;
+  const guests=nsRsvpRows_(NS_RSVP.guests).filter(r=>String(r.v[0])===event.id);
+  return {habilitado:!!row,activo:!!row&&expires>Date.now()&&event.estado==='Publicada',
+    vence:expires>0?new Date(expires).toISOString():'',total:guests.length,
+    confirmados:guests.filter(r=>r.v[4]==='Sí').length,
+    rechazados:guests.filter(r=>r.v[4]==='No').length,
+    pendientes:guests.filter(r=>r.v[4]==='Pendiente').length,
+    asistentes:guests.reduce((n,r)=>n+(r.v[4]==='Sí'?Number(r.v[5])||0:0),0)};
+}
+function nsRsvpAdminVigencia(id,periodo) {
+  exigirAdministrador_();
+  return nsRsvpLocked_(()=>{
+    const ev=nsRsvpEvent_(id), row=nsRsvpAccess_(ev.id);
+    if(!row)throw new Error('Primero genera un enlace para el cliente.');
+    const expires=nsRsvpExpiry_(periodo,Date.now());
+    ss_().getSheetByName(NS_RSVP.access).getRange(row.row,3,1,2)
+      .setValues([[expires,new Date().toISOString()]]);
+    CacheService.getScriptCache().remove('ns:'+ev.token);
+    return {vence:new Date(expires).toISOString()};
+  });
+}
 function nsRsvpAdminRevocar(id) {
   exigirAdministrador_();
   return nsRsvpLocked_(()=>{
     const row=nsRsvpAccess_(id);
     if(!row) return false;
-    ss_().getSheetByName(NS_RSVP.access).getRange(row.row,3).setValue(0);
+    ss_().getSheetByName(NS_RSVP.access).getRange(row.row,3,1,2).setValues([[0,new Date().toISOString()]]);
+    const ev=leerEventos_(ss_()).find(e=>e.id===String(id));
+    if(ev)CacheService.getScriptCache().remove('ns:'+ev.token);
     return true;
   });
 }
@@ -149,6 +177,21 @@ function nsRsvpAddGuest(key,name,capacity) {
     return {url:nsRsvpInviteUrl_(event,token)};
   });
 }
+function nsRsvpUpdateGuest(key,guestKey,name,capacity) {
+  return nsRsvpLocked_(()=>{
+    const {event}=nsRsvpClient_(key);
+    const row=nsRsvpRows_(NS_RSVP.guests).find(r=>r.v[0]===event.id&&r.v[1]===nsRsvpKey_(guestKey));
+    if(!row)throw new Error('Invitado no encontrado.');
+    name=String(name||'').trim();capacity=Number(capacity);
+    if(!name||name.length>100||/[\x00-\x1f]/.test(name)||!Number.isInteger(capacity)||capacity<1||capacity>30)
+      throw new Error('Indica un nombre válido y entre 1 y 30 cupos.');
+    if(row.v[4]==='Sí'&&capacity<Number(row.v[5]))throw new Error('Los cupos no pueden ser menores que los asistentes confirmados.');
+    ss_().getSheetByName(NS_RSVP.guests).getRange(row.row,3,1,5).setValues([[
+      Utilities.base64EncodeWebSafe(name,Utilities.Charset.UTF_8),capacity,row.v[4],Number(row.v[5])||0,new Date().toISOString()
+    ]]);
+    return {ok:true};
+  });
+}
 function nsRsvpRemoveGuest(key,guestKey) {
   return nsRsvpLocked_(()=>{
     const {event}=nsRsvpClient_(key);
@@ -176,6 +219,8 @@ function nsRsvpRespond(key,answer,count) {
 }
 function nsRsvpEvento_(token,guestKey) {
   // Mantiene la API existente. No comparte claves de cliente ni lista de invitados.
+  if(!/^[a-f0-9]{40}$/i.test(String(token)))return {ok:false,error:'Invitación no disponible'};
+  if(guestKey&&!/^[a-f0-9]{64}$/.test(String(guestKey)))return {ok:false,error:'Invitación no disponible'};
   const ev=leerEventos_(ss_()).find(e=>e.token===token);
   if(!ev)return {ok:false,error:'Invitación no disponible'};
   const access=nsRsvpAccess_(ev.id);
@@ -191,7 +236,7 @@ function nsRsvpEvento_(token,guestKey) {
       result.datos=Object.assign({},result.datos,{rsvpMetodo:'formulario',googleFormUrl:url,whatsapp:''});
       return result;
     }
-    return obtenerEventoPublico_(token,true);
+    return obtenerEventoPublico_(token,Boolean(access));
   } catch(e) {return {ok:false,error:'Invitación no disponible o vencida.'};}
 }
 function nsRsvpRoute_(p) {
@@ -202,7 +247,8 @@ function nsRsvpRoute_(p) {
     const template=HtmlService.createTemplateFromFile('Invitados');
     template.key=key;template.mode=client?'cliente':'confirmar';
     const out=template.evaluate().setTitle(client?'NyS Atelier · Mis invitados':'NyS Atelier · Confirma tu asistencia')
-      .addMetaTag('viewport','width=device-width, initial-scale=1');
+      .addMetaTag('viewport','width=device-width, initial-scale=1')
+      .addMetaTag('robots','noindex,nofollow,noarchive,nosnippet');
     // Solo la respuesta individual se incrusta dentro del visor.
     if(!client)out.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     return out;
