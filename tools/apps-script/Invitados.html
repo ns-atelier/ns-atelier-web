@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<base target="_top">
+<style>
+:root{color-scheme:light;--ink:#302522;--muted:#786d67;--line:#e8dfd7;--accent:#7b263e;--bg:#f9f5f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:clamp(16px,4vw,40px)}header{margin:0 0 24px}.brand{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(28px,5vw,42px);margin:.4em 0}h2{font-size:23px;margin:0 0 12px}p{line-height:1.6}.muted,small{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);margin:16px 0;box-shadow:0 5px 22px #4a29200a}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:14px 10px;border:1px solid var(--line);border-radius:12px;background:white}.stat strong{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}label{display:block;font-weight:600;margin:0 0 6px}input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{width:100%;background:white;color:var(--ink)}button{cursor:pointer;background:var(--accent);color:white;border:1px solid var(--accent);font-weight:600}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c8a279;outline-offset:2px}.fields{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:12px;align-items:end}.actions{display:flex;flex-wrap:wrap;gap:8px}.guest{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.guest:last-child{border-bottom:0}.guest strong,.guest small{display:block;overflow-wrap:anywhere}.guest small{margin-top:5px}.guest .actions button{font-size:12px;padding:9px}.toolbar{display:flex;gap:10px;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:0}.notice{min-height:1.4em;color:var(--accent);overflow-wrap:anywhere}.choice{display:grid;gap:10px;margin:20px 0}.choice label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:14px;border-radius:12px}.choice input{width:auto;accent-color:var(--accent)}[hidden]{display:none!important}body.confirmar main{max-width:560px;padding:16px}body.confirmar header{margin-bottom:8px}body.confirmar h1{font-size:30px}body.confirmar .panel{box-shadow:none}@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:minmax(0,1fr) 90px}.fields button{grid-column:1/-1}.guest{align-items:flex-start;flex-direction:column}.toolbar{flex-wrap:wrap}.toolbar input{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){button{transition:opacity .15s,transform .15s}button:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<main id="app" data-mode="<?= mode ?>" data-key="<?= key ?>">
+<header><div class="brand">NyS Atelier · Para momentos eternos</div><h1 id="title">Cargando…</h1><p id="subtitle" class="muted"></p></header>
+<div id="notice" role="status" aria-live="polite" class="notice"></div>
+<section id="client" hidden>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Invitaciones</span></div>
+<div class="stat"><strong id="yes">0</strong><span>Confirmadas</span></div>
+<div class="stat"><strong id="no">0</strong><span>No asistirán</span></div>
+<div class="stat"><strong id="pending">0</strong><span>Pendientes</span></div>
+</div>
+<p class="muted">Asistentes confirmados: <strong id="people">0</strong> · Cupos asignados: <strong id="slots">0</strong></p>
+<section class="panel"><h2>Nuevo invitado</h2><form id="add" class="fields"><div><label for="name">Nombre o familia</label><input id="name" maxlength="100" required autocomplete="off" placeholder="Ej. Familia García"></div><div><label for="capacity">Cupos</label><input id="capacity" type="number" min="1" max="30" value="1" required></div><button>Crear enlace</button></form></section>
+<section class="panel"><h2>Mis invitados</h2><div class="toolbar"><input id="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado"><select id="filter" aria-label="Filtrar por respuesta"><option value="">Todos</option><option>Pendiente</option><option>Sí</option><option>No</option></select><button id="refresh" type="button" class="secondary">Actualizar</button></div><div id="list"></div></section>
+<p class="muted">No compartas el enlace de este panel. Envía a cada invitado únicamente su enlace individual.</p>
+</section>
+<section id="confirm" class="panel" hidden><h2 id="welcome">Tu respuesta</h2><form id="respond">
+<fieldset style="padding:0;border:0"><legend>¿Podrás acompañarnos?</legend><div class="choice"><label><input name="answer" type="radio" value="Sí" required> Sí, asistiré con gusto</label><label><input name="answer" type="radio" value="No"> No podré asistir</label></div></fieldset>
+<div id="countBox" hidden><label for="count">Personas que asistirán (incluyéndote)</label><input id="count" type="number" min="1" value="1"></div><p id="allowed" class="muted"></p><button id="send" style="width:100%">Enviar confirmación</button>
+</form><p id="saved" role="status"></p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), app=$('app'), key=app.dataset.key, mode=app.dataset.mode;
+let busy=false, guests=[], guest=null;
+document.body.classList.add(mode);
+function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args))}
+function notice(s){$('notice').textContent=s||''}
+function failure(error){notice(error&&error.message?error.message:'No se pudo completar la solicitud. Inténtalo nuevamente.')}
+async function run(fn){
+  if(busy)return;
+  busy=true;notice('');
+  const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+  try{await fn()}catch(e){failure(e)}finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+}
+function button(label,fn){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.addEventListener('click',fn);return b}
+async function copy(url){
+  try{await navigator.clipboard.writeText(url);notice('Enlace copiado.')}
+  catch{const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');$('notice').replaceChildren(document.createTextNode('Copia este enlace: '),field);field.focus();field.select()}
+}
+function renderList(){
+  const search=$('search').value.toLocaleLowerCase('es').trim(), filter=$('filter').value;
+  const list=$('list');list.replaceChildren();
+  const filtered=guests.filter(g=>g.nombre.toLocaleLowerCase('es').includes(search)&&(!filter||g.estado===filter));
+  if(!filtered.length){list.textContent='No hay invitados que coincidan.';return}
+  filtered.forEach(g=>{
+    const row=document.createElement('div');row.className='guest';
+    const info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
+    name.textContent=g.nombre;detail.textContent=g.estado+' · '+g.cupos+' cupo(s) · '+g.asistentes+' asistente(s)';
+    info.append(name,detail);
+    const actions=document.createElement('div');actions.className='actions';
+    const wa=document.createElement('a');wa.textContent='WhatsApp';wa.href='https://wa.me/?text='+encodeURIComponent('¡Nos encantaría celebrar contigo! '+g.url);wa.target='_blank';wa.rel='noopener noreferrer';wa.style.cssText='align-self:center;color:#7b263e;font-size:13px';
+    actions.append(button('Copiar enlace',()=>copy(g.url)),wa,button('Eliminar',()=>{if(window.confirm('¿Eliminar este invitado y su respuesta? El enlace dejará de funcionar.'))run(async()=>{await call('nsRsvpRemoveGuest',key,g.key);await loadClient()})}));
+    row.append(info,actions);list.append(row);
+  });
+}
+async function loadClient(){
+  const data=await call('nsRsvpClientData',key);guests=data.guests;
+  $('title').textContent=data.titulo;$('subtitle').textContent='Tu panel privado · Disponible hasta '+new Date(data.vence).toLocaleString('es-PE',{timeZone:'America/Lima'});
+  $('total').textContent=guests.length;$('yes').textContent=guests.filter(g=>g.estado==='Sí').length;$('no').textContent=guests.filter(g=>g.estado==='No').length;$('pending').textContent=guests.filter(g=>g.estado==='Pendiente').length;
+  $('people').textContent=guests.reduce((sum,g)=>sum+(g.estado==='Sí'?g.asistentes:0),0);$('slots').textContent=guests.reduce((sum,g)=>sum+g.cupos,0);
+  $('client').hidden=false;renderList();
+}
+function toggleCount(){const selected=document.querySelector('input[name=answer]:checked');$('countBox').hidden=selected?.value!=='Sí';$('count').required=selected?.value==='Sí'}
+async function loadGuest(){
+  guest=await call('nsRsvpGuestData',key);$('title').textContent='Confirma tu asistencia';$('subtitle').textContent=guest.titulo;
+  $('welcome').textContent='Hola, '+guest.nombre;$('allowed').textContent='Tu invitación incluye '+guest.cupos+' cupo(s).';$('count').max=guest.cupos;$('count').value=guest.asistentes||1;
+  document.querySelectorAll('input[name=answer]').forEach(r=>r.checked=r.value===guest.estado);
+  $('saved').textContent=guest.estado==='Pendiente'?'':'Tu respuesta anterior: '+guest.estado+'. Puedes actualizarla.';
+  $('confirm').hidden=false;toggleCount();
+}
+$('add').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const result=await call('nsRsvpAddGuest',key,$('name').value,$('capacity').value);$('add').reset();await loadClient();await copy(result.url)})});
+$('search').addEventListener('input',renderList);$('filter').addEventListener('change',renderList);$('refresh').addEventListener('click',()=>run(loadClient));
+$('respond').addEventListener('change',toggleCount);
+$('respond').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const answer=document.querySelector('input[name=answer]:checked').value;await call('nsRsvpRespond',key,answer,$('count').value);await loadGuest();$('saved').textContent='Gracias, tu respuesta ha sido guardada.'})});
+run(mode==='cliente'?loadClient:loadGuest);
+</script>
+</body>
+</html>
