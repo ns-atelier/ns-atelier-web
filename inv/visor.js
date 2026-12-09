@@ -77,7 +77,7 @@
     function getQuery() {
       const sp = new URLSearchParams(location.search);
       const t = sp.get('t') || sp.get('token');
-      if (t) return { tipo: 'evento', token: t, nocache: sp.get('v') ? '1' : '' };
+      if (t) return { tipo: 'evento', token: t, g: sp.get('g') || '', nocache: sp.get('v') ? '1' : '' };
       const demo = sp.get('demo');
       if (demo) {
         const sourceId = sp.get('modelo') || demo;
@@ -86,7 +86,7 @@
       }
       const seg = location.pathname.split('/').filter(Boolean);
       const i = seg.indexOf('inv');
-      if (i >= 0 && seg[i + 1] && seg[i + 1] !== 'index.html') return { tipo: 'evento', token: seg[i + 1] };
+      if (i >= 0 && seg[i + 1] && seg[i + 1] !== 'index.html') return { tipo: 'evento', token: seg[i + 1], g: sp.get('g') || '' };
       return null;
     }
 
@@ -2107,6 +2107,76 @@
       throw Error('Esta demostración no está disponible.');
     }
 
+    function mountAttendance(config) {
+      if (!config?.url) return;
+      let url;
+      try { url = new URL(config.url); } catch { return; }
+      if (url.origin !== 'https://script.google.com' ||
+          !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname)) return;
+
+      const dialog = document.createElement('dialog');
+      dialog.setAttribute('aria-label', 'Confirma tu asistencia');
+      Object.assign(dialog.style, {
+        width: 'min(520px, 95vw)', height: 'min(660px, 88dvh)', padding: '12px',
+        border: '0', borderRadius: '16px', background: '#faf5ee'
+      });
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Cerrar';
+      close.addEventListener('click', () => dialog.close());
+      close.style.cssText = 'float:right;padding:8px 14px;border-radius:8px;border:1px solid #d6c8bc;background:#fff;cursor:pointer';
+      const label = document.createElement('p');
+      label.textContent = config.nombre ? 'Invitación para ' + config.nombre : 'Confirmación de asistencia';
+      label.style.cssText = 'margin:8px 0;color:#4b3730;font-size:15px;overflow-wrap:anywhere';
+      const fallback = document.createElement('a');
+      fallback.href = url.href;
+      fallback.target = '_blank';
+      fallback.rel = 'noopener noreferrer';
+      fallback.textContent = 'Si el formulario no carga, ábrelo aquí';
+      fallback.style.cssText = 'display:block;padding:6px 0;color:#63394a;font-size:13px;text-align:center';
+      const frame = document.createElement('iframe');
+      frame.title = 'Formulario de confirmación de asistencia';
+      frame.referrerPolicy = 'no-referrer';
+      Object.assign(frame.style, {width:'100%',height:'calc(100% - 80px)',border:'0',display:'block'});
+      dialog.append(close,label,frame,fallback);
+      document.body.append(dialog);
+
+      function openForm() {
+        if (!frame.hasAttribute('src')) frame.src = url.href;
+        if (typeof dialog.showModal !== 'function') { window.open(url.href, '_blank', 'noopener,noreferrer'); return; }
+        if (!dialog.open) dialog.showModal();
+      }
+      document.addEventListener('click', event => {
+        const link = event.target.closest?.('a[href]');
+        if (link?.href !== url.href || dialog.contains(link)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        openForm();
+      },true);
+      const nativeLinks = [...document.links].filter(link => link.href === url.href && !dialog.contains(link));
+      if (config.nombre && nativeLinks.length) {
+        // El nombre personalizado aparece junto a la confirmación, sin modificar
+        // la carátula, el sobre ni la composición original del modelo.
+        const greeting = document.createElement('p');
+        greeting.textContent = 'Invitación para ' + config.nombre;
+        greeting.style.cssText = 'text-align:center;font-size:1.05em;line-height:1.5;margin:12px auto;max-width:90%;overflow-wrap:anywhere';
+        nativeLinks[0].before(greeting);
+      }
+      if (!nativeLinks.length) {
+        const section = document.createElement('section');
+        Object.assign(section.style, {padding:'1.5rem',textAlign:'center'});
+        const heading = document.createElement('h2');
+        heading.textContent = config.nombre ? config.nombre + ', confirma tu asistencia' : 'Confirma tu asistencia';
+        const button = document.createElement('button');
+        button.className = 'sg-pill-btn';
+        button.type = 'button';
+        button.textContent = 'Responder invitación';
+        button.addEventListener('click',openForm);
+        section.append(heading,button);
+        (document.querySelector('main') || document.getElementById('root') || document.body).append(section);
+      }
+    }
+
     (async () => {
       if(editingView){
         window.addEventListener('message',async function init(e){
@@ -2140,6 +2210,7 @@
           void updateDemoAddress(data);
         }
         await renderAll(data);
+        if (q?.tipo === 'evento') mountAttendance(data.confirmacion);
       } catch (err) {
         showError(err.message + (q?.tipo === 'evento' ? ' Verifica que la invitación esté en estado "Publicada".' : ''));
       }
