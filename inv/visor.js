@@ -76,6 +76,8 @@
     const DEMO_ALIASES = DEMO_REGISTRY.aliases;
     function getQuery() {
       const sp = new URLSearchParams(location.search);
+      const compact = /^#(?:[a-z0-9]+(?:-[a-z0-9]+)*)[.]([A-Za-z0-9_-]{22})$/.exec(location.hash);
+      if (compact) return {tipo:'evento', individual:'1', a:compact[1]};
       if (sp.has('para')) {
         const code = location.hash.slice(1);
         if (!/^[A-Za-z0-9_-]{43}$/.test(code)) return {tipo:'evento', individual:'1'};
@@ -1926,7 +1928,7 @@
 
     async function loadInvitation(query) {
       if (!query) return FALLBACK_SAMPLE;
-      if (query.individual && !query.g) return {ok:false,error:'El enlace individual está incompleto.'};
+      if (query.individual && !query.g && !query.a) return {ok:false,error:'El enlace individual está incompleto.'};
       if (query.tipo !== 'plantilla') return window.consultarPanel(query);
       if (!query.id) throw Error('Esta demostración no está disponible.');
       async function fetchDemo(id, route) {
