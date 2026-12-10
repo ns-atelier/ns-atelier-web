@@ -187,12 +187,12 @@ window.startEleganzaOriginal=function(){
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const guestName = nameInput.value.trim() || 'Dear Guest';
+        const guestName = nameInput.value.trim() || 'Invitado';
         confirmName.textContent = guestName;
         confirmNote.textContent =
           attendance === 'yes'
-            ? 'We cannot wait to celebrate with you at Villa Cipressi!'
-            : 'We will miss you dearly and appreciate you letting us know.';
+            ? '¡Nos hace mucha ilusión celebrar contigo!'
+            : 'Lamentamos que no puedas acompañarnos y agradecemos tu respuesta.';
 
         const preview = window.__ELE_DEMO !== false;
         const formUrl = window.__ELE_RSVP_FORM || '';

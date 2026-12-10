@@ -357,11 +357,11 @@ function mostrarInvitacionES(){
   }
   function aplicar(node){
     if(node.nodeType===3){
-      if(!node.parentElement || node.parentElement.closest('script,style,textarea,[contenteditable=true]'))return;
+      if(!node.parentElement || node.parentElement.closest('script,style,textarea,[contenteditable=true],[data-ele-typing]'))return;
       const nuevo=traducir(node.data);if(nuevo!==node.data)node.data=nuevo;
       return;
     }
-    if(node.nodeType!==1||node.matches('script,style,textarea'))return;
+    if(node.nodeType!==1||node.matches('script,style,textarea,[data-ele-typing]'))return;
     for(const attr of ['placeholder','aria-label','title','alt']){
       const valor=node.getAttribute(attr);if(valor){const nuevo=traducir(valor);if(nuevo!==valor)node.setAttribute(attr,nuevo);}
     }

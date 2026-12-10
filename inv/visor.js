@@ -1045,14 +1045,36 @@
         ['videoHero','#hero-video,#hero-video source'],['lugar','img[alt="Mediterranean garden fountain illustration"]'],
         ['flores','img[alt="Mediterranean floral arch"]'],['fotoCierre','img[alt="Son Bunyola Mediterranean villa illustration"]']
       ],
+      eleganza:[
+        ['flores','#hero-section img'],
+        ['foto1','#when-where img'],
+        ['lugar','[data-ele-slot="lugar"]'],
+        ['foto3','[data-ele-slot="foto3"]'],
+        ['foto2','[data-ele-slot="foto2"]'],
+        ['regalosImagen','[data-ele-slot="regalosImagen"]'],
+        ['rsvpImagen','[data-ele-slot="rsvpImagen"]'],
+        ['fotoCierre','footer [data-ele-slot="fotoCierre"]']
+      ],
       dolcevita:[
         ['videoHero','#hero-video,#hero-video source'],['lugar','img[alt*="Wedding Venue"]'],
         ['fotoCierre','footer img[alt="Alexa & Richard"]']
       ]
     };
     const mediaFields = ['videoHero','caligrafia','lugar','flores','ramaIzq','ramaDer','rosaLinea','videoPetalos',
-      'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
+      'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','regalosImagen','rsvpImagen','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
+      ['.eleganza-mode #weiImg','Sobre de portada'],
+      ['[data-ele-slot="flores"]','Marco floral de portada'],
+      ['[data-ele-slot="marcoCuenta"]','Marco de cuenta regresiva'],
+      ['[data-ele-slot="foto1"]','Marco de cuándo y dónde'],
+      ['[data-ele-slot="lugar"]','Ilustración del lugar'],
+      ['[data-ele-slot="villaCelebracion"]','Ilustración de la celebración'],
+      ['[data-ele-slot="adornoCelebracion"]','Adorno colgante de la celebración'],
+      ['[data-ele-slot="foto3"]','Ilustración de vestimenta'],
+      ['[data-ele-slot="foto2"]','Marco del programa'],
+      ['[data-ele-slot="regalosImagen"]','Marco de regalos'],
+      ['[data-ele-slot="rsvpImagen"]','Marco de confirmación'],
+      ['[data-ele-slot="fotoCierre"]','Marco de cierre'],
       ['.sg-sched-bg1 img','Fondo superior del programa'], ['.sg-sched-bg2 img','Fondo inferior del programa'],
       ['.sg-loc-decor','Adorno de la ubicación'], ['.sg-map-border','Marco del mapa'],
       ['.sg-map-top','Adorno superior del mapa'], ['.sg-map-bot','Adorno inferior del mapa'],
@@ -1113,7 +1135,7 @@
       nacar: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', 'tx_tituloRegalos',
         'fondo texto', 'flores lugar fotoCierre sello foto1 foto2'],
       eleganza: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', '',
-        'fondo texto acento', 'flores lugar fotoCierre foto1 foto2 foto3'],
+        'fondo texto acento', 'flores lugar fotoCierre foto1 foto2 foto3 regalosImagen rsvpImagen'],
       odette: [common + ' mapaUrl cronograma vestimenta regalos despedida', '',
         'fondo texto', 'videoHero flores lugar fotoCierre foto1 foto2 foto3'],
       'dolce-vita': ['nombre1 nombre2 fecha zona ' + venueFields + ' ' + contactFields + ' subtitulo cronograma vestimenta rsvpLimite despedida', '',
@@ -1240,7 +1262,7 @@
       }
       function describe(root, area) {
         for (const el of [root, ...root.querySelectorAll('*')]) {
-          if (el.hasAttribute('data-rv-particle')) continue;
+          if (el.hasAttribute('data-rv-particle') || el.closest('.ele-atmosphere')) continue;
           const add = (part, kind, value, set, field) => {
             if (!value) return;
             const key = 'resource.' + design + '.' + area + '.' + resourcePath(el, root) + '.' + part;
@@ -1271,7 +1293,7 @@
               if (hidden) el.removeAttribute('poster'); else el.poster = url;
             });
           }
-          if (el.matches('a[href]')) {
+          if (el.matches('a[href]') && !el.hasAttribute('data-ele-calendar')) {
             add('link', 'link', el.getAttribute('href'), (url, hidden) => {
               if (hidden) el.style.setProperty('display', 'none', 'important'); else el.href = url;
             });
@@ -1364,6 +1386,8 @@
       }
       for (const el of candidates) {
         if (el.closest('svg,script,style') || /^cd(Days|Hours|Mins|Secs|-days|-hours|-minutes|-seconds)$/.test(el.id)) continue;
+        if (textGroup && (el.closest('[style*="visibility: hidden"],[style*="visibility:hidden"]') ||
+            (el.closest('#rsvp-confirmation') && el !== el.closest('#rsvp-confirmation').firstElementChild))) continue;
         const media = el.matches('img,video');
         const placeholder = textGroup && el.getAttribute('placeholder');
         const words = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
@@ -1450,13 +1474,14 @@
         }
       }
     }
-    function mountNacarTextEditor(items) {
+    function mountNacarTextEditor(items, sections, model) {
       // The preview can also run inside versions of the panel without a text list.
       if (!items.length) return;
+      const titleName = model === 'eleganza' ? 'Jardín de Como' : 'Nácar';
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.className = 'nacar-text-launch';
-      trigger.textContent = 'Editar textos de Nácar';
+      trigger.textContent = model === 'eleganza' ? 'Textos' : 'Editar textos de Nácar';
       trigger.dataset.nacarTextControl = '';
 
       const dialog = document.createElement('dialog');
@@ -1466,46 +1491,75 @@
       dialog.innerHTML = `
         <form>
           <header>
-            <h2 id="nacar-text-dialog-title">Textos de Nácar</h2>
+            <h2 id="nacar-text-dialog-title">Textos de ${titleName}</h2>
             <button type="button" data-close aria-label="Cerrar">×</button>
           </header>
           <label>Sección <select name="section"></select></label>
+          <label class="nacar-text-checkbox" data-section-toggle hidden><input type="checkbox" name="hideSection"> Ocultar esta sección</label>
           <label>Texto que quieres editar <select name="field"></select></label>
           <label>Texto <textarea name="text" rows="4" maxlength="2000"></textarea></label>
-          <label class="nacar-text-checkbox"><input type="checkbox" name="hide"> Ocultar en la invitación</label>
+          <label class="nacar-text-checkbox"><input type="checkbox" name="hide"> Ocultar este texto</label>
           <button type="submit">Aplicar al borrador</button>
           <p role="status">Guarda los cambios desde el panel.</p>
         </form>`;
       const form = dialog.querySelector('form');
       const section = form.elements.namedItem('section');
+      const hideSectionWrap = dialog.querySelector('[data-section-toggle]');
+      const hideSection = form.elements.namedItem('hideSection');
       const field = form.elements.namedItem('field');
       const input = form.elements.namedItem('text');
       const hide = form.elements.namedItem('hide');
       const status = dialog.querySelector('[role="status"]');
       const groups = new Map();
       const byKey = new Map();
+      const sectionByGroup = new Map((sections || []).map(item=>[item.group,item]));
       for (const item of items) {
         if (!groups.has(item.group)) groups.set(item.group, []);
         groups.get(item.group).push(item);
         byKey.set(item.key,item);
       }
+      for (const sec of (sections || [])) {
+        if (!groups.has(sec.group)) groups.set(sec.group, []);
+      }
       section.replaceChildren(...[...groups.keys()].map(group=>new Option(group,group)));
       function chooseField() {
         const item = byKey.get(field.value);
+        if (!item) {
+          input.value = '';
+          input.disabled = true;
+          hide.checked = false;
+          hide.disabled = true;
+          return;
+        }
+        input.disabled = false;
+        hide.disabled = false;
         input.value = item.text;
         hide.checked = item.hidden;
         status.textContent = 'Guarda los cambios desde el panel.';
       }
       function chooseGroup() {
-        field.replaceChildren(...groups.get(section.value).map(item=>
+        const list = groups.get(section.value) || [];
+        field.replaceChildren(...list.map(item=>
           new Option(item.label.length > 62 ? item.label.slice(0,61)+'…' : item.label,item.key)));
+        const sec = sectionByGroup.get(section.value);
+        hideSectionWrap.hidden = !sec;
+        if (sec) hideSection.checked = Boolean(sec.hidden);
         chooseField();
       }
       section.addEventListener('change',chooseGroup);
       field.addEventListener('change',chooseField);
+      hideSection.addEventListener('change',()=>{
+        const sec = sectionByGroup.get(section.value);
+        if (!sec) return;
+        sec.hidden = hideSection.checked;
+        sec.apply(sec.hidden);
+        sendPanel('atelier-edit',{key:sec.key,patch:{hidden:sec.hidden}});
+        status.textContent = 'Sección actualizada en el borrador. Guarda desde el panel.';
+      });
       form.addEventListener('submit',event=>{
         event.preventDefault();
         const item = byKey.get(field.value);
+        if (!item) return;
         const patch = {text:input.value,hidden:hide.checked};
         item.text = patch.text;
         item.hidden = patch.hidden;
@@ -1555,15 +1609,16 @@
       document.body.classList.remove('locked');
       let status=cover?'Mostrando el sobre':'Mostrando el interior';
       if(end){
-        const last=document.querySelector('.sg-footer,.rv-root .footer-section') || [...$('root').querySelectorAll('section')].pop() || $('root');
+        const last=document.querySelector('.sg-footer,.rv-root .footer-section,.eleganza-root footer,.nacar-root footer') || [...$('root').querySelectorAll('section')].pop() || $('root');
         last.scrollIntoView({block:'end',behavior:'instant'});
         const flower=last.querySelector('.sg-footer-wreath[data-visual-key],.sg-final-side[data-visual-key]');
         if(flower && getComputedStyle(flower).display!=='none'){flower.click();status='Cierre · ramo seleccionado';}else status='Mostrando el cierre';
       }else scrollTo({top:0,behavior:'instant'});
       sendPanel('atelier-view',{status,ready:true,cover,hasCorona:!!document.querySelector('.sg-footer-wreath')});
     }
-    function nacarSectionControl(group, section, index, base, custom) {
-      const key = 'nacar-section.' + index;
+    function sectionControl(model, group, section, index, base, custom) {
+      const prefix = model === 'nacar' ? 'nacar-section.' : model + '-section.';
+      const key = prefix + index;
       section.dataset.nacarResourceGroup = group;
       const hidden = Boolean(custom[key]?.hidden ?? base[key]?.hidden);
       const wrapper = section.parentElement.matches('.reveal') ? section.parentElement : section;
@@ -1579,50 +1634,54 @@
     function connectVisual(t,d,model) {
       const base=t.media?._layout || {}, custom=d.layout || {};
       const nacar = model === 'nacar';
-      if(!canEditPreview() && !(nacar && editingView) && !Object.keys(base).length && !Object.keys(custom).length)return;
+      const eleganza = model === 'eleganza';
+      const richText = nacar || eleganza;
+      if(!canEditPreview() && !(richText && editingView) && !Object.keys(base).length && !Object.keys(custom).length)return;
       const textItems = [];
-      visualLayer($('weiOverlay'),'cover',base,custom,nacar ? 'Sobre' : '',textItems);
+      visualLayer($('weiOverlay'),'cover',base,custom,richText ? 'Sobre' : '',textItems);
       const sections = [...$('root').querySelectorAll('section')];
-      const nacarSections = [];
+      const sectionControls = [];
       if (!sections.length) sections.push($('root'));
       const counts = {};
       const nacarGroups = ['Portada','Cuenta regresiva','Foto raspable','Ubicación','El día','Código de vestimenta','Transporte','Dónde hospedarse','Regalos','Confirmación'];
+      const eleganzaGroups = ['Portada','Cuenta regresiva','Cuándo y dónde','El lugar','La celebración','Ilustración de vestimenta','Programa','Regalos','Confirmación'];
       sections.forEach((sec,index)=>{
         const name=sec.id || [...sec.classList].filter(c=>!c.startsWith('anim-')).join('-') || 'section';
         counts[name]=(counts[name]||0)+1;
         const existingKey = name+counts[name];
-        const sectionKey = nacar && !/^[a-zA-Z0-9_-]+$/.test(existingKey) ? 'nacar-section-'+(index+1) : existingKey;
-        const group = nacar ? nacarGroups[index] || 'Interior' : '';
+        const sectionKey = richText && !/^[a-zA-Z0-9_-]+$/.test(existingKey) ? model + '-section-' + (index+1) : existingKey;
+        const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') : '';
         visualLayer(sec,sectionKey,base,custom,group,textItems);
-        if (nacar) nacarSections.push(nacarSectionControl(group,sec,index,base,custom));
+        if (richText) sectionControls.push(sectionControl(model,group,sec,index,base,custom));
       });
       if (model === 'red-vibrante') {
         const footer = $('root').querySelector('.rv-root .footer-section');
         if (footer) visualLayer(footer,'peonia-footer',base,custom);
       }
-      if (nacar) {
-        const footer = $('root').querySelector('.nacar-root footer');
-        const gifts = $('registry-modal');
+      if (richText) {
+        const footer = $('root').querySelector(nacar ? '.nacar-root footer' : '.eleganza-root footer');
+        const gifts = nacar ? $('registry-modal') : null;
         if (footer) {
-          visualLayer(footer,'nacar-footer',base,custom,'Despedida',textItems);
-          nacarSections.push(nacarSectionControl('Despedida',footer,'footer',base,custom));
+          const footerGroup = nacar ? 'Despedida' : 'Cierre';
+          visualLayer(footer, nacar ? 'nacar-footer' : 'eleganza-footer', base, custom, footerGroup, textItems);
+          sectionControls.push(sectionControl(model, footerGroup, footer, 'footer', base, custom));
         }
         if (gifts) visualLayer(gifts,'nacar-gifts',base,custom,'Ventana de regalos',textItems);
         if (editingView) {
           sendPanel('atelier-nacar-texts',{
             items:textItems.map(({key,group,label,text,hidden})=>({key,group,label,text,hidden})),
-            sections:nacarSections.map(({key,group,hidden})=>({key,group,hidden})),
+            sections:sectionControls.map(({key,group,hidden})=>({key,group,hidden})),
             revision:previewRevision
           });
-          if (!inlineNacarEditor) mountNacarTextEditor(textItems);
+          if (!inlineNacarEditor) mountNacarTextEditor(textItems, sectionControls, model);
           const editableText = new Map(textItems.map(item=>[item.key,item]));
-          const editableSections = new Map(nacarSections.map(section=>[section.key,section]));
+          const editableSections = new Map(sectionControls.map(section=>[section.key,section]));
           window.addEventListener('message',event=>{
             const message = event.data;
             if (event.source !== parent || event.origin !== panelOrigin) return;
             if (message?.type === 'atelier-nacar-focus' && canEditPreview()) {
               const key = message.key;
-              const section = key === 'gifts' ? nacarSections.find(page=>page.group === 'Regalos') : editableSections.get(key);
+              const section = key === 'gifts' ? sectionControls.find(page=>page.group === 'Regalos') : editableSections.get(key);
               if (key === 'cover' || section) {
                 showEditorSection(key === 'cover',false);
                 highlightPreviewTarget(section?.wrapper || $('weiOverlay'), 'Esta sección está oculta en la invitación.', 'start');
@@ -1746,7 +1805,7 @@
     const invitationAssets = {
       'red-vibrante': ['red-vibrante.css?v=galeria-agendar','red-vibrante.js?v=galeria-agendar'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
-      eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
+      eleganza: ['eleganza.css?v=jardin-agendar-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=jardin-agendar-1'],
       odette: ['odette.css','odette.js'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
@@ -1798,9 +1857,31 @@
       const m = Object.assign({}, t.media || {});
       Object.entries(d.medios || {}).forEach(([k, v]) => { if (v) m[k] = v; });
       const hiddenIntro = ['sobre','video','musica'].filter(key => m[key] === '__oculto__');
+      const eleganzaLegacyFiles = {
+        'eleganza-poster.jpg':'inv/assets/eleganza/sobre-lavanda.webp',
+        'eleganza.mp4':'inv/assets/eleganza/apertura-lavanda.mp4',
+        'hero-frame-oval.png':'inv/assets/eleganza/marco-interior.webp',
+        'when-where-frame.png':'inv/assets/eleganza/marco-ubicacion.webp',
+        'venue-villa.png':'inv/assets/eleganza/villa-lavanda.webp',
+        'programme-linen.png':'inv/assets/eleganza/programa-lavanda.webp',
+        'dress-code-frame.png':'inv/assets/eleganza/vestimenta-lavanda.webp',
+        'gifts-frame.png':'inv/assets/eleganza/marco-regalos.webp',
+        'rsvp-frame.png':'inv/assets/eleganza/marco-confirmacion.webp',
+        'footer-frame.png':'inv/assets/eleganza/marco-cierre.webp',
+        'villa-illustration.png':'inv/assets/eleganza/villa-celebracion.webp',
+        'key-tassel.png':'inv/assets/eleganza/adorno-celebracion.webp'
+      };
+      const isEleganzaTarget = t.id === 'eleganza' || t.id === 'jardin-eterno' || t.estilo === 'eleganza' || (DEMO_ALIASES[payload.demoId] || payload.demoId) === 'eleganza';
       Object.entries(m).forEach(([key, value]) => {
         if (typeof value === 'string' && value !== '__oculto__' && !key.startsWith('_')) {
-          const normalized = safeUrl(value);
+          let normalized = safeUrl(value);
+          if (isEleganzaTarget && normalized) {
+            const cleanPath = normalized.split(/[?#]/)[0];
+            const baseFile = cleanPath.split('/').pop() || '';
+            if (Object.hasOwn(eleganzaLegacyFiles, baseFile) && (/\/__l5e\/assets-v1\//i.test(cleanPath) || /digitalyes/i.test(cleanPath))) {
+              normalized = window.nsSiteUrl(eleganzaLegacyFiles[baseFile]);
+            }
+          }
           if (normalized) m[key] = optimizedImages.get(normalized) || normalized;
         }
       });
@@ -1906,11 +1987,20 @@
           node.addEventListener('error',avisar);
         }
       }
-      // Conservar el crédito editorial sin abrir sitios de otros estudios.
-      for (const link of $('root').querySelectorAll(
-        'a[href="https://www.thedigitalyes.com"], a[href="https://www.thedigitalyes.com/"]'
-      )) {
-        link.replaceWith(document.createTextNode(link.textContent.trim()));
+      // Retirar cualquier crédito o enlace externo heredado.
+      for (const link of $('root').querySelectorAll('a[href]')) {
+        if (/digital\s*yes/i.test(link.href) || /the\s*digital\s*yes/i.test(link.textContent)) {
+          const creditLine = link.closest('p');
+          if (creditLine && /(?:made with|hecho con|created)/i.test(creditLine.textContent)) creditLine.remove();
+          else link.remove();
+        }
+      }
+      for (const creditNode of $('root').querySelectorAll('footer p, footer span')) {
+        if (/^\s*the\s*digital\s*yes\s*$/i.test(creditNode.textContent)) {
+          const creditLine = creditNode.closest('p');
+          if (creditLine) creditLine.remove();
+          else creditNode.remove();
+        }
       }
       const mark = $('atelierDemoMark');
       mark.hidden = editingView || !isPublicDemo;
@@ -2096,22 +2186,22 @@
       if (query.id === 'eleganza') {
         return {
           ok:true, tipo:'plantilla',
-          plantilla:{id:'eleganza',nombre:'Eleganza',categoria:'Boda premium',
-            descripcion:'Elegancia italiana, marcos botánicos y celebración en Lake Como.',
+          plantilla:{id:'eleganza',nombre:'Jardín de Como',categoria:'Boda',
+            descripcion:'Elegancia italiana, marcos botánicos y celebración en el Lago de Como.',
             estilo:'eleganza',fondo:'#faf7f2',texto:'#3a3430',acento:'#4a3f3a',media:{}},
-          datos:{nombre1:'Alessia',nombre2:'Matteo',tipo:'Wedding Day',
-            fecha:'2027-09-12T17:00:00+02:00',fechaCorta:'12 September 2027',
-            lugar:'Villa Cipressi',direccion:'Lake Como, Italy',
+          datos:{nombre1:'Alessia',nombre2:'Matteo',tipo:'Día de Boda',
+            fecha:'2027-09-12T17:00:00+02:00',fechaCorta:'12 de Septiembre, 2027',
+            lugar:'Villa Cipressi',direccion:'Lago de Como, Italia',
             mapaUrl:'https://maps.google.com/?q=Villa+Cipressi+Lake+Como+Italy',
-            vestimenta:'Italian Garden Formal',regalos:'Your presence is the greatest gift.',
-            rsvpLimite:'Kindly reply before the 1st of April, 2027.',
-            despedida:'We cannot wait to celebrate with you.',
+            vestimenta:'Etiqueta formal de jardín italiano',regalos:'Su presencia es el mejor regalo. Si desean contribuir a nuestra nueva vida juntos, aquí encontrarán los datos.',
+            rsvpLimite:'Por favor confirmar antes del 1 de abril de 2027.',
+            despedida:'Estamos felices de celebrar junto a ustedes.',
             cronograma:[
-              {hora:'5:30 PM',nombre:'Welcome'},
-              {hora:'6:00 PM',nombre:'Ceremony'},
-              {hora:'7:00 PM',nombre:'Cocktail'},
-              {hora:'9:00 PM',nombre:'Dinner'},
-              {hora:'11:30 PM',nombre:'Dancing'}
+              {hora:'5:30 PM',nombre:'Recepción'},
+              {hora:'6:00 PM',nombre:'Ceremonia'},
+              {hora:'7:00 PM',nombre:'Cóctel'},
+              {hora:'9:00 PM',nombre:'Cena'},
+              {hora:'11:30 PM',nombre:'Baile'}
             ]}
         };
       }
