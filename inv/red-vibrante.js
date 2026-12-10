@@ -349,7 +349,12 @@
     controls.innerHTML = '<button type="button" data-step="-1" aria-label="Foto anterior">‹</button>' +
       '<span class="rv-gallery-count" aria-live="polite"></span>' +
       '<button type="button" data-step="1" aria-label="Foto siguiente">›</button>';
-    track.after(controls);
+    const frameElement = document.createElement('div');
+    frameElement.className = 'rv-gallery-frame';
+    track.before(frameElement);
+    frameElement.append(track);
+    if (cover) frameElement.append(cover);
+    frameElement.after(controls);
     const [previous, next] = controls.querySelectorAll('button');
     const status = controls.querySelector('.rv-gallery-count');
     let available = [];
@@ -371,7 +376,7 @@
       controls.hidden = available.length < 2;
       track.hidden = available.length === 0;
       cover?.classList.toggle('rv-overlay-hidden', available.length === 0);
-      if (cover) cover.style.translate = track.scrollLeft + 'px 0';
+      frameElement.hidden = available.length === 0;
       if (available.length === 0) return;
       active = available.reduce((nearest, photo, index) =>
         Math.abs(photo.offsetLeft - track.scrollLeft) < Math.abs(available[nearest].offsetLeft - track.scrollLeft)
@@ -491,7 +496,7 @@
         action.rel = 'noopener noreferrer';
         const label = document.createElement('span');
         label.className = 'rv-calendar-label';
-        label.textContent = 'Agregar a Google Calendar';
+        label.textContent = 'Agendar';
         action.append(...weddingDate.childNodes, label);
         weddingDate.replaceChildren(action);
       }
