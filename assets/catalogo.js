@@ -69,9 +69,18 @@
   const catalogRetry = document.getElementById('catalogRetry');
   const catalogSearchWrap = document.getElementById('catalogSearchWrap');
   const catalogSearch = document.getElementById('catalogSearch');
+  const catalogFilters = document.getElementById('catalogFilters');
   const catalogCount = document.getElementById('catalogCount');
+  const viewMode3d = document.getElementById('viewMode3d');
+  const viewModeGrid = document.getElementById('viewModeGrid');
+  const catalog3dShell = document.getElementById('catalog3dShell');
+  const catalog3dStage = document.getElementById('catalog3dStage');
+  const catalog3dTrack = document.getElementById('catalog3dTrack');
+  const catalog3dPrev = document.getElementById('catalog3dPrev');
+  const catalog3dNext = document.getElementById('catalog3dNext');
+  const catalog3dMeta = document.getElementById('catalog3dMeta');
+  const catalog3dDots = document.getElementById('catalog3dDots');
   const cardTemplate = document.querySelector('#catalogCardTemplate')?.content?.querySelector('.design-card');
-
   if (!catalogGrid || !catalogStatus || !cardTemplate) return;
 
   // Único origen de modelos: respuesta de DEMOS_WEB en Google Apps Script.
@@ -206,6 +215,10 @@
 
     const card = layout.cloneNode(true);
     card.classList.remove('reveal');
+    card.dataset.modelId = item.id;
+    card.dataset.modelName = item.nombre;
+    card.dataset.categoryLabel = String(item.categoria || '').trim();
+    card.dataset.category = normalizeText(card.dataset.categoryLabel);
     card.dataset.search = normalizeText([item.nombre, item.descripcion, item.categoria, item.id].join(' '));
 
     const image = card.querySelector('img');
@@ -286,36 +299,326 @@
     return items.map(item => createCard(item, layout, routes.get(item.id)?.rutaDemo || item.id));
   }
 
+  const CACHE_KEY = 'ns-atelier-catalog-swr-v1';
+  const VIEW_KEY = 'ns-atelier-catalog-view';
   try { sessionStorage.removeItem('ns-atelier-catalogo-v2'); } catch { /* Almacenamiento opcional. */ }
 
-  let renderedCards = [];
+  let allCards = [];
+  let filteredCards = [];
+  let currentSignature = '';
+  let activeCategory = 'all';
+  let activeModelId = '';
+  let activeIndex = 0;
+  let lastFilteredKey = '';
+  let suppressCardClickUntil = 0;
 
-  function applySearchFilter() {
-    if (!catalogSearch || !renderedCards.length) return;
-    const term = normalizeText(catalogSearch.value.trim());
-    let visibleCount = 0;
-    renderedCards.forEach(card => {
-      const match = !term || (card.dataset.search || '').includes(term);
-      card.hidden = !match;
-      if (match) visibleCount += 1;
+  let viewMode = '3d';
+  try {
+    const savedView = sessionStorage.getItem(VIEW_KEY);
+    if (savedView === 'grid' || savedView === '3d') viewMode = savedView;
+  } catch { /* Opcional. */ }
+  if (!catalog3dShell || !catalog3dTrack) viewMode = 'grid';
+
+  function catalogSignature(response) {
+    if (!response || !Array.isArray(response.items)) return '';
+    return response.items.map(i => [
+      i.id, i.nombre, i.descripcion, i.categoria, i.precio, i.portadaWeb, i.portadaPersonalizada ? '1' : '0'
+    ].join('\x1f')).join('\x1e') + '|' + String(response.whatsapp || '');
+  }
+
+  function persistCatalogCache(response) {
+    if (!response?.ok || !Array.isArray(response.items) || !response.items.length) return;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: response }));
+    } catch { /* Sin espacio disponible. */ }
+  }
+
+  function setInteractiveState(card, active) {
+    card.querySelectorAll('a, button').forEach(ctrl => {
+      if (active) ctrl.removeAttribute('tabindex');
+      else ctrl.setAttribute('tabindex', '-1');
     });
-    if (catalogCount) {
-      catalogCount.textContent = term
-        ? `${visibleCount} de ${renderedCards.length} modelos`
-        : `${renderedCards.length} modelos disponibles`;
+  }
+
+  function computeOffset(index, active, total) {
+    let delta = index - active;
+    if (total > 2) {
+      if (delta > total / 2) delta -= total;
+      if (delta < -total / 2) delta += total;
     }
-    catalogStatus.hidden = visibleCount > 0;
-    if (visibleCount === 0) {
+    return delta;
+  }
+
+  function rebuildDots() {
+    if (!catalog3dDots) return;
+    const key = filteredCards.map(c => c.dataset.modelId || '').join(',');
+    if (key === lastFilteredKey) return;
+    lastFilteredKey = key;
+    if (filteredCards.length <= 1) {
+      catalog3dDots.replaceChildren();
+      return;
+    }
+    const dots = filteredCards.map((card, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'catalog-3d-dot';
+      dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-label', card.dataset.modelName || ('Modelo ' + (idx + 1)));
+      dot.dataset.index = String(idx);
+      return dot;
+    });
+    catalog3dDots.replaceChildren(...dots);
+  }
+
+  function update3dLayout() {
+    const total = filteredCards.length;
+    if (!total) return;
+    activeIndex = ((activeIndex % total) + total) % total;
+    const activeCard = filteredCards[activeIndex];
+    activeModelId = activeCard?.dataset.modelId || '';
+
+    filteredCards.forEach((card, idx) => {
+      const delta = computeOffset(idx, activeIndex, total);
+      let state = '0';
+      if (delta === 0) state = '0';
+      else if (delta === 1 || delta === -1 || delta === 2 || delta === -2) state = String(delta);
+      else state = delta > 0 ? 'far-pos' : 'far-neg';
+      card.dataset.offset = state;
+      const isCenter = delta === 0;
+      const isOffscreen = Math.abs(delta) > 2;
+      if (isOffscreen) card.setAttribute('aria-hidden', 'true');
+      else card.removeAttribute('aria-hidden');
+      setInteractiveState(card, isCenter);
+      if (Math.abs(delta) <= 1) {
+        const img = card.querySelector('img');
+        if (img && img.loading === 'lazy') img.loading = 'eager';
+      }
+    });
+
+    rebuildDots();
+    if (catalog3dDots) {
+      catalog3dDots.querySelectorAll('.catalog-3d-dot').forEach((dot, idx) => {
+        dot.setAttribute('aria-selected', String(idx === activeIndex));
+      });
+    }
+    if (catalog3dMeta && activeCard) {
+      catalog3dMeta.textContent = `${activeIndex + 1} / ${total} · ${activeCard.dataset.modelName || ''}`;
+    }
+    const disableNav = total <= 1;
+    if (catalog3dPrev) catalog3dPrev.disabled = disableNav;
+    if (catalog3dNext) catalog3dNext.disabled = disableNav;
+  }
+
+  function setActiveIndex(nextIdx) {
+    if (!filteredCards.length) return;
+    const total = filteredCards.length;
+    activeIndex = ((nextIdx % total) + total) % total;
+    update3dLayout();
+  }
+
+  function updateViewButtons() {
+    const is3d = viewMode === '3d';
+    viewMode3d?.setAttribute('aria-pressed', String(is3d));
+    viewModeGrid?.setAttribute('aria-pressed', String(!is3d));
+  }
+
+  function buildCategoryFilters(cards) {
+    if (!catalogFilters) return;
+    const seen = new Map();
+    cards.forEach(card => {
+      const key = card.dataset.category;
+      const label = card.dataset.categoryLabel;
+      if (key && label && !seen.has(key)) seen.set(key, label);
+    });
+    if (seen.size < 2) {
+      activeCategory = 'all';
+      catalogFilters.hidden = true;
+      catalogFilters.replaceChildren();
+      return;
+    }
+    if (activeCategory !== 'all' && !seen.has(activeCategory)) activeCategory = 'all';
+    const buttons = [];
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'catalog-filter-pill';
+    allBtn.dataset.category = 'all';
+    allBtn.textContent = 'Todos';
+    allBtn.setAttribute('aria-pressed', String(activeCategory === 'all'));
+    buttons.push(allBtn);
+
+    seen.forEach((label, key) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'catalog-filter-pill';
+      btn.dataset.category = key;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(activeCategory === key));
+      buttons.push(btn);
+    });
+    catalogFilters.replaceChildren(...buttons);
+    catalogFilters.hidden = false;
+  }
+
+  function renderVisibleCatalog() {
+    if (!allCards.length) {
+      filteredCards = [];
+      if (catalog3dShell) catalog3dShell.hidden = true;
+      catalogGrid.hidden = false;
+      catalogGrid.replaceChildren();
+      catalogStatus.hidden = false;
+      catalogStatus.textContent = 'Por ahora no hay demos publicadas en el panel.';
+      if (catalogCount) catalogCount.textContent = '';
+      return;
+    }
+
+    const term = normalizeText(catalogSearch?.value.trim() || '');
+    filteredCards = allCards.filter(card => {
+      const catOk = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const searchOk = !term || (card.dataset.search || '').includes(term);
+      return catOk && searchOk;
+    });
+
+    if (catalogCount) {
+      if (term || activeCategory !== 'all') {
+        catalogCount.textContent = `${filteredCards.length} de ${allCards.length} modelos`;
+      } else {
+        catalogCount.textContent = allCards.length === 1
+          ? '1 modelo disponible'
+          : `${allCards.length} modelos disponibles`;
+      }
+    }
+
+    if (!filteredCards.length) {
+      if (catalog3dShell) catalog3dShell.hidden = true;
+      catalogGrid.hidden = true;
+      catalogStatus.hidden = false;
       catalogStatus.textContent = 'No encontramos modelos que coincidan con tu búsqueda.';
+      return;
+    }
+
+    catalogStatus.hidden = true;
+
+    if (viewMode === '3d' && catalog3dShell && catalog3dTrack) {
+      catalogGrid.hidden = true;
+      catalogGrid.replaceChildren();
+      catalogGrid.removeAttribute('aria-busy');
+      catalog3dShell.hidden = false;
+      filteredCards.forEach(card => {
+        card.hidden = false;
+        card.classList.add('visible');
+      });
+      catalog3dTrack.replaceChildren(...filteredCards);
+      const preserved = activeModelId
+        ? filteredCards.findIndex(c => c.dataset.modelId === activeModelId)
+        : -1;
+      activeIndex = preserved >= 0 ? preserved : 0;
+      lastFilteredKey = '';
+      update3dLayout();
+    } else {
+      if (catalog3dShell) catalog3dShell.hidden = true;
+      catalogGrid.hidden = false;
+      const visibleSet = new Set(filteredCards);
+      allCards.forEach(card => {
+        delete card.dataset.offset;
+        card.removeAttribute('aria-hidden');
+        setInteractiveState(card, true);
+        card.hidden = !visibleSet.has(card);
+        card.classList.add('visible');
+      });
+      catalogGrid.replaceChildren(...allCards);
     }
   }
 
-  catalogSearch?.addEventListener('input', applySearchFilter);
+  function setViewMode(nextMode) {
+    if ((nextMode !== '3d' && nextMode !== 'grid') || viewMode === nextMode) return;
+    if (nextMode === '3d' && (!catalog3dShell || !catalog3dTrack)) return;
+    viewMode = nextMode;
+    try { sessionStorage.setItem(VIEW_KEY, viewMode); } catch { /* Opcional. */ }
+    updateViewButtons();
+    renderVisibleCatalog();
+  }
+
+  viewMode3d?.addEventListener('click', () => setViewMode('3d'));
+  viewModeGrid?.addEventListener('click', () => setViewMode('grid'));
+  catalogSearch?.addEventListener('input', renderVisibleCatalog);
+
+  catalogFilters?.addEventListener('click', event => {
+    const pill = event.target.closest('.catalog-filter-pill');
+    if (!pill) return;
+    activeCategory = pill.dataset.category || 'all';
+    catalogFilters.querySelectorAll('.catalog-filter-pill').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn === pill));
+    });
+    renderVisibleCatalog();
+  });
+
+  catalog3dPrev?.addEventListener('click', () => setActiveIndex(activeIndex - 1));
+  catalog3dNext?.addEventListener('click', () => setActiveIndex(activeIndex + 1));
+
+  catalog3dDots?.addEventListener('click', event => {
+    const dot = event.target.closest('.catalog-3d-dot');
+    if (!dot) return;
+    const idx = Number(dot.dataset.index);
+    if (Number.isFinite(idx)) setActiveIndex(idx);
+  });
+
+  catalog3dTrack?.addEventListener('click', event => {
+    if (Date.now() < suppressCardClickUntil) {
+      event.preventDefault();
+      return;
+    }
+    const card = event.target.closest('.design-card');
+    if (!card || card.dataset.offset === '0') return;
+    const idx = filteredCards.indexOf(card);
+    if (idx >= 0) {
+      event.preventDefault();
+      setActiveIndex(idx);
+    }
+  });
+
+  catalog3dStage?.addEventListener('keydown', event => {
+    if (!filteredCards.length) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setActiveIndex(activeIndex + 1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setActiveIndex(activeIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setActiveIndex(filteredCards.length - 1);
+    }
+  });
+
+  if (catalog3dStage) {
+    let pointerStart = null;
+    catalog3dStage.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('.catalog-3d-nav')) return;
+      pointerStart = { x: event.clientX, y: event.clientY };
+    }, { passive: true });
+    const endSwipe = event => {
+      if (!pointerStart) return;
+      const dx = event.clientX - pointerStart.x;
+      const dy = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        suppressCardClickUntil = Date.now() + 340;
+        setActiveIndex(activeIndex + (dx < 0 ? 1 : -1));
+      }
+    };
+    catalog3dStage.addEventListener('pointerup', endSwipe, { passive: true });
+    catalog3dStage.addEventListener('pointercancel', () => { pointerStart = null; }, { passive: true });
+  }
 
   function displayCatalog(response) {
+    const sig = catalogSignature(response);
+    if (sig && sig === currentSignature && allCards.length) return;
     const cards = assembleCatalog(response, cardTemplate);
-    renderedCards = cards;
-    cards.forEach((card, index) => {
+    currentSignature = sig;
+    allCards = cards.map((card, index) => {
       card.classList.add('visible');
       card.style.setProperty('--card-order', String(Math.min(index, 7)));
       const image = card.querySelector('img');
@@ -329,41 +632,46 @@
         link.removeAttribute('target');
         link.removeAttribute('rel');
       }
+      return card;
     });
-    catalogGrid.replaceChildren(...cards);
     catalogGrid.removeAttribute('aria-busy');
     if (catalogSearchWrap) {
-      catalogSearchWrap.hidden = cards.length < 4;
+      catalogSearchWrap.hidden = allCards.length < 1;
     }
-    if (catalogCount) {
-      catalogCount.textContent = cards.length === 1
-        ? '1 modelo disponible'
-        : `${cards.length} modelos disponibles`;
-    }
-    if (catalogSearch && catalogSearch.value.trim()) {
-      applySearchFilter();
-    } else {
-      catalogStatus.hidden = cards.length > 0;
-      catalogStatus.textContent = 'Por ahora no hay demos publicadas en el panel.';
-    }
+    buildCategoryFilters(allCards);
+    updateViewButtons();
+    renderVisibleCatalog();
   }
 
   let lastRequest = 0;
   async function loadCatalog() {
     const requestId = ++lastRequest;
-    catalogStatus.hidden = false;
-    catalogStatus.textContent = 'Cargando modelos publicados…';
     if (catalogRetry) catalogRetry.hidden = true;
-    catalogGrid.setAttribute('aria-busy', 'true');
+
+    if (requestId === 1 && window.nsCachedCatalog && !allCards.length) {
+      try {
+        displayCatalog(window.nsCachedCatalog);
+      } catch { /* Caché ignorado si es inválido. */ }
+    }
+
+    if (!allCards.length) {
+      catalogStatus.hidden = false;
+      catalogStatus.textContent = 'Cargando modelos publicados…';
+      catalogGrid.setAttribute('aria-busy', 'true');
+    }
+
     try {
-      const initialReq = typeof initialCatalogRequest !== 'undefined' ? initialCatalogRequest : null;
+      const initialReq = window.nsInitialCatalogRequest || null;
       const response = await (requestId === 1 && initialReq ? initialReq : window.consultarPanel({ tipo: 'catalogo' }));
       if (requestId !== lastRequest) return;
+      persistCatalogCache(response);
       displayCatalog(response);
     } catch {
-      if (requestId !== lastRequest) return;
-      renderedCards = [];
+      if (requestId !== lastRequest || allCards.length) return;
+      allCards = [];
+      filteredCards = [];
       if (catalogSearchWrap) catalogSearchWrap.hidden = true;
+      if (catalog3dShell) catalog3dShell.hidden = true;
       catalogGrid.replaceChildren();
       catalogGrid.removeAttribute('aria-busy');
       catalogStatus.hidden = false;
@@ -372,6 +680,7 @@
     }
   }
 
+  updateViewButtons();
   catalogRetry?.addEventListener('click', loadCatalog);
   window.addEventListener('pageshow', event => { if (event.persisted) loadCatalog(); });
   loadCatalog();

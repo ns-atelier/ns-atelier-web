@@ -545,7 +545,7 @@
 
   // Animaciones editoriales escalonadas al hacer scroll
   const reveals = document.querySelectorAll('.reveal');
-  document.querySelectorAll('.features-grid, .video3d-examples').forEach(group => {
+  document.querySelectorAll('.features-grid, .video3d-examples, .how-steps').forEach(group => {
     group.querySelectorAll(':scope > .reveal').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', Math.min(index, 5) * 55 + 'ms');
     });
@@ -565,5 +565,80 @@
     });
   } else {
     reveals.forEach(r => r.classList.add('visible'));
+  }
+
+  // Perspectiva 3D sutil en el visor principal de escritorio (clamped +/-5 deg)
+  const phoneStage = document.querySelector('.phone-stage');
+  const phoneFrame = phoneStage?.querySelector('.phone-frame');
+  if (phoneStage && phoneFrame && window.matchMedia('(pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let tiltRaf = 0;
+    let nextRx = 0;
+    let nextRy = 0;
+    const applyTilt = () => {
+      tiltRaf = 0;
+      phoneFrame.style.setProperty('--phone-rx', nextRx.toFixed(2) + 'deg');
+      phoneFrame.style.setProperty('--phone-ry', nextRy.toFixed(2) + 'deg');
+    };
+    phoneStage.addEventListener('pointermove', ev => {
+      const rect = phoneStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
+      nextRx = -ny * 4.5;
+      nextRy = nx * 5;
+      if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
+    }, { passive: true });
+    phoneStage.addEventListener('pointerleave', () => {
+      nextRx = 0;
+      nextRy = 0;
+      if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTilt);
+    });
+  }
+
+  // Precarga silenciosa del catálogo para carga instantánea al abrirlo
+  const CATALOG_CACHE_KEY = 'ns-atelier-catalog-swr-v1';
+  const CATALOG_PREWARM_MS = 5 * 60 * 1000;
+  let catalogPrewarmed = false;
+  function prewarmCatalog(prefetchCovers) {
+    if (catalogPrewarmed || typeof window.consultarPanel !== 'function') return;
+    catalogPrewarmed = true;
+    try {
+      const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.ts === 'number' && (Date.now() - parsed.ts) < CATALOG_PREWARM_MS &&
+            parsed.data?.ok === true && Array.isArray(parsed.data.items) && parsed.data.items.length) {
+          if (prefetchCovers) prefetchTopCatalogCovers(parsed.data.items);
+          return;
+        }
+      }
+    } catch { /* Almacenamiento local opcional. */ }
+    window.consultarPanel({ tipo: 'catalogo' }).then(res => {
+      if (!res?.ok || !Array.isArray(res.items) || !res.items.length) return;
+      try {
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: res }));
+      } catch { /* Sin espacio disponible. */ }
+      if (prefetchCovers) prefetchTopCatalogCovers(res.items);
+    }).catch(() => {});
+  }
+  function prefetchTopCatalogCovers(items) {
+    if (typeof window.nsAssetUrl !== 'function') return;
+    items.slice(0, 3).forEach(item => {
+      const src = window.nsAssetUrl(item?.imagen || '');
+      if (!src || !/^https?:\/\/|^\//i.test(src)) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }
+  document.querySelectorAll('a[href*="catalogo.html"]').forEach(link => {
+    link.addEventListener('pointerenter', () => prewarmCatalog(true), { once: true, passive: true });
+    link.addEventListener('focus', () => prewarmCatalog(true), { once: true, passive: true });
+  });
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => prewarmCatalog(false), { timeout: 2200 });
+  } else {
+    setTimeout(() => prewarmCatalog(false), 1600);
   }
 })();

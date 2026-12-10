@@ -30,6 +30,7 @@ window.nsSiteUrl = (() => {
     // Permitir URLs antiguas que incluyen explícitamente el nombre del repo.
     const repo = base.pathname.split('/').filter(Boolean).pop();
     if (repo && pathName.startsWith(repo + '/')) pathName = pathName.slice(repo.length + 1);
+    else if (pathName.startsWith('ns-atelier-web/')) pathName = pathName.slice('ns-atelier-web/'.length);
     if (!/^(?:assets|images|inv|demos|i|catalogo(?:\.html)?|condiciones\.html)(?:\/|$)/i.test(pathName)) return value;
     try {
       return new URL(pathName, base).href;

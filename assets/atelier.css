@@ -1924,3 +1924,442 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   .atelier-site .quote-more summary,.atelier-site .quote-form > .quote-section:first-of-type { grid-column:1/-1; }
 }
 .phone-demo span { position:absolute; inset:auto 5% 6% auto; padding:4px 6px; border-radius:6px; background:#41192e; color:white; font:600 clamp(.63rem,1vw,.8rem) var(--sans); }
+
+/* =====================================================================
+   Refinamiento editorial web principal, pasos claros y Catálogo 3D
+   ===================================================================== */
+.atelier-site .hero-highlights {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.atelier-site .hero-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(148, 101, 52, .22);
+  box-shadow: 0 4px 14px rgba(56, 23, 37, .04);
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.atelier-site .hero-highlights li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  background: var(--gold);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+.atelier-site .how-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.atelier-site .how-step {
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid rgba(148, 101, 52, .20);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 26px rgba(56, 23, 37, .05);
+  transition: transform .32s var(--ease-luxury), border-color .28s ease, box-shadow .32s ease;
+}
+.atelier-site .how-step span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(79, 28, 50, .09);
+  color: var(--burgundy);
+  font: 700 .76rem var(--sans);
+  letter-spacing: .06em;
+}
+.atelier-site .how-step strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--burgundy);
+  margin-bottom: 4px;
+}
+.atelier-site .how-step small {
+  display: block;
+  font-size: .84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .atelier-site .phone-stage {
+    perspective: 1200px;
+  }
+  .atelier-site .phone-frame {
+    transform: rotateX(var(--phone-rx, 0deg)) rotateY(var(--phone-ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), filter .32s ease;
+    will-change: transform;
+  }
+  .atelier-site .how-step:hover {
+    transform: translateY(-2px);
+    border-color: rgba(148, 101, 52, .42);
+    box-shadow: 0 14px 30px rgba(56, 23, 37, .09);
+  }
+}
+
+/* Barra superior y selector de vista 3D / filtros */
+.atelier-site .catalog-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin: 0 auto 26px;
+  max-width: 980px;
+}
+.atelier-site .catalog-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.atelier-site .catalog-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(148, 101, 52, .24);
+  box-shadow: 0 6px 18px rgba(56, 23, 37, .05);
+}
+.atelier-site .catalog-view-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 600 .85rem var(--sans);
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .24s ease, color .24s ease, box-shadow .24s ease;
+}
+.atelier-site #catalogGrid.catalog-grid[hidden] {
+  display: none !important;
+}
+.atelier-site .catalog-view-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--burgundy), #6b2644);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(79, 28, 50, .24);
+}
+.atelier-site .catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.atelier-site .catalog-filters[hidden] { display: none; }
+.atelier-site .catalog-filter-pill {
+  border: 1px solid rgba(148, 101, 52, .24);
+  background: rgba(255, 255, 255, .86);
+  color: var(--ink);
+  font: 600 .82rem var(--sans);
+  min-height: 36px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease;
+}
+.atelier-site .catalog-filter-pill:hover {
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+}
+.atelier-site .catalog-filter-pill[aria-pressed="true"] {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(79, 28, 50, .18);
+}
+
+/* Carrusel Coverflow 3D interactivo */
+.atelier-site .catalog-3d-shell[hidden] { display: none; }
+.atelier-site .catalog-3d-shell {
+  position: relative;
+  margin: 4px auto 12px;
+  width: 100%;
+}
+.atelier-site .catalog-3d-stage {
+  position: relative;
+  height: clamp(505px, 60vw, 595px);
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  outline: none;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 44%, rgba(227, 191, 145, .16), rgba(251, 248, 243, 0) 70%);
+}
+.atelier-site .catalog-3d-stage:focus-visible {
+  box-shadow: 0 0 0 3px rgba(148, 101, 52, .35);
+}
+.atelier-site .catalog-3d-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.atelier-site .catalog-3d-track .design-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(328px, 78vw);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--surface, #fff);
+  border: 1px solid rgba(148, 101, 52, .22);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(45, 16, 29, .14);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: transform .56s cubic-bezier(.22, 1, .36, 1), opacity .42s ease, box-shadow .42s ease, border-color .28s ease;
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="0"] {
+  transform: translate3d(-50%, -50%, 0) perspective(1350px) scale(1);
+  opacity: 1;
+  z-index: 20;
+  border-color: rgba(148, 101, 52, .46);
+  box-shadow: 0 28px 64px rgba(45, 16, 29, .22), 0 0 0 1px rgba(227, 191, 145, .36);
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="1"] {
+  transform: translate3d(calc(-50% + clamp(150px, 21vw, 255px)), -50%, 0) perspective(1350px) rotateY(-24deg) scale(.86);
+  opacity: .92;
+  z-index: 15;
+  cursor: pointer;
+  filter: brightness(.97);
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="-1"] {
+  transform: translate3d(calc(-50% - clamp(150px, 21vw, 255px)), -50%, 0) perspective(1350px) rotateY(24deg) scale(.86);
+  opacity: .92;
+  z-index: 15;
+  cursor: pointer;
+  filter: brightness(.97);
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="2"] {
+  transform: translate3d(calc(-50% + clamp(255px, 37vw, 445px)), -50%, 0) perspective(1350px) rotateY(-36deg) scale(.72);
+  opacity: .56;
+  z-index: 10;
+  cursor: pointer;
+  filter: brightness(.92);
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="-2"] {
+  transform: translate3d(calc(-50% - clamp(255px, 37vw, 445px)), -50%, 0) perspective(1350px) rotateY(36deg) scale(.72);
+  opacity: .56;
+  z-index: 10;
+  cursor: pointer;
+  filter: brightness(.92);
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="far-pos"] {
+  transform: translate3d(calc(-50% + clamp(320px, 44vw, 540px)), -50%, 0) perspective(1350px) rotateY(-42deg) scale(.56);
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+}
+.atelier-site .catalog-3d-track .design-card[data-offset="far-neg"] {
+  transform: translate3d(calc(-50% - clamp(320px, 44vw, 540px)), -50%, 0) perspective(1350px) rotateY(42deg) scale(.56);
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+}
+.atelier-site .catalog-3d-track .design-media {
+  position: relative;
+  aspect-ratio: 4 / 4.45;
+  background: #f4ece3;
+  overflow: hidden;
+}
+.atelier-site .catalog-3d-track .design-media-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.atelier-site .catalog-3d-track .design-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .atelier-site .catalog-3d-track .design-card[data-offset="0"]:hover .design-media img {
+    transform: scale(1.03);
+  }
+}
+.atelier-site .catalog-3d-track .design-card:not([data-offset="0"]) .design-actions a {
+  pointer-events: none;
+}
+.atelier-site .catalog-3d-track .design-body {
+  padding: 15px 17px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.atelier-site .catalog-3d-track .design-body h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.18rem, 2vw, 1.44rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--burgundy);
+}
+.atelier-site .catalog-3d-track .design-body > p:not(.design-price) {
+  margin: 0;
+  font-size: .83rem;
+  line-height: 1.44;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.atelier-site .catalog-3d-track .design-price {
+  margin: 0;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.atelier-site .catalog-3d-track .design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.atelier-site .catalog-3d-track .design-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: .8rem;
+  justify-content: center;
+}
+
+.atelier-site .catalog-3d-nav {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 101, 52, .32);
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(8px);
+  color: var(--burgundy);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(45, 16, 29, .14);
+  transition: transform .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
+}
+.atelier-site .catalog-3d-nav svg { width: 20px; height: 20px; }
+.atelier-site .catalog-3d-nav.prev { left: max(8px, 1.5vw); }
+.atelier-site .catalog-3d-nav.next { right: max(8px, 1.5vw); }
+.atelier-site .catalog-3d-nav[disabled] { opacity: .35; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .atelier-site .catalog-3d-nav:hover {
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    color: #fff;
+    transform: translateY(-50%) scale(1.06);
+  }
+}
+
+.atelier-site .catalog-3d-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.atelier-site .catalog-3d-active {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.atelier-site .catalog-3d-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.atelier-site .catalog-3d-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(79, 28, 50, .20);
+  cursor: pointer;
+  transition: width .28s cubic-bezier(.22, 1, .36, 1), background .22s ease;
+}
+.atelier-site .catalog-3d-dot[aria-selected="true"] {
+  width: 28px;
+  background: linear-gradient(90deg, var(--burgundy), var(--gold));
+}
+
+@media (max-width: 760px) {
+  .atelier-site .how-steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .atelier-site .catalog-toolbar-top {
+    justify-content: center;
+  }
+  .atelier-site .catalog-3d-stage {
+    height: clamp(475px, 126vw, 545px);
+  }
+  .atelier-site .catalog-3d-track .design-card {
+    width: min(292px, 78vw);
+  }
+  .atelier-site .catalog-3d-track .design-media {
+    aspect-ratio: 4 / 4.15;
+  }
+  .atelier-site .catalog-3d-track .design-body {
+    padding: 12px 13px 14px;
+    gap: 6px;
+  }
+  .atelier-site .catalog-3d-track .design-actions .btn {
+    font-size: .78rem;
+    padding: 8px 10px;
+  }
+  .atelier-site .catalog-3d-nav {
+    width: 40px;
+    height: 40px;
+    top: 37%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-site .catalog-3d-track .design-card {
+    transition: opacity .15s ease;
+  }
+}
