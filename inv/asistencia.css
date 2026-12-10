@@ -59,3 +59,25 @@
 @media (prefers-reduced-motion: reduce) {
   .attendance-dialog[open], .attendance-dialog::backdrop { animation: none; }
 }
+.attendance-dialog .attendance-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .7rem;
+  padding: .65rem .65rem 0;
+}
+.attendance-dialog .attendance-close { margin: 0; }
+.attendance-dialog .attendance-reload {
+  border: 0;
+  padding: .5rem .45rem;
+  min-height: 2.75rem;
+  background: transparent;
+  color: #67142f;
+  font: 600 .82rem system-ui, sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.attendance-dialog .attendance-reload:focus-visible {
+  outline: 2px solid #67142f;
+  outline-offset: 2px;
+}

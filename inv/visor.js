@@ -2145,7 +2145,19 @@
       frame.title = 'Formulario de confirmación de asistencia';
       frame.referrerPolicy = 'no-referrer';
       frame.className = 'attendance-frame';
-      dialog.append(close,frame);
+      const actions = document.createElement('div');
+      actions.className = 'attendance-actions';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'attendance-reload';
+      retry.textContent = 'Recargar formulario';
+      retry.addEventListener('click', () => {
+        const refreshed = new URL(url);
+        refreshed.searchParams.set('_', Date.now().toString(36));
+        frame.src = refreshed.href;
+      });
+      actions.append(retry, close);
+      dialog.append(actions,frame);
       document.body.append(dialog);
 
       function openForm() {
