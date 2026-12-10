@@ -318,8 +318,13 @@
     existing.draggable = false;
     const slides = [existing];
     [['foto3','galeria-playa.webp','Paseo al atardecer junto al mar'],
-     ['foto4','galeria-acantilado.webp','Abrazados junto al acantilado']].forEach(([field, file, alt]) => {
-      const fallback = showDemoPhotos ? window.nsSiteUrl('inv/assets/peonia/' + file) : '';
+     ['foto4','galeria-acantilado.webp','Abrazados junto al acantilado'],
+     ['foto5',null,'Foto 4 de la pareja'],
+     ['foto6',null,'Foto 5 de la pareja'],
+     ['foto7',null,'Foto 6 de la pareja'],
+     ['foto8',null,'Foto 7 de la pareja'],
+     ['foto9',null,'Foto 8 de la pareja']].forEach(([field, file, alt]) => {
+      const fallback = showDemoPhotos && file ? window.nsSiteUrl('inv/assets/peonia/' + file) : '';
       const source = validMedia(media[field]) || fallback;
       if (!source) return;
       const photo = document.createElement('img');
@@ -365,7 +370,8 @@
       available = slides.filter(photo => !photo.hidden && photo.style.display !== 'none' && !photo.dataset.rvGalleryError);
       controls.hidden = available.length < 2;
       track.hidden = available.length === 0;
-      cover?.classList.toggle('rv-overlay-hidden', !available.includes(existing));
+      cover?.classList.toggle('rv-overlay-hidden', available.length === 0);
+      if (cover) cover.style.translate = track.scrollLeft + 'px 0';
       if (available.length === 0) return;
       active = available.reduce((nearest, photo, index) =>
         Math.abs(photo.offsetLeft - track.scrollLeft) < Math.abs(available[nearest].offsetLeft - track.scrollLeft)
@@ -464,7 +470,32 @@
       n.append(amp, document.createTextNode(n2));
     }
     text(q('.hero-subtitle'), data.tipo || 'Wedding Day');
-    text(q('.hero-date'), data.fechaCorta || readableDate(data.fecha));
+    const weddingDate = q('.hero-date');
+    text(weddingDate, data.fechaCorta || readableDate(data.fecha));
+    const day = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(data.fecha || '')?.[1];
+    if (weddingDate && day) {
+      const start = new Date(day + 'T00:00:00Z');
+      if (Number.isFinite(+start) && start.toISOString().slice(0,10) === day) {
+        const end = new Date(+start + 86400000).toISOString().slice(0,10);
+        const calendar = new URL('https://calendar.google.com/calendar/render');
+        calendar.search = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: (data.tipo || 'Boda') + ' · ' + [n1,n2].filter(Boolean).join(' y '),
+          dates: [day,end].map(value => value.replace(/-/g,'')).join('/'),
+          location: [data.lugar,data.direccion].filter(Boolean).join(', ')
+        });
+        const action = document.createElement('a');
+        action.className = 'rv-calendar-link';
+        action.href = calendar.href;
+        action.target = '_blank';
+        action.rel = 'noopener noreferrer';
+        const label = document.createElement('span');
+        label.className = 'rv-calendar-label';
+        label.textContent = 'Agregar a Google Calendar';
+        action.append(...weddingDate.childNodes, label);
+        weddingDate.replaceChildren(action);
+      }
+    }
     text(q('.footer-names'), n1 + (n2 ? ' y ' + n2 : ''));
     const welcome = q('[data-rv-welcome]');
     text(welcome?.querySelector('h2'), tx.tituloBienvenida);
