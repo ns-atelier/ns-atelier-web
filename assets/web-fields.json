@@ -397,7 +397,7 @@
     "kind": "video",
     "mode": "video",
     "selector": "#video3d > div > div:nth-of-type(1) > figure > video",
-    "default": "/inv/assets/uploads/sitio-web/20261201-220752-fc680299-video-de-edicion.mp4"
+    "default": "/inv/assets/uploads/sitio-web/20261210-203313-d42d16a1-nys-video-optimizado.mp4"
   },
   {
     "id": "inicio.videoPortada",
