@@ -79,7 +79,7 @@
       const shortEvent = /^#(?:([a-z0-9]+(?:-[a-z0-9]+)*)[.])?e[.]([A-Za-z0-9_-]{16})$/.exec(location.hash);
       if (shortEvent) return {tipo:'evento', ea:shortEvent[2], s:shortEvent[1] || ''};
       const shortGuest = /^#([A-Za-z0-9_-]{16})$/.exec(location.hash);
-      if (shortGuest) return {tipo:'evento', individual:'1', c:shortGuest[1]};
+      if (shortGuest) return {tipo:'evento', individual:'1', ga:shortGuest[1]};
       const compact = /^#([a-z0-9]+(?:-[a-z0-9]+)*)[.]([A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{22})$/.exec(location.hash);
       if (compact) return {tipo:'evento', individual:'1', a:compact[2], s:compact[1]};
       if (location.hash && !sp.has('t') && !sp.has('token') && !sp.has('demo') && !sp.has('para')) {
@@ -1935,7 +1935,7 @@
 
     async function loadInvitation(query) {
       if (!query) return FALLBACK_SAMPLE;
-      if (query.individual && !query.g && !query.a && !query.c) return {ok:false,error:'El enlace individual está incompleto.'};
+      if (query.individual && !query.g && !query.a && !query.ga) return {ok:false,error:'El enlace individual está incompleto.'};
       if (query.tipo !== 'plantilla') return window.consultarPanel(query);
       if (!query.id) throw Error('Esta demostración no está disponible.');
       async function fetchDemo(id, route) {
