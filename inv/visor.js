@@ -76,15 +76,18 @@
     const DEMO_ALIASES = DEMO_REGISTRY.aliases;
     function getQuery() {
       const sp = new URLSearchParams(location.search);
-      const compact = /^#(?:[a-z0-9]+(?:-[a-z0-9]+)*)[.]([A-Za-z0-9_-]{22})$/.exec(location.hash);
-      if (compact) return {tipo:'evento', individual:'1', a:compact[1]};
+      const compact = /^#([a-z0-9]+(?:-[a-z0-9]+)*)[.]([A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{22})$/.exec(location.hash);
+      if (compact) return {tipo:'evento', individual:'1', a:compact[2], s:compact[1]};
+      if (location.hash && !sp.has('t') && !sp.has('token') && !sp.has('demo') && !sp.has('para')) {
+        return {tipo:'evento', individual:'1'};
+      }
       if (sp.has('para')) {
         const code = location.hash.slice(1);
         if (!/^[A-Za-z0-9_-]{43}$/.test(code)) return {tipo:'evento', individual:'1'};
         try {
           const bytes = atob(code.replace(/-/g,'+').replace(/_/g,'/') + '=');
           const clave = Array.from(bytes, byte => byte.charCodeAt(0).toString(16).padStart(2,'0')).join('');
-          return {tipo:'evento', individual:'1', g:clave};
+          return {tipo:'evento', individual:'1', g:clave, s:sp.get('para') || ''};
         } catch (_) {
           return {tipo:'evento', individual:'1'};
         }
@@ -2191,6 +2194,18 @@
       }
     }
 
+    if (!editingView) {
+      const params = new URLSearchParams(location.search);
+      const usaFragmento = params.has('para') || !(params.has('t') || params.has('token') || params.has('demo'));
+      if (usaFragmento) {
+        window.addEventListener('hashchange', () => {
+          const loading = $('loading');
+          loading.hidden = false;
+          loading.style.display = '';
+          location.reload();
+        });
+      }
+    }
     (async () => {
       if(editingView){
         window.addEventListener('message',async function init(e){
