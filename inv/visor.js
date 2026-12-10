@@ -1293,7 +1293,7 @@
               if (hidden) el.removeAttribute('poster'); else el.poster = url;
             });
           }
-          if (el.matches('a[href]') && !el.hasAttribute('data-ele-calendar')) {
+          if (el.matches('a[href]') && !el.closest('[data-invitation-calendar]')) {
             add('link', 'link', el.getAttribute('href'), (url, hidden) => {
               if (hidden) el.style.setProperty('display', 'none', 'important'); else el.href = url;
             });
@@ -1327,6 +1327,7 @@
       const combined = new Map();
       const candidates = root.querySelectorAll('p,h1,h2,h3');
       for (const el of candidates) {
+        if (!root.hasAttribute('data-invitation-calendar') && el.closest('[data-invitation-calendar]')) continue;
         const children = [...el.children];
         if (!children.length || !children.every(child=>child.matches('br,span,strong,em,b,i') && !child.children.length)) continue;
         const parts = [el,...children].flatMap(node=>entries.get(node) || [])
@@ -1679,6 +1680,57 @@
       apply(hidden);
       return {key,group,hidden,apply,wrapper};
     }
+    function mountInvitationCalendar(data) {
+      const root = $('root');
+      const legacy = [...root.querySelectorAll('a[href*="calendar.google.com/calendar/"],a[data-ele-calendar]')];
+      const first = legacy[0];
+      const date = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(String(data.fecha || '').trim())?.[1];
+      const start = date && new Date(date + 'T00:00:00Z');
+      const validDate = start && Number.isFinite(+start) && start.toISOString().slice(0,10) === date;
+      const editable = canEditPreview();
+
+      for (const link of legacy) {
+        if (link === first && (validDate || editable)) continue;
+        if (link.matches('.rv-calendar-link')) {
+          link.querySelector('.rv-calendar-label')?.remove();
+          link.replaceWith(...link.childNodes);
+        } else link.remove();
+      }
+      if (!validDate && !editable) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.dataset.invitationCalendar = '';
+      const link = first || document.createElement('a');
+      if (first) first.before(wrapper);
+      else {
+        const cover = root.querySelector('section:not([hidden])');
+        if (cover) cover.after(wrapper);
+        else (root.querySelector('main') || root).append(wrapper);
+        link.className = 'invitation-calendar-button';
+        const label = document.createElement('span');
+        label.textContent = 'Agendar';
+        link.append(label);
+      }
+      wrapper.append(link);
+      link.removeAttribute('aria-label');
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.href = '#';
+      if (!validDate) return;
+      const format = day => day.replace(/-/g,'');
+      const end = new Date(+start + 86400000).toISOString().slice(0,10);
+      const url = new URL('https://calendar.google.com/calendar/render');
+      const names = [data.nombre1,data.nombre2].filter(Boolean).join(' y ');
+      const title = [data.tipo || 'Celebración',names].filter(Boolean).join(' · ');
+      url.search = new URLSearchParams({
+        action:'TEMPLATE',
+        text:title,
+        dates:format(date) + '/' + format(end),
+        location:[data.lugar,data.direccion].filter(Boolean).join(', ')
+      });
+      link.href = url.href;
+    }
+
     function connectVisual(t,d,model) {
       const base=t.media?._layout || {}, custom=d.layout || {};
       const nacar = model === 'nacar';
@@ -1686,6 +1738,8 @@
       const richText = nacar || eleganza;
       if(!canEditPreview() && !(richText && editingView) && !Object.keys(base).length && !Object.keys(custom).length)return;
       const textItems = [];
+      const calendar = $('root').querySelector('[data-invitation-calendar]');
+      if (calendar) visualLayer(calendar,'invitation-calendar',base,custom,richText ? 'Agendar fecha' : '',textItems);
       visualLayer($('weiOverlay'),'cover',base,custom,richText ? 'Sobre' : '',textItems);
       const sections = [...$('root').querySelectorAll('section')];
       const sectionControls = [];
@@ -2091,6 +2145,7 @@
       }
       setupIntro(m, d.textos || {}, model === 'red-vibrante' && peoniaDemo);
       mostrarInvitacionES();
+      mountInvitationCalendar(d);
       connectVisual(t,d,model);
       const mode = demoId ? 'demo' : payload.tipo === 'evento' ? 'event' : 'template';
       const structure = editingView ? editableStructure(model,m._diseno,mode,!!safeUrl(m.sobre)) : undefined;
