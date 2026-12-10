@@ -629,6 +629,18 @@
 </style>
   <script src="idioma-es.js?v=atelier"></script>
   <link rel="stylesheet" href="asistencia.css?v=portal-reintento">
+  <style>
+    #root [data-invitation-calendar]:has(.invitation-calendar-button) { display:grid; place-items:center; padding:1.4rem 1rem; }
+    #root .invitation-calendar-button {
+      display:inline-flex; align-items:center; gap:.55em; padding:.62em 1.35em;
+      border:1px solid currentColor; border-radius:999px; color:var(--color-primary,var(--accent,#77543b));
+      background:#fffaf2; font:600 .95rem/1.25 Georgia,serif; text-decoration:none;
+      box-shadow:0 3px 14px #2f1c1418; transition:box-shadow .2s ease, background-color .2s ease;
+    }
+    #root .invitation-calendar-button::before { content:'✧'; }
+    #root .invitation-calendar-button:hover { background:#fff; box-shadow:0 5px 18px #2f1c142b; }
+    #root .invitation-calendar-button:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+  </style>
 </head>
 <body>
   <div id="loading" role="status">Preparando tu invitación…</div>
@@ -720,6 +732,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=canva-editor-1"></script>
+  <script src="visor.js?v=agendar-unico-1"></script>
 </body>
 </html>
