@@ -1266,11 +1266,11 @@ body.rv-mode { background:#66021f; }
   scroll-snap-stop: always;
   user-select: none;
 }
-.rv-root .rv-gallery .footer-photo-overlay { z-index: 1; }
+.rv-root .rv-gallery-frame > .footer-photo-overlay { z-index: 2; pointer-events: none; }
 .rv-root .rv-gallery[hidden],
 .rv-root .rv-gallery > [hidden],
 .rv-root .rv-gallery > [data-rv-gallery-error],
-.rv-root .rv-gallery .rv-overlay-hidden,
+.rv-root .rv-gallery-frame > .rv-overlay-hidden,
 .rv-root .rv-gallery-controls[hidden] { display: none !important; }
 
 .rv-root .rv-gallery-controls {
@@ -1435,7 +1435,21 @@ body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: p
 }
 
 /* La misma capa carmesí queda encima de cada foto del carrusel. */
-.rv-root .rv-gallery > .footer-photo-overlay {
+.rv-root .rv-gallery-frame {
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: 440px;
+  margin-inline: auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.rv-root .rv-gallery-frame > .rv-gallery { width: 100%; }
+.rv-calligraphy .rv-root .rv-gallery-frame {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: start;
+}
+.rv-root .rv-gallery-frame > .footer-photo-overlay {
   inset: 0 auto 0 0;
   width: 100%;
   height: 100%;
