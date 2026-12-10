@@ -196,6 +196,27 @@
 
   if (videoHistorias) {
     const videoFrame = videoHistorias.closest('.video3d-figure');
+    const videoDuration = videoFrame?.querySelector('[data-video-duration]');
+    if (videoDuration) {
+      const updateDuration = () => {
+        const seconds = Math.round(videoHistorias.duration);
+        const valid = Number.isFinite(seconds) && seconds > 0 && !videoHistorias.error;
+        videoDuration.hidden = !valid;
+        if (!valid) {
+          videoDuration.removeAttribute('datetime');
+          videoDuration.textContent = '';
+          return;
+        }
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        videoDuration.dateTime = 'PT' + minutes + 'M' + remainder + 'S';
+        videoDuration.textContent = minutes + ':' + String(remainder).padStart(2, '0');
+      };
+      for (const event of ['loadedmetadata', 'durationchange', 'emptied', 'error']) {
+        videoHistorias.addEventListener(event, updateDuration);
+      }
+      updateDuration();
+    }
     videoHistorias.addEventListener('contextmenu', event => event.preventDefault());
     // Mantener el tamaño de la muestra y adaptar el marco a los videos del panel.
     videoHistorias.addEventListener('loadedmetadata', () => {
