@@ -2134,18 +2134,17 @@
 
       const dialog = document.createElement('dialog');
       dialog.setAttribute('aria-label', 'Confirma tu asistencia');
-      Object.assign(dialog.style, {
-        width: 'min(520px, 95vw)', height: 'min(660px, 88dvh)', padding: '12px',
-        border: '0', borderRadius: '16px', background: '#faf5ee'
-      });
+      dialog.className = 'attendance-dialog';
       const close = document.createElement('button');
       close.type = 'button';
-      close.textContent = 'Cerrar';
+      close.className = 'attendance-close';
+      close.setAttribute('aria-label', 'Cerrar');
+      close.textContent = '×';
       close.addEventListener('click', () => dialog.close());
       const frame = document.createElement('iframe');
       frame.title = 'Formulario de confirmación de asistencia';
       frame.referrerPolicy = 'no-referrer';
-      Object.assign(frame.style, {width:'100%',height:'calc(100% - 36px)',border:'0',display:'block'});
+      frame.className = 'attendance-frame';
       dialog.append(close,frame);
       document.body.append(dialog);
 
