@@ -111,6 +111,15 @@ window.consultarPanel = (() => {
   }
 
   return async function consultarPanel(query) {
+    if (query.tipo === 'evento') {
+      try {
+        const response = await requestPublicPanel(query, 22000);
+        if (response?.error !== 'No se pudo obtener la información') return response;
+      } catch (_) {
+        // Algunas redes bloquean la lectura JSON entre orígenes.
+      }
+      return requestPanel(query, 25000);
+    }
     const catalog = query.tipo === 'catalogo';
     const demo = query.tipo === 'plantilla';
     const retry = catalog || demo;

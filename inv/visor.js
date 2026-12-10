@@ -76,6 +76,17 @@
     const DEMO_ALIASES = DEMO_REGISTRY.aliases;
     function getQuery() {
       const sp = new URLSearchParams(location.search);
+      if (sp.has('para')) {
+        const code = location.hash.slice(1);
+        if (!/^[A-Za-z0-9_-]{43}$/.test(code)) return {tipo:'evento', individual:'1'};
+        try {
+          const bytes = atob(code.replace(/-/g,'+').replace(/_/g,'/') + '=');
+          const clave = Array.from(bytes, byte => byte.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+          return {tipo:'evento', individual:'1', g:clave};
+        } catch (_) {
+          return {tipo:'evento', individual:'1'};
+        }
+      }
       const t = sp.get('t') || sp.get('token');
       if (t) return { tipo: 'evento', token: t, g: sp.get('g') || '', nocache: sp.get('v') ? '1' : '' };
       const demo = sp.get('demo');
@@ -112,8 +123,15 @@
       if (location.search !== search) history.replaceState(history.state,'',location.pathname + search + location.hash);
     }
 
-    function showError(msg) {
+    function showError(msg, retry) {
       $('loading').innerHTML = `<div class="errBox"><h2>Invitación no disponible</h2><p>${esc(msg)}</p><a href="../">Volver a N&amp;S ATELIER</a></div>`;
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Reintentar';
+        button.addEventListener('click', () => location.reload());
+        $('loading').querySelector('.errBox').append(button);
+      }
     }
 
     function setupIntro(media, textos, peoniaDemo) {
@@ -1908,6 +1926,7 @@
 
     async function loadInvitation(query) {
       if (!query) return FALLBACK_SAMPLE;
+      if (query.individual && !query.g) return {ok:false,error:'El enlace individual está incompleto.'};
       if (query.tipo !== 'plantilla') return window.consultarPanel(query);
       if (!query.id) throw Error('Esta demostración no está disponible.');
       async function fetchDemo(id, route) {
@@ -2194,6 +2213,6 @@
         await renderAll(data);
         if (q?.tipo === 'evento') mountAttendance(data.confirmacion);
       } catch (err) {
-        showError(err.message + (q?.tipo === 'evento' ? ' Verifica que la invitación esté en estado "Publicada".' : ''));
+        showError(err.message, q?.tipo === 'evento');
       }
     })();
