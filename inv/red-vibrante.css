@@ -1433,3 +1433,26 @@ body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: p
   28% { opacity: 1; }
   100% { transform: translate(var(--heart-x), var(--heart-y)) scale(1.15); opacity: 0; }
 }
+
+/* La misma capa carmesí queda encima de cada foto del carrusel. */
+.rv-root .rv-gallery > .footer-photo-overlay {
+  inset: 0 auto 0 0;
+  width: 100%;
+  height: 100%;
+}
+.rv-root .rv-calendar-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  padding: .6rem 1.25rem;
+  border: 1px solid #e4c4909c;
+  border-radius: 999px;
+  color: #fff4dc;
+  background: #4a071bbf;
+  box-shadow: 0 5px 18px #2c001a57;
+  text-decoration: none;
+}
+.rv-root .rv-calendar-link:hover { background: #6c1230; }
+.rv-root .rv-calendar-link:focus-visible { outline: 2px solid #ffe4a9; outline-offset: 4px; }
+.rv-root .rv-calendar-label { font: 600 .69rem/1.2 system-ui, sans-serif; letter-spacing: .055em; }
