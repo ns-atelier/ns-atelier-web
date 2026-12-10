@@ -1034,6 +1034,7 @@
         ['ramaDer','.hero-flowers .fl-7'],['flores','.hero-flowers .fl-4'],
         ['fotoCierre','.footer-photo-wrap > img:first-child'],
         ['foto3','[data-rv-gallery-photo="foto3"]'],['foto4','[data-rv-gallery-photo="foto4"]'],
+        ['foto5','[data-rv-gallery-photo="foto5"]'],['foto6','[data-rv-gallery-photo="foto6"]'],['foto7','[data-rv-gallery-photo="foto7"]'],['foto8','[data-rv-gallery-photo="foto8"]'],['foto9','[data-rv-gallery-photo="foto9"]'],
         ['foto1','.dress-row img.tilt-right'],['foto2','.dress-row img.tilt-left']
       ],
       theatre:[
@@ -1050,7 +1051,7 @@
       ]
     };
     const mediaFields = ['videoHero','caligrafia','lugar','flores','ramaIzq','ramaDer','rosaLinea','videoPetalos',
-      'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','foto1','foto2','foto3','foto4'];
+      'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
       ['.sg-sched-bg1 img','Fondo superior del programa'], ['.sg-sched-bg2 img','Fondo inferior del programa'],
       ['.sg-loc-decor','Adorno de la ubicación'], ['.sg-map-border','Marco del mapa'],
@@ -1108,7 +1109,7 @@
         'fondo texto acento boton', 'flores ramaIzq ramaDer lugar sello fotoCierre coronaFinal foto1 foto2 foto3'],
       'red-vibrante': [common + ' tipo mensaje cronograma vestimenta rsvpLimite despedida',
         'tx_tituloCuenta tx_tituloPrograma tx_tituloUbicacion tx_tituloVestimenta tx_tituloRsvp tx_textoRsvp tx_clicAbrir tx_tituloBienvenida tx_tituloCaballeros tx_textoCaballeros tx_tituloDamas tx_textoDamas tx_tituloDetalles tx_textoDetalles tx_regalosDetalles',
-        'fuente fondo texto vestColor1 vestColor2 vestColor3 vestColor4', 'videoHero flores ramaIzq ramaDer lugar fotoCierre foto1 foto2 foto3 foto4 rosaLinea'],
+        'fuente fondo texto vestColor1 vestColor2 vestColor3 vestColor4', 'videoHero flores ramaIzq ramaDer lugar fotoCierre foto1 foto2 foto3 foto4 foto5 foto6 foto7 foto8 foto9 rosaLinea'],
       nacar: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', 'tx_tituloRegalos',
         'fondo texto', 'flores lugar fotoCierre sello foto1 foto2'],
       eleganza: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', '',
@@ -1595,6 +1596,10 @@
         visualLayer(sec,sectionKey,base,custom,group,textItems);
         if (nacar) nacarSections.push(nacarSectionControl(group,sec,index,base,custom));
       });
+      if (model === 'red-vibrante') {
+        const footer = $('root').querySelector('.rv-root .footer-section');
+        if (footer) visualLayer(footer,'peonia-footer',base,custom);
+      }
       if (nacar) {
         const footer = $('root').querySelector('.nacar-root footer');
         const gifts = $('registry-modal');
@@ -1739,7 +1744,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=confirmacion-peonia','red-vibrante.js?v=rsvp-metodo'],
+      'red-vibrante': ['red-vibrante.css?v=galeria-calendario','red-vibrante.js?v=galeria-calendario'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],
