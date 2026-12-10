@@ -1744,7 +1744,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=galeria-calendario','red-vibrante.js?v=galeria-calendario'],
+      'red-vibrante': ['red-vibrante.css?v=galeria-agendar','red-vibrante.js?v=galeria-agendar'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-inmersivo','eleganza-original.js','eleganza.js?v=jardin-inmersivo'],
       odette: ['odette.css','odette.js'],
