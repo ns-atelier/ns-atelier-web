@@ -254,6 +254,13 @@
       const demoHref = 'inv/?demo=' + encodeURIComponent(rutaDemo);
       const primaryBtn = card.querySelector('.btn-primary');
       if (primaryBtn) primaryBtn.href = demoHref;
+      if (primaryBtn && [item.id,rutaDemo].some(id=>['odette','red-vibrante','peonia-carmesi'].includes(id))) {
+        const tryLink=document.createElement('a');
+        tryLink.href=demoHref+'&prueba=1';
+        tryLink.textContent='Probar con mis nombres';
+        tryLink.style.cssText='display:block;text-align:center;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:#651733;padding:8px 0';
+        primaryBtn.parentElement.before(tryLink);
+      }
 
       if (cover && image.parentElement) {
         const coverLink = document.createElement('a');

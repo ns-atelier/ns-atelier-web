@@ -1557,7 +1557,7 @@
         if (!canEditPreview()) continue;
         el.dataset.visualKey=key;
         visualNodes.set(key,{el, words, media, original, editable});
-        if (media) visualEdits[key] = patch;
+        visualEdits[key] = patch;
         if (media) el.style.pointerEvents='auto';
       }
       for (const link of nacarLinks) setTextVisibility(link);
@@ -1903,6 +1903,7 @@
         const odetteGroup = {'hero':'Portada','countdown':'Cuenta regresiva','when-where':'Ubicación','rsvp':'Confirmación','odette-gallery':'Galería'};
         const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') :
           odette ? (odetteGroup[sec.id] || (sec.matches('.odette-photo-frame') ? 'Galería' : sec.querySelector('h2')?.textContent.trim()) || 'Interior') : '';
+        if(canEditPreview())sec.dataset.atelierSection=group || 'Sección '+(index+1);
         visualLayer(sec,sectionKey,base,custom,group,textItems);
         if (sec !== $('root')) {
           const sectionLabel = group || sec.querySelector('h1,h2,h3')?.textContent.trim() || 'Sección ' + (index+1);
@@ -1974,6 +1975,9 @@
       if (!canEditPreview()) return sectionControls;
       const root=document.documentElement;
       root.classList.add('visual-editor');
+      if (/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(panelOrigin) || /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(panelOrigin) || panelOrigin==='https://script.google.com' || panelOrigin===location.origin) {
+        atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection);
+      }
       document.addEventListener('keydown', e=>{
         if ((!e.ctrlKey && !e.metaKey) || e.altKey || e.isComposing || e.defaultPrevented ||
             e.target.closest?.('input,textarea,select,[contenteditable]')) return;
@@ -2036,7 +2040,7 @@
         if (e.target.closest?.('[data-visual-key],img,a,video')) e.preventDefault();
       }, true);
       document.addEventListener('click',e=>{
-        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
+        if (e.target.closest('[data-nacar-text-control],[data-atelier-layers],.rv-gallery-controls')) return;
         const node=resolveVisualTarget(e.target);
         if(e.target.isContentEditable)return;
         e.preventDefault();e.stopImmediatePropagation();
@@ -2053,7 +2057,7 @@
       });
       document.addEventListener('pointerdown',e=>{
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
+        if (e.target.closest('[data-nacar-text-control],[data-atelier-layers],.rv-gallery-controls')) return;
         const node=resolveVisualTarget(e.target);
         if (!node || node.isContentEditable) return;
         if (node.matches('img,a,video') || !visualNodes.get(node.dataset.visualKey)?.editable) e.preventDefault();
@@ -2677,9 +2681,109 @@
           data.demoId ||= q.id;
           void updateDemoAddress(data);
         }
+        const trial=q?.tipo==='plantilla' && data.tipo==='plantilla' && window===parent &&
+          new URLSearchParams(location.search).get('prueba')==='1' &&
+          ['red-vibrante','peonia-carmesi','odette'].some(id=>[data.demoId,data.plantilla?.estilo,data.plantilla?.id].includes(id));
+        const applyPhoto=trial ? await atelierTrial(data) : null;
         await renderAll(data);
+        applyPhoto?.();
         if (q?.tipo === 'evento') mountAttendance(data.confirmacion);
       } catch (err) {
         showError(err.message, q?.tipo === 'evento');
       }
     })();
+
+function atelierTrial(data) {
+  const model = data.plantilla?.estilo || data.plantilla?.id;
+  const photoSelector = model==='red-vibrante' || ['red-vibrante','peonia-carmesi'].includes(data.demoId)
+    ? '.footer-photo-wrap > img:not(.footer-photo-overlay)' : model==='odette' || data.demoId==='odette' ? '#odette-gallery img[data-odette-gallery-photo]' : '';
+  const box=document.createElement('dialog');
+  box.style.cssText='width:min(90vw,380px);box-sizing:border-box;padding:24px;border:1px solid #eadac8;border-radius:20px;background:#fffaf5;color:#382727;font:15px/1.5 system-ui;max-height:90dvh;overflow:auto';
+  box.innerHTML='<form method="dialog" style="display:grid;gap:14px"><strong style="font:28px Georgia;color:#651733">Tu invitación de prueba</strong><label>Nombre<input required maxlength="32" autocomplete="off"></label><label>Segundo nombre<input required maxlength="32" autocomplete="off"></label><label hidden>Foto de la pareja (opcional, hasta 8 MB)<input type="file" accept="image/jpeg,image/png,image/webp"></label><small>Solo para esta vista. Al recargar se recupera la demo original.</small><span role="alert" hidden></span><button value="try">Ver con mis datos</button><button formnovalidate value="skip">Ver demo original</button></form>';
+  const [first,second,file]=box.querySelectorAll('input');
+  file.parentElement.hidden=!photoSelector;
+  for(const input of [first,second,file]) input.style.cssText='display:block;width:100%;box-sizing:border-box;background:white;color:#372323;font:16px system-ui;padding:10px;border:1px solid #ddcdc1;border-radius:9px';
+  box.querySelectorAll('button').forEach((b,i)=>b.style.cssText='font:600 15px system-ui;padding:13px;border:0;border-radius:10px;cursor:pointer;'+(i?'background:#f3eae4;color:#561634':'background:#651733;color:white'));
+  const clean=input=>input.value.trim().replace(/\s+/g,' ');
+  box.querySelector('form').onsubmit=e=>{
+    if(e.submitter?.value==='skip')return;
+    const photo=file.files[0];
+    let message='';
+    if(!clean(first)||!clean(second)||[first,second].some(i=>!/^([\p{L}\p{M} .’'-]*)$/u.test(clean(i)))) message='Escribe los nombres con letras, espacios o guiones.';
+    else if(photo && (photo.size>8388608||!/^image\/(jpeg|png|webp)$/.test(photo.type)))message='Elige una foto JPG, PNG o WebP de hasta 8 MB.';
+    if(message){e.preventDefault();const a=box.querySelector('[role=alert]');a.textContent=message;a.hidden=false;}
+  };
+  document.body.append(box);
+  return new Promise(resolve=>{
+    box.onclose=()=>{
+      box.remove();
+      if(box.returnValue!=='try')return resolve(null);
+      data.datos={...data.datos,nombre1:clean(first),nombre2:clean(second)};
+      const photo=file.files[0];
+      resolve(photoSelector && photo ? ()=> {
+        const img=document.querySelector(photoSelector);
+        if(!img){alert('Esta versión no tiene una foto disponible. Se mostrarán solo los nombres.');return;}
+        const url=URL.createObjectURL(photo);
+        const test=new Image();
+        test.onload=()=>{img.removeAttribute('srcset');img.src=url;};
+        test.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo leer la foto. Conservamos la original.');};
+        test.src=url;
+      } : null);
+    };
+    box.showModal();
+  });
+}
+
+function atelierLayers(nodes,select,commit,showSection) {
+  const outer=document.createElement('div');
+  outer.dataset.atelierLayers='';
+  outer.style.cssText='position:fixed;right:10px;top:48px;z-index:2147483646';
+  const ui=outer.attachShadow({mode:'open'});
+  ui.innerHTML=`<style>
+  :host{font:14px system-ui;color:#392a24;text-align:left;letter-spacing:normal}
+  button,input,select{font:inherit;border:1px solid #e6dcd0;background:white;color:inherit;border-radius:9px;padding:9px;cursor:pointer;min-width:0}
+  button:hover,button:focus-visible{background:#f6eae3}
+  #toggle{background:#5b1426;color:white;float:right;box-shadow:0 3px 12px #34172022}
+  section{clear:both;background:#fffcf9;padding:10px;width:min(82vw,310px);box-shadow:0 10px 36px #29151c35;border-radius:14px}
+  input,select{width:100%;box-sizing:border-box;margin-bottom:6px}
+  main{overflow:auto;max-height:48dvh;overscroll-behavior:contain;touch-action:pan-y}
+  div{display:flex;gap:4px;margin:4px 0}div button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+  small{display:block;color:#80604b}b{font-size:12px}</style>
+  <button id="toggle" aria-expanded="false">Capas</button>
+  <section hidden><input type="search" aria-label="Buscar capa" placeholder="Buscar texto, foto o sección">
+  <select aria-label="Filtrar capas"><option value="">Todas las capas</option><option>Textos</option><option>Imágenes</option><option>Iconos</option><option>Ocultas</option></select>
+  <b aria-live="polite"></b><main></main></section>`;
+  const get=s=>ui.querySelector(s), panel=get('section'), toggle=get('#toggle'), list=get('main');
+  function open(value){panel.hidden=!value;toggle.textContent=value?'Cerrar capas':'Capas';toggle.setAttribute('aria-expanded',String(value));if(value)draw();}
+  function draw(){
+    const query=get('input').value.trim().toLocaleLowerCase('es'), filter=get('select').value;
+    const y=list.scrollTop;
+    list.replaceChildren();
+    let i=0;
+    for(const {el,words,media} of nodes.values()){
+      if(!el.isConnected)continue;
+      i++;
+      const cover=!!el.closest('#weiOverlay'), sec=el.closest('section');
+      const group=cover?'Sobre':sec?.dataset.atelierSection || 'Interior';
+      const hidden=el.hasAttribute('data-atelier-hidden');
+      const kind=el.hasAttribute('data-odette-icon')?'Iconos':media?'Imágenes':'Textos';
+      const label=(words?.map(w=>w.textContent).join(' ').trim() || el.alt || el.getAttribute('aria-label') || el.dataset.resourceKey || (kind==='Iconos'?'Icono':media?'Imagen o fondo':'Elemento')).slice(0,70);
+      if(filter && (filter==='Ocultas'?!hidden:filter!==kind))continue;
+      if(![label,group,kind,i].join(' ').toLocaleLowerCase('es').includes(query))continue;
+      const row=document.createElement('div'), pick=document.createElement('button'), tag=document.createElement('small'), eye=document.createElement('button');
+      tag.textContent=group+' · '+i;
+      pick.append(tag,label);
+      pick.onclick=()=>{open(false);showSection(cover,false);select(el);el.scrollIntoView({block:'center',inline:'nearest'});};
+      eye.textContent=hidden?'Mostrar':'Ocultar';
+      eye.setAttribute('aria-label',eye.textContent+' '+label);
+      eye.onclick=()=>{select(el);commit({hidden:!hidden});draw();};
+      row.append(pick,eye);list.append(row);
+    }
+    get('b').textContent=list.childElementCount?list.childElementCount+' capas':'Sin coincidencias';
+    list.scrollTop=y;
+  }
+  toggle.onclick=()=>open(panel.hidden);
+  get('input').oninput=draw;get('select').onchange=draw;
+  ui.addEventListener('keydown',e=>{if(e.key==='Escape')open(false);});
+  document.body.append(outer);
+}
