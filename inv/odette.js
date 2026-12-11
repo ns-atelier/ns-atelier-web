@@ -248,10 +248,9 @@
     root.replaceChildren(document.importNode(markup,true));
     const rv=el(root,'.odette-root');
     fonts();document.body.classList.add('odette-mode');
-    const background = data.colores?.fondo || '';
-    if (/^#[\da-f]{6}$/i.test(background)) {
-      const [r,g,b] = background.slice(1).match(/../g).map(value=>parseInt(value,16));
-      if (.2126*r + .7152*g + .0722*b >= 145) rv.style.backgroundColor = background;
+    const background = String(data.colores?.fondo || '').trim();
+    if (/^#[\da-f]{6}$/i.test(background) && !/^#(?:282421|000000)$/i.test(background)) {
+      rv.style.background = background;
     }
     if(data.colores?.texto)rv.style.color=data.colores.texto;
     setTexts(rv,data);setMedia(rv,data,media);setCountdown(rv,data.fecha);

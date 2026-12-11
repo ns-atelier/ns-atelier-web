@@ -1566,11 +1566,11 @@
     function mountNacarTextEditor(items, sections, model) {
       // The preview can also run inside versions of the panel without a text list.
       if (!items.length) return;
-      const titleName = model === 'eleganza' ? 'Jardín de Como' : 'Nácar';
+      const titleName = {eleganza:'Jardín de Como', odette:'Odette', nacar:'Nácar'}[model];
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.className = 'nacar-text-launch';
-      trigger.textContent = model === 'eleganza' ? 'Textos' : 'Editar textos de Nácar';
+      trigger.textContent = model === 'nacar' ? 'Editar textos de Nácar' : 'Textos';
       trigger.dataset.nacarTextControl = '';
 
       const dialog = document.createElement('dialog');
@@ -1857,7 +1857,8 @@
       const base=t.media?._layout || {}, custom=d.layout || {};
       const nacar = model === 'nacar';
       const eleganza = model === 'eleganza';
-      const richText = nacar || eleganza;
+      const odette = model === 'odette';
+      const richText = nacar || eleganza || odette;
       if(!canEditPreview() && !(richText && editingView) && !Object.keys(base).length && !Object.keys(custom).length)return;
       const textItems = [];
       const calendar = $('root').querySelector('[data-invitation-calendar]');
@@ -1885,7 +1886,9 @@
         counts[name]=(counts[name]||0)+1;
         const existingKey = name+counts[name];
         const sectionKey = richText && !/^[a-zA-Z0-9_-]+$/.test(existingKey) ? model + '-section-' + (index+1) : existingKey;
-        const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') : '';
+        const odetteGroup = {'hero':'Portada','countdown':'Cuenta regresiva','when-where':'Ubicación','rsvp':'Confirmación'};
+        const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') :
+          odette ? (odetteGroup[sec.id] || (sec.matches('.odette-photo-frame') ? 'Galería' : sec.querySelector('h2')?.textContent.trim()) || 'Interior') : '';
         visualLayer(sec,sectionKey,base,custom,group,textItems);
         if (sec !== $('root')) {
           const sectionLabel = group || sec.querySelector('h1,h2,h3')?.textContent.trim() || 'Sección ' + (index+1);
@@ -1897,11 +1900,11 @@
         if (footer) visualLayer(footer,'peonia-footer',base,custom);
       }
       if (richText) {
-        const footer = $('root').querySelector(nacar ? '.nacar-root footer' : '.eleganza-root footer');
+        const footer = $('root').querySelector(nacar ? '.nacar-root footer' : odette ? '.odette-root footer' : '.eleganza-root footer');
         const gifts = nacar ? $('registry-modal') : null;
         if (footer) {
           const footerGroup = nacar ? 'Despedida' : 'Cierre';
-          visualLayer(footer, nacar ? 'nacar-footer' : 'eleganza-footer', base, custom, footerGroup, textItems);
+          visualLayer(footer, nacar ? 'nacar-footer' : odette ? 'odette-footer' : 'eleganza-footer', base, custom, footerGroup, textItems);
           sectionControls.push(sectionControl(model, footerGroup, footer, 'footer', base, custom));
         }
         if (gifts) visualLayer(gifts,'nacar-gifts',base,custom,'Ventana de regalos',textItems);
@@ -2115,7 +2118,7 @@
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css?v=movimiento-es','odette.js?v=movimiento-es'],
+      odette: ['odette.css?v=movimiento-es','odette.js?v=editor-visual-es'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],
