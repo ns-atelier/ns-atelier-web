@@ -2357,10 +2357,9 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
 }
 
 body.atelier-site {
-  --cover-general-size: 100%;
+  --cover-general-size: 78%;
   --cover-general-x: 50%;
   --cover-general-y: 50%;
-  --cover-red-vibrante-size: 78%;
 }
 .atelier-site :is(#catalogGrid, .catalog-3d-track) .design-card[data-model-id] .design-media-link img {
   position: absolute;
@@ -2426,3 +2425,14 @@ body.atelier-site {
 #cover-editor input[type="range"] { width: 100%; accent-color: #68233f; }
 .cover-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 #cover-editor [hidden] { display: none; }
+
+
+.atelier-site .design-media-link,
+.atelier-site .design-media-link img {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.atelier-site .design-media-link img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}

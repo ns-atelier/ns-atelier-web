@@ -1167,7 +1167,7 @@
     "kind": "text",
     "mode": "coverLayout",
     "selector": "body",
-    "default": "100"
+    "default": "78"
   },
   {
     "id": "catalogo.encuadre.general.x",
@@ -1207,7 +1207,7 @@
     "kind": "text",
     "mode": "coverLayout",
     "selector": "body",
-    "default": "78"
+    "default": "general"
   },
   {
     "id": "catalogo.encuadre.red-vibrante.x",

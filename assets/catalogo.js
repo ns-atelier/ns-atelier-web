@@ -233,6 +233,7 @@
 
     const image = card.querySelector('img');
     if (image) {
+      image.draggable = false;
       image.loading = 'lazy';
       image.decoding = 'async';
       image.removeAttribute('fetchpriority');
@@ -256,6 +257,9 @@
         const coverLink = document.createElement('a');
         coverLink.className = 'design-media-link';
         coverLink.href = demoHref;
+        coverLink.draggable = false;
+        coverLink.addEventListener('contextmenu', event => event.preventDefault());
+        coverLink.addEventListener('dragstart', event => event.preventDefault());
         coverLink.setAttribute('aria-label', 'Ver demo de ' + item.nombre);
         image.replaceWith(coverLink);
         const mark = document.createElement('span');
