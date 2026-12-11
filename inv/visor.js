@@ -1987,6 +1987,7 @@
       if (!canEditPreview()) return sectionControls;
       const root=document.documentElement;
       root.classList.add('visual-editor');
+      const selection=new Set();
       let activateLayer;
       if (/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(panelOrigin) || /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(panelOrigin) || panelOrigin==='https://script.google.com' || panelOrigin===location.origin) {
         activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP,panelOrigin,context,supportsGestures?replaceMedia:null,choose,selection,redraw);
@@ -2000,7 +2001,7 @@
         e.preventDefault();
         sendPanel('atelier-history',{direction:key==='y' || e.shiftKey ? 1 : -1,revision:previewRevision});
       });
-      const selection=new Set();
+
       const keyOf=el=>el.dataset.visualKey;
       const locked=el=>visualEdits[keyOf(el)]?.locked===true;
       const overlay=document.createElement('div');
