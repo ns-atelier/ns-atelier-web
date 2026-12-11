@@ -50,7 +50,7 @@
   let templateRequest;
   function loadTemplate() {
     if (!templateRequest) {
-      templateRequest=fetch(window.nsAssetUrl('inv/eleganza-template.html?v=jardin-agendar-1'))
+      templateRequest=fetch(window.nsAssetUrl('inv/eleganza-template.html?v=como-fluido'))
         .then(response=>{
           if (!response.ok) throw Error('No se encontró la maqueta completa de Jardín de Como.');
           return response.text();
@@ -331,84 +331,6 @@
     scheduleFit();
   }
 
-  function typeEleganzaText(element,delayMs=0) {
-    const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
-    const textNodes=[];
-    for (let node=walker.nextNode(); node; node=walker.nextNode()) {
-      if (node.data.trim()) textNodes.push(node);
-    }
-    const runs=textNodes.map(node=>{
-      const letters=Array.from(node.data);
-      const visible=document.createTextNode('');
-      const soft1=document.createElement('span');
-      const soft2=document.createElement('span');
-      const soft3=document.createElement('span');
-      const pending=document.createElement('span');
-      soft1.className='ele-type-soft-1';
-      soft2.className='ele-type-soft-2';
-      soft3.className='ele-type-soft-3';
-      pending.className='ele-type-pending';
-      pending.textContent=node.data;
-      node.replaceWith(visible,soft1,soft2,soft3,pending);
-      return {node,letters,visible,soft1,soft2,soft3,pending};
-    });
-    const total=runs.reduce((length,run)=>length+run.letters.length,0);
-    if (!total) return ()=>{};
-    element.setAttribute('data-ele-typing','');
-    element.classList.remove('ele-type-primed','ele-title-finished');
-    const duration=Math.min(1300,Math.max(420,total*32));
-    const started=performance.now()+delayMs;
-    let frame=0, restored=false;
-    function restore() {
-      if (restored) return;
-      restored=true;
-      cancelAnimationFrame(frame);
-      for (const {node,visible,soft1,soft2,soft3,pending} of runs) {
-        visible.replaceWith(node);
-        soft1.remove();
-        soft2.remove();
-        soft3.remove();
-        pending.remove();
-      }
-      element.removeAttribute('data-ele-typing');
-    }
-    function render(now) {
-      if (!element.isConnected) { restore(); return; }
-      const elapsed=now-started;
-      if (elapsed<0) { frame=requestAnimationFrame(render); return; }
-      if (elapsed>=duration) {
-        restore();
-        if (element.isConnected && element.matches('h1,h2,h3,[data-ele-frame="programme"] [data-ele-copy] > p,footer [data-ele-copy] > p:first-child')) {
-          element.classList.add('ele-title-finished');
-        }
-        return;
-      }
-      const progress=Math.min(1,elapsed/duration);
-      const eased=1-Math.pow(1-progress,1.35);
-      let cursor=Math.floor((total+3)*eased);
-      for (const {letters,visible,soft1,soft2,soft3,pending} of runs) {
-        const len=letters.length;
-        const solidCount=Math.max(0,Math.min(len,cursor-3));
-        const s1=cursor-2>0&&cursor-3<len?letters[cursor-3]||'':'';
-        const s2=cursor-1>0&&cursor-2<len?letters[cursor-2]||'':'';
-        const s3=cursor>0&&cursor-1<len?letters[cursor-1]||'':'';
-        const restStart=Math.max(0,Math.min(len,cursor));
-        visible.data=letters.slice(0,solidCount).join('');
-        soft1.textContent=solidCount<len?s1:'';
-        soft2.textContent=solidCount+1<len?s2:'';
-        soft3.textContent=solidCount+2<len?s3:'';
-        pending.textContent=letters.slice(restStart).join('');
-        cursor-=len;
-      }
-      frame=requestAnimationFrame(render);
-    }
-    frame=requestAnimationFrame(render);
-    return ()=>{
-      restore();
-      element.classList.remove('ele-title-finished');
-    };
-  }
-
   function buildAtmosphere(host) {
     document.querySelector('.ele-petals')?.remove();
     document.querySelector('.ele-atmosphere')?.remove();
@@ -420,7 +342,7 @@
     const petals=document.createElement('div');
     petals.className='ele-petals';
     const shapes=['lila-abierto','perla-curvo','lila-curvo','perla-abierto'];
-    for (let index=0; index<14; index++) {
+    for (let index=0; index<8; index++) {
       const petal=document.createElement('span');
       petal.dataset.petal=shapes[index%shapes.length];
       petal.style.setProperty('--ele-petal-angle',(index*43%165-82)+'deg');
@@ -435,7 +357,7 @@
     const sparkles=document.createElement('div');
     sparkles.className='ele-sparkles';
     const tones=['lila','perla','oro'];
-    for (let index=0; index<18; index++) {
+    for (let index=0; index<8; index++) {
       const spark=document.createElement('span');
       spark.className='ele-sparkle';
       spark.dataset.sparkleTone=tones[index%tones.length];
@@ -455,52 +377,9 @@
   function startEleganzaMotion(root,host) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
 
-    const controller=typeof AbortController==='function'?new AbortController():null;
     window.__eleMotionCleanup?.();
-    const stopAll=()=>controller?.abort();
-    function isEditor() { return document.documentElement.classList.contains('visual-editor'); }
-    const isLocked=()=>document.body.classList.contains('locked');
-
-    // Imágenes y marcos: aparecen suavemente al entrar desde arriba o abajo y laten con suavidad.
-    const images=[...root.querySelectorAll('img')];
-    const visibleImages=new Set();
-    for (const image of images) {
-      image.classList.add('ele-image-reveal');
-      if (image.matches('.ele-celebration-art img, .ele-celebration-tassel')) {
-        image.classList.add('ele-image-float');
-      } else {
-        image.classList.add('ele-image-pulse');
-      }
-    }
-    const imageObserver=new IntersectionObserver(entries=>{
-      for (const entry of entries) {
-        if (entry.isIntersecting) visibleImages.add(entry.target);
-        else visibleImages.delete(entry.target);
-      }
-      syncImages();
-    },{threshold:[0,0.03]});
-    for (const image of images) imageObserver.observe(image);
-
-    function syncImages() {
-      if (isEditor()) {
-        images.forEach(img=>img.classList.add('ele-image-visible'));
-        return;
-      }
-      if (isLocked()) {
-        images.forEach(img=>img.classList.remove('ele-image-visible'));
-        return;
-      }
-      const h=window.innerHeight||800;
-      for (const img of images) {
-        const inView=visibleImages.has(img) || (()=>{
-          const b=img.getBoundingClientRect();
-          return b.height>0 && b.bottom>8 && b.top<h-8;
-        })();
-        img.classList.toggle('ele-image-visible',inView);
-      }
-    }
-
-    // Todos los textos visibles con tipeo suave repetible al desplazarse arriba o abajo.
+    if (document.documentElement.classList.contains('visual-editor')) return;
+    buildAtmosphere(host);
     const textSelector=[
       '#hero-section h1 span',
       '#hero-section [data-ele-copy] > div p',
@@ -534,89 +413,17 @@
       if (el.closest('.items-baseline') && el.closest('.items-baseline').style.visibility==='hidden') return false;
       return Boolean(el.textContent.trim());
     });
-    const effects=new Map();
-    const sectionOrder=new Map();
-    textElements.forEach(el=>{
-      const sec=el.closest('section, footer')||root;
-      const idx=sectionOrder.get(sec)||0;
-      sectionOrder.set(sec,idx+1);
-      const delay=Math.min(idx*95,480);
-      effects.set(el,()=>typeEleganzaText(el,delay));
-      el.classList.add('ele-type-primed');
-    });
-
-    const visibleTexts=new Set();
-    const activeTexts=new Map();
-    let scrollTimer=0;
-
-    function isActuallyInView(el) {
-      const b=el.getBoundingClientRect();
-      const h=window.innerHeight||800;
-      return b.height>0 && b.bottom>4 && b.top<h-4;
-    }
-
-    function updateMotion() {
-      syncImages();
-      if (isEditor()) {
-        for (const [el,reset] of activeTexts) { reset(); activeTexts.delete(el); }
-        for (const el of textElements) el.classList.remove('ele-type-primed');
-        return;
-      }
-      const locked=isLocked();
-      for (const [el,reset] of activeTexts) {
-        if (locked || (!visibleTexts.has(el) && !isActuallyInView(el))) {
-          reset();
-          activeTexts.delete(el);
-          el.classList.add('ele-type-primed');
-        }
-      }
-      if (locked) {
-        for (const el of textElements) {
-          if (!activeTexts.has(el)) el.classList.add('ele-type-primed');
-        }
-        return;
-      }
-      for (const el of textElements) {
-        if (visibleTexts.has(el) || isActuallyInView(el)) {
-          if (!activeTexts.has(el)) activeTexts.set(el,effects.get(el)());
-        } else if (!activeTexts.has(el)) {
-          el.classList.add('ele-type-primed');
-        }
-      }
-    }
-
-    const observer=new IntersectionObserver(entries=>{
+    const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) visibleTexts.delete(entry.target);
-        else if (entry.intersectionRatio>=0.04) visibleTexts.add(entry.target);
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('ele-soft-enter');
+        observer.unobserve(entry.target);
       }
-      updateMotion();
-    },{threshold:[0,0.04]});
-    for (const el of textElements) observer.observe(el);
-
-    const onScroll=()=>{
-      clearTimeout(scrollTimer);
-      scrollTimer=setTimeout(updateMotion,45);
-    };
-    const signalOption=controller?{passive:true,signal:controller.signal}:{passive:true};
-    window.addEventListener('scroll',onScroll,signalOption);
-    window.addEventListener('resize',updateMotion,signalOption);
-    const bodyObserver=new MutationObserver(updateMotion);
-    bodyObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
-    const htmlObserver=new MutationObserver(updateMotion);
-    htmlObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-    buildAtmosphere(host);
-    updateMotion();
-    window.__eleMotionCleanup=()=>{
-      stopAll();
-      observer.disconnect();
-      imageObserver.disconnect();
-      bodyObserver.disconnect();
-      htmlObserver.disconnect();
-      clearTimeout(scrollTimer);
-      for (const [,reset] of activeTexts) reset();
-      activeTexts.clear();
-    };
+    }, {rootMargin:'80px 0px',threshold:0});
+    for (const element of [...textElements, ...root.querySelectorAll('img')]) {
+      if (!element.closest('#hero-section')) observer.observe(element);
+    }
+    window.__eleMotionCleanup = () => observer.disconnect();
   }
 
   window.renderEleganza=async function(data,template,media,payload){
@@ -640,14 +447,17 @@
         if (!light) continue;
         const original=image.src;
         image.addEventListener('error',()=>{ image.src=original; },{once:true});
-        image.width=light.width;
-        image.height=light.height;
         image.src=light.url;
       }
     }
     // Mantener cargado el arte de entrada sin esperar a las secciones de abajo.
     const hero=rv.querySelector('#hero-section img');
     hero.loading='eager';
+    hero.fetchPriority='high';
+    for (const image of rv.querySelectorAll('[data-ele-countdown] img')) {
+      image.loading='eager';
+      image.decoding='async';
+    }
     root.replaceChildren(rv);
     document.body.classList.add('eleganza-mode');
     const intro=document.getElementById('weiOverlay');

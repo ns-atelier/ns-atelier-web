@@ -1734,6 +1734,7 @@
       const title = [data.tipo || 'Celebración',names].filter(Boolean).join(' · ');
       url.search = new URLSearchParams({
         action:'TEMPLATE',
+        hl:'es',
         text:title,
         dates:format(date) + '/' + format(end),
         location:[data.lugar,data.direccion].filter(Boolean).join(', ')
@@ -2027,7 +2028,7 @@
     const invitationAssets = {
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
-      eleganza: ['eleganza.css?v=jardin-agendar-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=jardin-agendar-1'],
+      eleganza: ['eleganza.css?v=como-fluido','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-fluido'],
       odette: ['odette.css','odette.js'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
