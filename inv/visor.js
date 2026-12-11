@@ -1064,6 +1064,7 @@
     const mediaFields = ['videoHero','caligrafia','lugar','flores','ramaIzq','ramaDer','rosaLinea','videoPetalos',
       'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','regalosImagen','rsvpImagen','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
+      ['.nacar-root section[data-nacar-resource-group="Transporte"] a','Punto de encuentro · enlace de ubicación'],
       ['.eleganza-mode #weiImg','Sobre de portada'],
       ['.rv-calendar-bg','Placa decorativa de fecha'],
       ['[data-ele-slot="flores"]','Marco floral de portada'],
@@ -1684,6 +1685,7 @@
       const display = wrapper.style.getPropertyValue('display');
       const priority = wrapper.style.getPropertyPriority('display');
       function apply(value) {
+        wrapper.toggleAttribute('data-atelier-section-hidden', value);
         if (value) wrapper.style.setProperty('display','none','important');
         else wrapper.style.setProperty('display',display,priority);
       }
@@ -1911,7 +1913,7 @@
           brightness:editState.brightness??100, contrast:editState.contrast??100, saturate:editState.saturate??100, sepia:editState.sepia??0,
           flipX:Boolean(editState.flipX),
           x:xy[0]||0,y:xy[1]||0,opacity:Math.round(Number(computed.opacity)*100),hidden:node.hasAttribute('data-atelier-hidden'),
-          bloque:node.closest('[data-diseno-bloque]')?.dataset.disenoBloque, key:node.dataset.visualKey, resourceKey:node.dataset.resourceKey, media:visualSelected.media, kind:node.tagName.toLowerCase(),
+          bloque:node.closest('[data-diseno-bloque]')?.dataset.disenoBloque, key:node.dataset.visualKey, resourceKey:node.dataset.resourceKey || node.closest('a[data-resource-key]')?.dataset.resourceKey, media:visualSelected.media, kind:node.tagName.toLowerCase(),
           src:visualSelected.getSource?.() || node.currentSrc || node.getAttribute('src') || node.querySelector('source')?.src || '',
           text:visualSelected.words.map(n=>n.textContent.trim()).join(' '), editable:visualSelected.editable,
           px:Math.round(fontPx),font:computed.fontFamily.split(',')[0].replace(/["']/g,''),bold:parseInt(computed.fontWeight)>=600,italic:computed.fontStyle==='italic',
@@ -2027,7 +2029,7 @@
 
     const invitationAssets = {
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
-      nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
+      nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
       odette: ['odette.css','odette.js'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],

@@ -2139,3 +2139,12 @@ body.locked .nacar-petals,
     48% { filter: brightness(1.13) drop-shadow(0 0 8px #fffdf5) drop-shadow(0 0 15px #dcbf816f); }
   }
 }
+
+/* Mantener el contenido legible mientras se activa la revelación al desplazar. */
+.nacar-root .reveal:not(.is-visible) {
+  opacity: .88;
+  transform: none;
+}
+.nacar-root [data-atelier-section-hidden] {
+  display: none !important;
+}
