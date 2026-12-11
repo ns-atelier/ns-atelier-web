@@ -2311,7 +2311,7 @@
         if(action==='reuse'){
           const item=visualNodes.get(arg);
           const el=item?.el;
-          if(!item?.media||!el?.matches('img,video'))return false;
+          if(!item?.media||!el?.matches('img,video')||!el.isConnected)return false;
           const src=safeUrl(item.getSource?.()||el.currentSrc||el.getAttribute('src')||el.querySelector('source')?.src);
           if(!src)return false;
           const area=currentArea(),box=area.getBoundingClientRect();
@@ -2323,7 +2323,7 @@
           if(r.width&&r.height)patch.ratio=r.width/r.height;
           addFree('studioFree.'+uid(),patch);return true;
         }
-        if(action==='sections')return freeHosts.map(area=>({area,label:area=== $('weiOverlay')?'Sobre':area.dataset.atelierSection||'Interior'}));
+        if(action==='sections')return [$('weiOverlay'),...freeHosts.filter(area=>area!==$('weiOverlay'))].map(area=>({area,label:area=== $('weiOverlay')?'Sobre':area.dataset.atelierSection||'Interior'}));
         if(action==='jump'){
           const area=arg;
           if(!freeHosts.includes(area))return;
@@ -3295,7 +3295,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     panel.hidden=!value;bar.hidden=value||!selected;
     get('#toggle').textContent=value?'Cerrar capas':'▱ Capas';
     get('#toggle').setAttribute('aria-expanded',String(value));
-    if(value)draw();else if(selected)activate(selected);
+    if(value){draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
   }
   function draw(){
     const query=get('#search').value.trim().toLocaleLowerCase('es'), filter=get('#kind').value, section=get('#group').value;
@@ -3319,6 +3319,19 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
         grip.ondragstart=e=>{draggedLayer=el;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',el.dataset.visualKey);};
         grip.ondragend=()=>{draggedLayer=null;list.querySelectorAll('.drop-above,.drop-below').forEach(n=>n.classList.remove('drop-above','drop-below'));};
         row.append(grip);
+        // Keyboard-accessible layer ordering also works on touch devices.
+        for(const [symbol,before] of [['↑',true],['↓',false]]){
+          const move=make('button',symbol);
+          move.title=before?'Subir una capa':'Bajar una capa';move.setAttribute('aria-label',move.title+' · '+label);
+          move.onclick=()=>{
+            const siblings=entries().map(i=>i.el).filter(n=>n.parentElement===el.parentElement)
+              .sort((a,b)=>order(b)-order(a)||((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?1:-1));
+            const target=siblings[siblings.indexOf(el)+(before?-1:1)];
+            if(target&&command('reorder',{source:el,target,before}))draw();
+            else get('[role=status]').textContent='No hay una capa editable en esa dirección.';
+          };
+          row.append(move);
+        }
       }
       row.ondragover=e=>{
         if(!command('canReorder',{source:draggedLayer,target:el}))return;
