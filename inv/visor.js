@@ -1064,6 +1064,7 @@
     const mediaFields = ['videoHero','caligrafia','lugar','flores','ramaIzq','ramaDer','rosaLinea','videoPetalos',
       'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','regalosImagen','rsvpImagen','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
+      ['[data-odette-photo4]','Foto 4 · marco de la pareja'],
       ['.nacar-root section[data-nacar-resource-group="Transporte"] a','Punto de encuentro · enlace de ubicación'],
       ['.eleganza-mode #weiImg','Sobre de portada'],
       ['.rv-calendar-bg','Placa decorativa de fecha'],
@@ -1140,7 +1141,7 @@
       eleganza: [common + ' mapaUrl cronograma vestimenta regalos rsvpLimite despedida', '',
         'fondo texto acento', 'flores lugar fotoCierre foto1 foto2 foto3 regalosImagen rsvpImagen'],
       odette: [common + ' mapaUrl cronograma vestimenta regalos despedida', '',
-        'fondo texto', 'videoHero flores lugar fotoCierre foto1 foto2 foto3'],
+        'fondo texto', 'videoHero flores lugar fotoCierre foto1 foto2 foto3 foto4'],
       'dolce-vita': ['nombre1 nombre2 fecha zona ' + venueFields + ' ' + contactFields + ' subtitulo cronograma vestimenta rsvpLimite despedida', '',
         'fondo texto acento', 'videoHero lugar fotoCierre foto1 foto2 foto3'],
       fresco: [common + ' mensaje mapaUrl cronograma vestimenta rsvpLimite despedida', '',
@@ -2114,7 +2115,7 @@
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css','odette.js'],
+      odette: ['odette.css?v=vertical-1','odette.js?v=vertical-1'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],

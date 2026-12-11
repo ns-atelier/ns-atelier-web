@@ -56,6 +56,17 @@
     for(const [selector,value] of images) {
       if(value&&value!=='__oculto__')setImage(el(rv,selector),value);
     }
+    const extraPhoto = mediaUrl(media.foto4,'');
+    if (extraPhoto) {
+      const section = document.createElement('section');
+      section.className = 'odette-photo-frame';
+      const photo = document.createElement('img');
+      photo.alt = 'Foto 4 de la pareja';
+      photo.dataset.odettePhoto4 = '';
+      setImage(photo,extraPhoto);
+      section.append(photo);
+      el(rv,'#rsvp').before(section);
+    }
     // Si falla algún recurso externo, conservar una ilustración legible.
     rv.querySelectorAll('img').forEach(image=>{
       image.addEventListener('error',()=>{
@@ -73,6 +84,15 @@
     if(heroSpans.length>=3){text(heroSpans[0],first);text(heroSpans[2],second);}
     const heroDate=rv.querySelector('#hero .flex-1 > span:last-child');
     text(heroDate,date.toUpperCase());
+    if (heroDate) {
+      const calendar = document.createElement('a');
+      calendar.dataset.eleCalendar = '';
+      calendar.className = 'invitation-calendar-button';
+      const label = document.createElement('span');
+      label.textContent = 'Agendar';
+      calendar.append(label);
+      heroDate.after(calendar);
+    }
     const foot=rv.querySelector('footer');
     if(foot) {
       text(foot.querySelector('.font-script'),first+' & '+second);
@@ -115,18 +135,15 @@
   }
   function makeReveals(rv) {
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if(new URLSearchParams(location.search).get('editor')==='1')return;
-    const nodes=[...rv.querySelectorAll('[data-odette-reveal]')];
-    const obs=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('odette-visible');obs.unobserve(entry.target);}});
-    },{threshold:.07,rootMargin:'0px 0px 8% 0px'});
-    rv.classList.add('odette-motion-ready');
-    nodes.forEach(n=>{n.style.setProperty('transition-delay',Math.min(nodes.indexOf(n)%3*75,150)+'ms');obs.observe(n);});
-    // Nunca dejar elementos invisibles si el navegador restaura la posición.
-    setTimeout(()=>nodes.forEach(n=>{
-      const bounds=n.getBoundingClientRect();
-      if(bounds.top<innerHeight&&bounds.bottom>0)n.classList.add('odette-visible');
-    }),1800);
+    if (document.documentElement.classList.contains('visual-editor')) return;
+    const observer = new IntersectionObserver(entries=>{
+      for (const entry of entries) entry.target.classList.toggle('odette-in-view',entry.isIntersecting);
+    },{threshold:.08});
+    for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
+      if (node.closest('form')) continue;
+      node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
+      observer.observe(node);
+    }
   }
   function enableGifts(rv,data,payload) {
     const section=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Regalos'));
@@ -193,7 +210,7 @@
     link.media='print';link.onload=()=>link.media='all';document.head.append(link);
   }
   window.renderOdette=async function renderOdette(data,template,media,payload){
-    const response=await fetch(window.nsSiteUrl('inv/odette-template.html'),{cache:'no-cache'});
+    const response=await fetch(window.nsSiteUrl('inv/odette-template.html?v=vertical-1'),{cache:'no-cache'});
     if(!response.ok)throw Error('No se pudo cargar la demo Odette.');
     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
     const markup=doc.querySelector('.odette-root');
@@ -202,10 +219,15 @@
     root.replaceChildren(document.importNode(markup,true));
     const rv=el(root,'.odette-root');
     fonts();document.body.classList.add('odette-mode');
-    if(data.colores?.fondo)rv.style.background=data.colores.fondo;
+    const background = data.colores?.fondo || '';
+    if (/^#[\da-f]{6}$/i.test(background)) {
+      const [r,g,b] = background.slice(1).match(/../g).map(value=>parseInt(value,16));
+      if (.2126*r + .7152*g + .0722*b >= 145) rv.style.backgroundColor = background;
+    }
     if(data.colores?.texto)rv.style.color=data.colores.texto;
     setTexts(rv,data);setMedia(rv,data,media);setCountdown(rv,data.fecha);
-    wireRsvp(rv,data,payload);enableGifts(rv,data,payload);makeReveals(rv);
+    wireRsvp(rv,data,payload);enableGifts(rv,data,payload);
+    requestAnimationFrame(()=>{ if(rv.isConnected) makeReveals(rv); });
     media.sobre=mediaUrl(media.sobre,window.nsSiteUrl(COVER));
     media.video=mediaUrl(media.video,INTRO);
     media.__odette=true;
