@@ -178,46 +178,48 @@
 
   function createCard(item, layout, rutaDemo) {
     if (DEMO_ID_ALIASES[item.id]) item = { ...item, id: DEMO_ID_ALIASES[item.id] };
-    if (item.id === 'theatre') {
-      item = { ...item, descripcion: item.descripcion || 'Telón que se abre, fecha raspable y detalles burgundy con música de boda.' };
-    }
-    if (item.id === 'fresco') {
-      item = { ...item, descripcion: item.descripcion || 'Texturas mediterráneas pintadas, flores de olivo, sobre animado y RSVP bilingüe.' };
-    }
-    if (item.id === 'dolce-vita') {
-      item = { ...item, descripcion: item.descripcion || 'Un romance mediterráneo con sobre animado, fecha raspable y cartas flotantes.' };
-    }
-    if (item.id === 'odette') {
-      item = {
-        ...item,
-        descripcion: /oscura|refinada|luminosa|noche dorada/i.test(item.descripcion || '')
-          ? 'Bordados azul empolvado, cisnes, flores marfil y una celebración de ensueño.'
-          : item.descripcion
-      };
-    }
-    if (item.id === 'eleganza') {
-      item = {
-        ...item,
-        descripcion: /jard[ií]n eterno|rosa empolvado|romance floral/i.test(item.descripcion || '')
-          ? 'Marcos botánicos, ceremonia italiana frente al lago y celebración elegante.'
-          : item.descripcion
-      };
-    }
-    if (item.id === 'nacar') {
-      item = {
-        ...item,
-        descripcion: /olivo|marfil|vegetal|serena|natural/i.test(item.descripcion || '')
-          ? 'Perlas, encaje, detalles nacarados, fotografía que se descubre al raspar y una elegante ceremonia.'
-          : item.descripcion
-      };
-    }
-    if (item.id === 'red-vibrante') {
-      item = {
-        ...item,
-        descripcion: /marfil|bot[aá]nic|seda/i.test(item.descripcion || '')
-          ? 'Borgoña profundo, flores rubí, sobre animado y una celebración llena de emoción.'
-          : item.descripcion
-      };
+    if (item.descripcionPersonalizada !== true) {
+      if (item.id === 'theatre') {
+        item = { ...item, descripcion: item.descripcion || 'Telón que se abre, fecha raspable y detalles burgundy con música de boda.' };
+      }
+      if (item.id === 'fresco') {
+        item = { ...item, descripcion: item.descripcion || 'Texturas mediterráneas pintadas, flores de olivo, sobre animado y RSVP bilingüe.' };
+      }
+      if (item.id === 'dolce-vita') {
+        item = { ...item, descripcion: item.descripcion || 'Un romance mediterráneo con sobre animado, fecha raspable y cartas flotantes.' };
+      }
+      if (item.id === 'odette') {
+        item = {
+          ...item,
+          descripcion: /oscura|refinada|luminosa|noche dorada/i.test(item.descripcion || '')
+            ? 'Bordados azul empolvado, cisnes, flores marfil y una celebración de ensueño.'
+            : item.descripcion
+        };
+      }
+      if (item.id === 'eleganza') {
+        item = {
+          ...item,
+          descripcion: /jard[ií]n eterno|rosa empolvado|romance floral/i.test(item.descripcion || '')
+            ? 'Marcos botánicos, ceremonia italiana frente al lago y celebración elegante.'
+            : item.descripcion
+        };
+      }
+      if (item.id === 'nacar') {
+        item = {
+          ...item,
+          descripcion: /olivo|marfil|vegetal|serena|natural/i.test(item.descripcion || '')
+            ? 'Perlas, encaje, detalles nacarados, fotografía que se descubre al raspar y una elegante ceremonia.'
+            : item.descripcion
+        };
+      }
+      if (item.id === 'red-vibrante') {
+        item = {
+          ...item,
+          descripcion: /marfil|bot[aá]nic|seda/i.test(item.descripcion || '')
+            ? 'Borgoña profundo, flores rubí, sobre animado y una celebración llena de emoción.'
+            : item.descripcion
+        };
+      }
     }
 
     const card = layout.cloneNode(true);
@@ -324,7 +326,7 @@
   function catalogSignature(response) {
     if (!response || !Array.isArray(response.items)) return '';
     return response.items.map(i => [
-      i.id, i.nombre, i.descripcion, i.categoria, i.precio, i.portadaWeb, i.portadaPersonalizada ? '1' : '0'
+      i.id, i.nombre, i.descripcion, i.descripcionPersonalizada, i.categoria, i.precio, i.portadaWeb, i.portadaPersonalizada ? '1' : '0'
     ].join('\x1f')).join('\x1e') + '|' + String(response.whatsapp || '');
   }
 
