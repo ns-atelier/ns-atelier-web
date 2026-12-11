@@ -21,7 +21,7 @@
   function readableDate(input) {
     const date=new Date(input);
     if(!Number.isFinite(date.getTime()))return '';
-    return date.toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+    return date.toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
   }
   function setImage(img,value) {
     const src=mediaUrl(value,'');
@@ -77,9 +77,19 @@
       },{once:true});
     });
   }
+  function linkInSpanish(href) {
+    const url = new URL(href);
+    if (['www.google.com','maps.google.com','docs.google.com'].includes(url.hostname)) {
+      url.searchParams.set('hl','es');
+    }
+    return url.href;
+  }
+
   function setTexts(rv,data) {
     const first=data.nombre1||'Waleed',second=data.nombre2||'Julia';
-    const date=data.fechaCorta||readableDate(data.fecha)||'September 29, 2026';
+    const shortDate = String(data.fechaCorta || '').trim();
+    const englishDate = /\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
+    const date = (englishDate.test(shortDate) ? '' : shortDate) || readableDate(data.fecha) || '29 de septiembre de 2026';
     const heroSpans=rv.querySelectorAll('#hero h1 span');
     if(heroSpans.length>=3){text(heroSpans[0],first);text(heroSpans[2],second);}
     const heroDate=rv.querySelector('#hero .flex-1 > span:last-child');
@@ -107,12 +117,15 @@
     }
     const venueLink=when?.querySelector('a[href*="maps"]');
     if(venueLink&&/^https:\/\//i.test(data.mapaUrl||'')) venueLink.href=data.mapaUrl;
+    for (const link of rv.querySelectorAll('a[href^="https://"]')) {
+      try { link.href = linkInSpanish(link.href); } catch { /* Conservar enlace introducido. */ }
+    }
     if(data.vestimenta) {
-      const dress=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Dress Code'));
+      const dress=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Código de vestimenta'));
       if(dress)text(dress.querySelector('.font-medium'),data.vestimenta);
     }
     if(Array.isArray(data.cronograma)&&data.cronograma.length) {
-      const schedule=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Schedule'));
+      const schedule=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Programa'));
       const rows=schedule?.querySelectorAll('.grid.grid-cols-\\[1fr_auto_1fr\\]')||[];
       [...rows].forEach((row,i)=>{
         const e=data.cronograma[i];if(!e){row.hidden=true;return;}
@@ -137,13 +150,29 @@
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     if (document.documentElement.classList.contains('visual-editor')) return;
     const observer = new IntersectionObserver(entries=>{
-      for (const entry of entries) entry.target.classList.toggle('odette-in-view',entry.isIntersecting);
-    },{threshold:.08});
-    for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
-      if (node.closest('form')) continue;
-      node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
-      observer.observe(node);
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (target.matches('img')) {
+          if (target.complete && target.naturalWidth) target.classList.add('odette-in-view');
+          else target.addEventListener('load',()=>target.classList.add('odette-in-view'),{once:true});
+        } else {
+          target.classList.add('odette-in-view');
+        }
+      }
+    },{threshold:0.02});
+    function observeContent() {
+      if (document.body.classList.contains('locked')) return;
+      unlocked.disconnect();
+      for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
+        if (node.closest('form')) continue;
+        node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
+        observer.observe(node);
+      }
     }
+    const unlocked = new MutationObserver(observeContent);
+    unlocked.observe(document.body,{attributes:true,attributeFilter:['class']});
+    observeContent();
   }
   function enableGifts(rv,data,payload) {
     const section=Array.from(rv.querySelectorAll('section')).find(s=>s.textContent.includes('Regalos'));
@@ -174,7 +203,7 @@
       if(countEl)countEl.textContent=String(guests);
       stepper.forEach(b=>b.disabled=b.textContent.trim()==='-'&&guests===1);
     }));
-    const namesBlock=Array.from(form.querySelectorAll('input[placeholder="Full Name"]'));
+    const namesBlock=Array.from(form.querySelectorAll('input[placeholder="Nombre completo"]'));
     const feedback=document.createElement('p');
     feedback.className='odette-rsvp-feedback';
     feedback.setAttribute('role','status');feedback.hidden=true;
@@ -186,17 +215,17 @@
       const attend=groups[0]?.querySelector('button[aria-checked="true"]')?.value||'yes';
       const transport=groups[1]?.querySelector('button[aria-checked="true"]')?.value||'no';
       if(payload.tipo==='evento'&&/^https:\/\//i.test(data.googleFormUrl||'')){
-        window.open(data.googleFormUrl,'_blank','noopener');return;
+        try { window.open(linkInSpanish(data.googleFormUrl),'_blank','noopener'); return; } catch { /* Usar el siguiente método configurado. */ }
       }
       const number=String(data.whatsapp||'').replace(/\D/g,'');
       if(payload.tipo==='evento'&&number.length>=10){
-        const msg='RSVP - '+name+' | '+(attend==='yes'?'Asistiré':'No asistiré')+
-          ' | Invitados: '+guests+' | Transporte: '+transport;
+        const msg='Confirmación de asistencia - '+name+' | '+(attend==='yes'?'Asistiré':'No asistiré')+
+          ' | Invitados: '+guests+' | Transporte: '+(transport==='yes'?'Sí':'No');
         window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener');return;
       }
       feedback.hidden=false;
       feedback.textContent=payload.tipo==='evento'?
-        'Esta invitación aún no tiene un destino de RSVP configurado.':'Esta es una demostración. No se ha enviado ni guardado ninguna confirmación.';
+        'Esta invitación aún no tiene un destino para confirmar asistencia.':'Esta es una demostración. No se ha enviado ni guardado ninguna confirmación.';
     });
     const hero=el(rv,'#hero');
     hero?.querySelector('button')?.addEventListener('click',()=>section.scrollIntoView({behavior:'smooth'}));
@@ -210,7 +239,7 @@
     link.media='print';link.onload=()=>link.media='all';document.head.append(link);
   }
   window.renderOdette=async function renderOdette(data,template,media,payload){
-    const response=await fetch(window.nsSiteUrl('inv/odette-template.html?v=vertical-1'),{cache:'no-cache'});
+    const response=await fetch(window.nsSiteUrl('inv/odette-template.html?v=movimiento-es'),{cache:'no-cache'});
     if(!response.ok)throw Error('No se pudo cargar la demo Odette.');
     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
     const markup=doc.querySelector('.odette-root');

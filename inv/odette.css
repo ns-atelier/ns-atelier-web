@@ -1311,13 +1311,20 @@ body.odette-mode.ns-mobile-immersive #root { background:#c8ced2; }
 }
 .odette-root .odette-photo-frame img { width:100%; height:auto; border-radius:inherit; }
 @media(prefers-reduced-motion:no-preference){
-  .odette-root .odette-type-motion.odette-in-view { animation:odette-type .42s steps(18,end); }
-  .odette-root .odette-image-motion.odette-in-view { animation:odette-image .85s ease-out; }
-  @keyframes odette-type { from {clip-path:inset(-12% 95% -12% 0)} to {clip-path:inset(-12% -8% -12% -8%)} }
-  @keyframes odette-image {
-    0% { opacity:.36; scale:.99; }
-    48% { opacity:1; scale:1; }
-    74% { scale:1.018; }
-    100% { scale:1; }
+  html:not(.visual-editor) .odette-root .odette-type-motion.odette-in-view {
+    animation: odette-type .72s steps(24,end);
+  }
+  html:not(.visual-editor) .odette-root .odette-image-motion.odette-in-view {
+    animation: odette-image-fade .65s ease-out, odette-image-pulse 1.5s ease-in-out;
+    animation-composition: replace, add;
+  }
+  @keyframes odette-type {
+    from { clip-path: inset(-25% 96% -25% -15%); }
+    to { clip-path: inset(-25% -15% -25% -15%); }
+  }
+  @keyframes odette-image-fade { from { opacity: .45; } to { opacity: 1; } }
+  @keyframes odette-image-pulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.016; }
   }
 }
