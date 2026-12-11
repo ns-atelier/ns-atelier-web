@@ -396,17 +396,20 @@
       rv.querySelector('img[alt="Ilustración del código de vestimenta"]')]);
     const observer=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries){
-        if(!isIntersecting){target.classList.remove('odette-in-view');continue;}
-        if(document.body.classList.contains('locked'))continue;
+        if(!isIntersecting || document.body.classList.contains('locked'))continue;
+        // Only decorative artwork repeats. Ordinary image reveals run once.
+        observer.unobserve(target);
         target.classList.add('odette-in-view');
       }
     },{threshold:.08});
     function observeContent(){
       if(document.body.classList.contains('locked'))return;
       unlocked.disconnect();
-      for(const node of rv.querySelectorAll('h1 span,h2,h3,p,img')){
+      // Never observe or animate text with a clipping mask: animated geometry
+      // can retrigger visibility and cause lettering to flicker.
+      for(const node of rv.querySelectorAll('img')){
         if(node.closest('form,.odette-rsvp-envelope,.odette-gallery')||artwork.has(node))continue;
-        node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
+        node.classList.add('odette-image-motion');
         observer.observe(node);
       }
       mountArtworkMotion(rv);
