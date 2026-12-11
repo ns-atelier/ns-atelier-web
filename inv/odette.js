@@ -278,13 +278,14 @@
       }
       p.globalCompositeOperation='destination-in';
       const horizontal=p.createLinearGradient(0,0,pw,0);
-      horizontal.addColorStop(0,side===1?0.92:0);
-      horizontal.addColorStop(.18,1);horizontal.addColorStop(.82,1);
-      horizontal.addColorStop(1,side===-1?0.92:0);
+      const mask=alpha=>'rgba(0,0,0,'+alpha+')';
+      horizontal.addColorStop(0,mask(side===1?.92:0));
+      horizontal.addColorStop(.18,mask(1));horizontal.addColorStop(.82,mask(1));
+      horizontal.addColorStop(1,mask(side===-1?.92:0));
       p.fillStyle=horizontal;p.fillRect(0,0,pw,ph);
       const vertical=p.createLinearGradient(0,0,0,ph);
-      vertical.addColorStop(0,0);vertical.addColorStop(.15,1);
-      vertical.addColorStop(.85,1);vertical.addColorStop(1,0);
+      vertical.addColorStop(0,mask(0));vertical.addColorStop(.15,mask(1));
+      vertical.addColorStop(.85,mask(1));vertical.addColorStop(1,mask(0));
       p.fillStyle=vertical;p.fillRect(0,0,pw,ph);
       p.globalCompositeOperation='source-over';
       ctx.drawImage(patch,sx,sy);
@@ -356,10 +357,10 @@
         for(const source of visible){
           const layer=layers.get(source);if(!layer)continue;
           if(!layer.started)layer.started=now;
-          paint(layer,now);
+          try{paint(layer,now);}catch(error){layer.canvas.hidden=true;visible.delete(source);console.warn('Odette: animación decorativa no disponible',error);}
         }
       }
-      frame=requestAnimationFrame(tick);
+      if(visible.size)frame=requestAnimationFrame(tick);
     }
     function wake(){
       if(!rv.isConnected){observer.disconnect();stateObserver.disconnect();return;}
