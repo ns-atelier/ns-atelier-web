@@ -4,5 +4,7 @@
   "inicio.marcoCelularPortada": "/inv/assets/uploads/sitio-web/20261201-224508-335bec73-mockup-de-smartphone-rojo-carmesi.webp",
   "inicio.imagenCelularPortada": "/inv/assets/uploads/sitio-web/20261201-224259-98312667-vlcsnap-2026-12-01-17h42m34s338.webp",
   "inicio.videoCelularPortada": "/inv/assets/uploads/sitio-web/20261201-224156-913043f2-whatsapp_video_2026-12-01.webm",
-  "catalogo.encuadre.nacar.size": "78"
+  "catalogo.encuadre.nacar.size": "78",
+  "catalogo.encuadre.nacar.x": "50",
+  "catalogo.encuadre.nacar.y": "50"
 }
