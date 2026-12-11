@@ -700,6 +700,51 @@
     .nacar-root [data-nacar-hotel-card]:has([data-nacar-frame-hidden], [data-nacar-visual-frame-hidden]) {
       display: none !important;
     }
+
+    /* Ajustar las aperturas al espacio disponible al girar la pantalla. */
+    body #weiOverlay:is(.odette-opening, .fresco-opening, .theatre-opening) #weiImg,
+    body.pn-mode #weiOverlay #weiImg,
+    body.pn-mode #weiVideoWrap #weiVideo {
+      object-fit: contain;
+      object-position: center;
+    }
+    body.ns-mobile-immersive #root {
+      width: 100%;
+    }
+    #root {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    #root :is(.sg-map-frame, .sg-map-iframe) {
+      max-inline-size: 100%;
+    }
+    #root .sg-map-frame {
+      width: min(341px, 92%);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    #root .sg-map-frame .sg-map-iframe {
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+      aspect-ratio: 1;
+    }
+    #weiTapLabel {
+      max-inline-size: calc(100% - 32px);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+    .fab-dock {
+      right: max(16px, env(safe-area-inset-right, 0px));
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      #weiOverlay #weiImg { max-height: 74dvh; }
+      .fab-dock { gap: 6px; }
+    }
+    @media (max-width: 360px) {
+      #root .sg-names { padding-inline: 8px; font-size: clamp(36px, 16vw, 58px); overflow-wrap: anywhere; }
+      #root .cl-names { overflow-wrap: anywhere; }
+    }
     #root [data-invitation-calendar]:has(.invitation-calendar-button) { display:grid; place-items:center; padding:1.4rem 1rem; }
     #root .invitation-calendar-button {
       display:inline-flex; align-items:center; gap:.55em; padding:.62em 1.35em;
