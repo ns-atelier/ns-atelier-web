@@ -1278,6 +1278,7 @@
             const owner = el.closest('video,audio');
             const kind = el.matches('iframe') ? 'frame' : owner ? owner.localName : 'image';
             add('source', kind, source || (attr !== 'src' ? el.getAttribute(attr) : ''), (url, hidden) => {
+              if (el.hasAttribute('data-nacar-hotel-frame')) el.toggleAttribute('data-nacar-frame-hidden', hidden);
               if (hidden) {
                 if (el.matches('source')) el.removeAttribute(attr);
                 else el.style.setProperty('display', 'none', 'important');
@@ -1636,6 +1637,9 @@
       }
       if(Number.isFinite(v.rotation))el.style.rotate=v.rotation+'deg';
       if(Number.isFinite(v.opacity))el.style.opacity=v.opacity/100;
+      if (el.hasAttribute('data-nacar-hotel-frame') && typeof v.hidden === 'boolean') {
+        el.toggleAttribute('data-nacar-visual-frame-hidden', v.hidden);
+      }
       if(v.hidden===true){
         if(canEditPreview())el.dataset.atelierHidden='';
         else el.style.setProperty('display','none','important');

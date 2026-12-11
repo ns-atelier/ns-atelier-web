@@ -630,6 +630,9 @@
   <script src="idioma-es.js?v=atelier"></script>
   <link rel="stylesheet" href="asistencia.css?v=portal-reintento">
   <style>
+    .nacar-root [data-nacar-hotel-card]:has([data-nacar-frame-hidden], [data-nacar-visual-frame-hidden]) {
+      display: none !important;
+    }
     #root [data-invitation-calendar]:has(.invitation-calendar-button) { display:grid; place-items:center; padding:1.4rem 1rem; }
     #root .invitation-calendar-button {
       display:inline-flex; align-items:center; gap:.55em; padding:.62em 1.35em;
@@ -734,6 +737,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=secciones-enlaces"></script>
+  <script src="visor.js?v=tarjetas-alojamiento"></script>
 </body>
 </html>
