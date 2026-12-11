@@ -494,10 +494,18 @@
         action.href = calendar.href;
         action.target = '_blank';
         action.rel = 'noopener noreferrer';
+        const bg = document.createElement('img');
+        bg.className = 'rv-calendar-bg';
+        bg.src = window.nsSiteUrl('inv/assets/peonia/placa-agendar.webp?v=1');
+        bg.alt = 'Placa decorativa de fecha';
+        bg.decoding = 'async';
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'rv-calendar-date';
+        dateSpan.append(...weddingDate.childNodes);
         const label = document.createElement('span');
         label.className = 'rv-calendar-label';
         label.textContent = 'Agendar';
-        action.append(...weddingDate.childNodes, label);
+        action.append(bg, dateSpan, label);
         weddingDate.replaceChildren(action);
       }
     }

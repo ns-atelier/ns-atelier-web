@@ -1461,6 +1461,7 @@ body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: p
   text-align: center;
 }
 .rv-root .rv-calendar-link {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -1473,17 +1474,37 @@ body.locked .rv-root .rv-atmosphere [data-rv-particle] { animation-play-state: p
   border: 0;
   border-radius: 999px;
   color: #fff6e2;
-  background: transparent url('assets/peonia/placa-agendar.webp?v=1') center center / 100% 100% no-repeat;
+  background: transparent;
   box-shadow: none;
-  filter: drop-shadow(0 6px 18px rgba(44, 0, 26, .45));
   text-shadow: 0 1px 4px rgba(34, 2, 13, .62);
   text-decoration: none;
   line-height: 1.05;
+}
+.rv-root .rv-calendar-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 18px rgba(44, 0, 26, .45));
   transition: transform .22s ease, filter .22s ease;
 }
-.rv-root .rv-calendar-link:hover {
-  background-color: transparent;
-  transform: translateY(-1px) scale(1.02);
+.rv-root .rv-calendar-date,
+.rv-root .rv-calendar-label {
+  position: relative;
+  z-index: 1;
+}
+.rv-root .rv-calendar-date {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+html:not(.visual-editor) .rv-root .rv-calendar-link:hover .rv-calendar-bg {
+  transform: scale(1.02);
   filter: drop-shadow(0 10px 22px rgba(44, 0, 26, .58)) brightness(1.06);
 }
 .rv-root .rv-calendar-link:focus-visible { outline: 2px solid #ffe4a9; outline-offset: 4px; }

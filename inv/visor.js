@@ -1064,6 +1064,7 @@
       'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','regalosImagen','rsvpImagen','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
       ['.eleganza-mode #weiImg','Sobre de portada'],
+      ['.rv-calendar-bg','Placa decorativa de fecha'],
       ['[data-ele-slot="flores"]','Marco floral de portada'],
       ['[data-ele-slot="marcoCuenta"]','Marco de cuenta regresiva'],
       ['[data-ele-slot="foto1"]','Marco de cuándo y dónde'],
@@ -1816,18 +1817,15 @@
         sendPanel('atelier-history',{direction:key==='y' || e.shiftKey ? 1 : -1,revision:previewRevision});
       });
       let drag;
+      let suppressPickedClick = false;
       function commit(v) {
         const key=visualSelected.el.dataset.visualKey;
         visualEdits[key]={...visualEdits[key], ...v};
         applyGeometry(visualSelected.el,visualEdits[key]);
         sendPanel('atelier-edit',{key,patch:v});
       }
-      document.addEventListener('click',e=>{
-        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
-        const node=e.target.closest('[data-visual-key]');
-        if(e.target.isContentEditable)return;
-        e.preventDefault();e.stopImmediatePropagation();
-        if (!node) return;
+      function pickVisualNode(node) {
+        if (!node || !visualNodes.has(node.dataset.visualKey)) return;
         visualSelected?.el.removeAttribute('data-picked');
         visualSelected=visualNodes.get(node.dataset.visualKey);
         node.dataset.picked='';
@@ -1857,6 +1855,18 @@
           text:visualSelected.words.map(n=>n.textContent.trim()).join(' '), editable:visualSelected.editable,
           px:Math.round(fontPx),font:computed.fontFamily.split(',')[0].replace(/["']/g,''),bold:parseInt(computed.fontWeight)>=600,italic:computed.fontStyle==='italic',
           size:Number.isFinite(editState.size)?editState.size:Math.round(Math.abs(parseFloat(node.style.scale)||1)*100)});
+      }
+      document.addEventListener('dragstart', e=>{
+        if (e.target.closest?.('[data-visual-key],img,a,video')) e.preventDefault();
+      }, true);
+      document.addEventListener('click',e=>{
+        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
+        const node=e.target.closest('[data-visual-key]');
+        if(e.target.isContentEditable)return;
+        e.preventDefault();e.stopImmediatePropagation();
+        if (suppressPickedClick) { suppressPickedClick = false; return; }
+        if (!node) return;
+        pickVisualNode(node);
       },true);
       document.addEventListener('dblclick',e=>{
         const node=e.target.closest('[data-visual-key]');
@@ -1866,16 +1876,30 @@
         node.onblur=()=>{node.contentEditable='false';visualSelected && (visualNodes.get(node.dataset.visualKey).words=[...node.childNodes].filter(n=>n.nodeType===3));};
       });
       document.addEventListener('pointerdown',e=>{
-        const el=visualSelected?.el;
-        if (!el || el.isContentEditable || !(el===e.target || el.contains(e.target))) return;
-        const pos=(el.style.translate||'0 0').split(' ').map(parseFloat);
-        drag={x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0};el.setPointerCapture(e.pointerId);
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target.closest('[data-nacar-text-control],.rv-gallery-controls')) return;
+        const node=e.target.closest('[data-visual-key]');
+        if (!node || node.isContentEditable) return;
+        if (node.matches('img,a,video') || !visualNodes.get(node.dataset.visualKey)?.editable) e.preventDefault();
+        const pos=(node.style.translate||'0 0').split(' ').map(parseFloat);
+        drag={el:node,x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0,moved:false,picked:visualSelected?.el===node};
+        try{node.setPointerCapture(e.pointerId);}catch{}
       });
       document.addEventListener('pointermove',e=>{
         if (!drag) return;
-        commit({x:Math.round(drag.left+e.clientX-drag.x),y:Math.round(drag.top+e.clientY-drag.y)});
+        const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+        if (!drag.moved) {
+          if (Math.hypot(dx,dy)<4) return;
+          drag.moved=true;
+          if (!drag.picked) { pickVisualNode(drag.el); drag.picked=true; }
+          suppressPickedClick=true;
+        }
+        commit({x:Math.round(drag.left+dx),y:Math.round(drag.top+dy)});
       });
-      for (const event of ['pointerup','pointercancel']) document.addEventListener(event,()=>drag=null);
+      for (const event of ['pointerup','pointercancel']) document.addEventListener(event,()=>{
+        if (drag?.moved) setTimeout(()=>{ suppressPickedClick=false; }, 0);
+        drag=null;
+      });
       window.addEventListener('message',e=>{
         if(e.source!==parent || e.origin!==panelOrigin)return;
         const v=e.data;
@@ -1934,7 +1958,7 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=placa-agendar-1','red-vibrante.js?v=galeria-agendar'],
+      'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=brillo-programa','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=jardin-agendar-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=jardin-agendar-1'],
       odette: ['odette.css','odette.js'],
