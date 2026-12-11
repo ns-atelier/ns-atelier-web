@@ -165,7 +165,7 @@
       if (document.body.classList.contains('locked')) return;
       unlocked.disconnect();
       for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
-        if (node.closest('form')) continue;
+        if (node.closest('form,.odette-rsvp-envelope')) continue;
         node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
         observer.observe(node);
       }
@@ -189,29 +189,82 @@
   function wireRsvp(rv,data,payload) {
     const section=el(rv,'#rsvp');
     const form=section?.querySelector('form');if(!form)return;
+    section.querySelector('img[src*="cala-marcasitios"]')?.remove();
     const card = form.parentElement;
+    card.id = card.id || 'odette-rsvp-card';
+    card.classList.add('odette-rsvp-collapse');
+
+    const editorBar = document.createElement('div');
+    editorBar.className = 'odette-envelope-editor-bar';
+    editorBar.dataset.nacarTextControl = '';
+    const previewToggle = document.createElement('button');
+    previewToggle.type = 'button';
+    previewToggle.className = 'odette-envelope-preview-toggle';
+    previewToggle.dataset.nacarTextControl = '';
+    previewToggle.textContent = 'Abrir / cerrar sobre';
+    editorBar.append(previewToggle);
+
+    const closedSrc = window.nsSiteUrl('inv/assets/odette/sobre-cerrado.webp');
+    const openSrc = window.nsSiteUrl('inv/assets/odette/sobre-abierto.webp');
     const envelope = document.createElement('button');
     envelope.type = 'button';
     envelope.className = 'odette-rsvp-envelope';
     envelope.setAttribute('aria-expanded','false');
-    card.id = card.id || 'odette-rsvp-card';
     envelope.setAttribute('aria-controls',card.id);
     envelope.innerHTML = `
       <span class="odette-envelope-art">
-        <img data-odette-envelope="closed" alt="Sobre cerrado" src="https://motherofpearl.thedigitalyes.com/__l5e/assets-v1/92975728-5ff1-4e43-bd99-fd8116d4ab6d/rsvp-envelope-cerrado.png">
-        <img data-odette-envelope="open" alt="Sobre abierto" src="https://motherofpearl.thedigitalyes.com/__l5e/assets-v1/66d85f68-15cb-430b-91c5-0bb336c4c7ea/rsvp-envelope-abierto.png">
+        <img data-odette-envelope="closed" alt="Sobre cerrado de asistencia" draggable="false" src="${closedSrc}">
+        <img data-odette-envelope="open" alt="Sobre abierto de asistencia" draggable="false" src="${openSrc}">
       </span>
-      <span class="odette-envelope-label">Toca para abrir o cerrar el sobre</span>`;
-    card.before(envelope);
-    const editing = new URLSearchParams(location.search).get('editor') === '1' && window.parent !== window;
-    const toggleForm = open => {
-      envelope.setAttribute('aria-expanded',String(open));
-      card.hidden = !open;
+      <span class="odette-envelope-label">Toca para abrir</span>`;
+    card.before(editorBar, envelope);
+
+    let isOpen = false;
+    const toggleForm = (open, instant = false) => {
+      isOpen = Boolean(open);
+      if (instant) card.style.transition = 'none';
+      envelope.setAttribute('aria-expanded', String(isOpen));
+      card.classList.toggle('is-open', isOpen);
+      card.inert = !isOpen;
+      if (instant) {
+        void card.offsetHeight;
+        card.style.transition = '';
+      }
     };
-    toggleForm(false);
-    envelope.addEventListener('click',()=>toggleForm(card.hidden));
-    if (editing) requestAnimationFrame(()=>{
-      if (document.documentElement.classList.contains('visual-editor')) toggleForm(true);
+    toggleForm(false, true);
+
+    envelope.addEventListener('click', () => {
+      const next = !isOpen;
+      toggleForm(next);
+      if (next) {
+        setTimeout(() => {
+          if (isOpen && card.isConnected) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 260);
+      }
+    });
+
+    previewToggle.addEventListener('click', () => {
+      toggleForm(!isOpen);
+    });
+
+    section.addEventListener('atelier-reveal-target', event => {
+      const t = event.target;
+      if (!(t instanceof Element)) return;
+      if (t.matches('[data-odette-envelope="closed"], .odette-envelope-label')) {
+        toggleForm(false, true);
+      } else if (t.matches('[data-odette-envelope="open"]') || card.contains(t)) {
+        toggleForm(true, true);
+      }
+    });
+
+    document.addEventListener('click', event => {
+      if (!isOpen || !rv.isConnected) return;
+      if (document.documentElement.classList.contains('visual-editor')) return;
+      const t = event.target;
+      if (!(t instanceof Element)) return;
+      if (card.contains(t) || envelope.contains(t)) return;
+      if (t.closest('#fabDock, dialog, [data-nacar-text-control], .odette-hero-rsvp')) return;
+      toggleForm(false);
     });
 
     if (payload.tipo === 'evento' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(?:\?|$)/.test(payload.confirmacion?.url || '')) {
@@ -241,7 +294,7 @@
       if(countEl)countEl.textContent=String(guests);
       stepper.forEach(b=>b.disabled=b.textContent.trim()==='-'&&guests===1);
     }));
-    const namesBlock=Array.from(form.querySelectorAll('input[placeholder="Nombre completo"]'));
+    const namesBlock=Array.from(form.querySelectorAll('input:not([name="website"]):not([type="radio"]):not([type="checkbox"])'));
     const feedback=document.createElement('p');
     feedback.className='odette-rsvp-feedback';
     feedback.setAttribute('role','status');feedback.hidden=true;
@@ -252,22 +305,24 @@
       const name=namesBlock[0]?.value.trim()||'Invitado';
       const attend=groups[0]?.querySelector('button[aria-checked="true"]')?.value||'yes';
       const transport=groups[1]?.querySelector('button[aria-checked="true"]')?.value||'no';
+      toggleForm(false);
       if(payload.tipo==='evento'&&/^https:\/\//i.test(data.googleFormUrl||'')){
-        try { window.open(linkInSpanish(data.googleFormUrl),'_blank','noopener'); toggleForm(false); return; } catch { /* Usar el siguiente método configurado. */ }
+        try { window.open(linkInSpanish(data.googleFormUrl),'_blank','noopener'); return; } catch { /* Usar el siguiente método configurado. */ }
       }
       const number=String(data.whatsapp||'').replace(/\D/g,'');
       if(payload.tipo==='evento'&&number.length>=10){
         const msg='Confirmación de asistencia - '+name+' | '+(attend==='yes'?'Asistiré':'No asistiré')+
           ' | Invitados: '+guests+' | Transporte: '+(transport==='yes'?'Sí':'No');
-        window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener'); toggleForm(false); return;
+        window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener'); return;
       }
-      if (payload.tipo !== 'evento') toggleForm(false);
       feedback.hidden=false;
       feedback.textContent=payload.tipo==='evento'?
-        'Esta invitación aún no tiene un destino para confirmar asistencia.':'Esta es una demostración. No se ha enviado ni guardado ninguna confirmación.';
+        'Gracias, tu respuesta fue preparada. (Configura WhatsApp o Google Forms en el panel para recibirla).':'Gracias por confirmar (vista de demostración: la respuesta se guardó en el sobre sin enviarse).';
+      envelope.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     const hero=el(rv,'#hero');
-    const heroRsvp = hero?.querySelector('button');
+    const heroButtons = hero?.querySelectorAll('button') || [];
+    const heroRsvp = heroButtons[0];
     if (heroRsvp) {
       heroRsvp.classList.add('odette-hero-rsvp');
       heroRsvp.addEventListener('click',()=>{
@@ -275,8 +330,11 @@
         section.scrollIntoView({behavior:'smooth'});
       });
     }
-    const scrollBtn=hero?.querySelectorAll('button')[1];
-    scrollBtn?.addEventListener('click',()=>el(rv,'#countdown')?.scrollIntoView({behavior:'smooth'}));
+    const scrollBtn=heroButtons[1];
+    if (scrollBtn) {
+      scrollBtn.classList.add('odette-hero-scroll');
+      scrollBtn.addEventListener('click',()=>el(rv,'#countdown')?.scrollIntoView({behavior:'smooth'}));
+    }
   }
   function fonts(){
     if(document.getElementById('odette-fonts'))return;
@@ -299,10 +357,13 @@
       rv.style.background = background;
     }
     if(data.colores?.texto)rv.style.color=data.colores.texto;
-    const schedule = rv.querySelector('img[src*="schedule-frame"]')?.closest('section');
+    const scheduleFrame = rv.querySelector('img[src*="schedule-frame"]');
+    const schedule = scheduleFrame?.closest('section');
     if (schedule) {
+      scheduleFrame.removeAttribute('aria-hidden');
+      scheduleFrame.alt = 'Marco del programa';
       schedule.dataset.odetteSchedule = '';
-      schedule.querySelectorAll('[data-odette-reveal].grid svg').forEach(icon=>{
+      schedule.querySelectorAll('.grid svg').forEach(icon=>{
         icon.parentElement.dataset.odetteIcon = '';
       });
     }
