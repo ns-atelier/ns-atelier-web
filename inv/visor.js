@@ -2248,6 +2248,19 @@
         });
         drag={node,items,box,corner,targets:corner?null:snapTargets(node),x:e.clientX,y:e.clientY,id:e.pointerId};
       }
+      document.addEventListener('keydown',e=>{
+        if(!selection.size||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||drag||
+           e.target.closest?.('[contenteditable=true],[contenteditable=plaintext-only],input,select,textarea,[data-atelier-layers],dialog'))return;
+        const axis={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+        if(!axis)return;
+        e.preventDefault();
+        const step=e.shiftKey?10:1;
+        batch([...selection].filter(el=>!locked(el)).map(el=>{
+          const xy=(el.style.translate||'0 0').split(' ').map(parseFloat);
+          return {key:keyOf(el),patch:{x:Math.round(xy[0]||0)+step*axis[0],y:Math.round(xy[1]||0)+step*axis[1]}};
+        }));
+        pickVisualNode(visualSelected.el,false,true);
+      });
       function changeGesture(e){
         if(!drag||e.pointerId!==drag.id)return;
         const {items,box,corner}=drag;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -3062,9 +3075,10 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     label{font-size:12px}label input,label select{width:100%;display:block;font-size:14px;padding:6px;height:35px}
     textarea,.wide{grid-column:1/-1}
   </style>
-  <button id="insert" style="float:right;margin-left:4px;background:#fff7ed;color:#61162a;padding:8px 11px" aria-label="Añadir elemento">＋</button><button id="toggle" aria-expanded="false">▱ Capas</button>
+  <button id="insert" style="float:right;margin-left:4px;background:#fff7ed;color:#61162a;padding:8px 11px" aria-label="Añadir elemento">＋ Añadir</button><button id="toggle" aria-expanded="false">▱ Capas</button>
   <section hidden>
     <div id="create" style="display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap"><button data-type="text">＋ Texto</button><button data-type="photo">Imagen</button><button data-type="video">Video</button></div>
+    <small style="margin:0 0 7px">Ctrl o ⌘ + clic para seleccionar varias capas. Alt al arrastrar desactiva las guías.</small>
     <nav><select id="group" aria-label="Sección"><option value="">Todas las secciones</option></select>
     <select id="kind" aria-label="Tipo"><option value="">Todo</option><option>Textos</option><option>Imágenes</option><option>Videos</option><option>Iconos</option><option>Ocultas</option><option>Bloqueadas</option></select></nav>
     <input id="search" type="search" placeholder="Buscar una capa" aria-label="Buscar una capa">
@@ -3132,7 +3146,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       }
       row.append(eye);list.append(row);
     }
-    get('small').textContent=matches.length?matches.length+' capas · Mayor orden delante':'Sin coincidencias';
+    get('[role=status]').textContent=matches.length?matches.length+(matches.length===1?' capa':' capas')+' · Mayor orden delante':'Sin coincidencias';
     list.scrollTop=y;
   }
   function activate(item){
