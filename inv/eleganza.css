@@ -1898,12 +1898,21 @@ html.visual-editor .ele-atmosphere { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .eleganza-root .ele-soft-enter {
-    animation: ele-soft-enter .28s ease-out;
+  html:not(.visual-editor) .eleganza-root .ele-type-on-scroll.ele-in-view {
+    animation: ele-type-on-scroll .38s steps(var(--ele-type-steps, 14), end);
   }
-  @keyframes ele-soft-enter {
-    from { opacity: .78; }
-    to { opacity: 1; }
+  html:not(.visual-editor) .eleganza-root img.ele-motion-ready.ele-in-view {
+    animation: ele-image-on-scroll .72s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes ele-type-on-scroll {
+    from { clip-path: inset(-12% 96% -12% 0); }
+    to { clip-path: inset(-12% -8% -12% -8%); }
+  }
+  @keyframes ele-image-on-scroll {
+    0% { opacity: .35; transform: scale(.99); }
+    40% { opacity: 1; transform: scale(1); }
+    68% { transform: scale(1.018); }
+    100% { transform: scale(1); }
   }
   #weiOverlay.eleganza-opening #weiImg {
     animation: ele-cover-appear .85s ease-out both;

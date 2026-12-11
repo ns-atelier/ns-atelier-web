@@ -414,16 +414,35 @@
       return Boolean(el.textContent.trim());
     });
     const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('ele-soft-enter');
-        observer.unobserve(entry.target);
+      for (const {target, isIntersecting} of entries) {
+        target.classList.toggle('ele-in-view', isIntersecting);
       }
-    }, {rootMargin:'80px 0px',threshold:0});
-    for (const element of [...textElements, ...root.querySelectorAll('img')]) {
-      if (!element.closest('#hero-section')) observer.observe(element);
+    }, {threshold:0.08});
+    const images = [...root.querySelectorAll('img')];
+    const listeners = new AbortController();
+    for (const image of images) {
+      if (image.complete && image.naturalWidth) image.classList.add('ele-motion-ready');
+      else image.addEventListener('load', () => image.classList.add('ele-motion-ready'),
+        {once:true, signal:listeners.signal});
     }
-    window.__eleMotionCleanup = () => observer.disconnect();
+    for (const text of textElements) {
+      text.classList.add('ele-type-on-scroll');
+      const steps = Math.max(8, Math.min(26, text.textContent.trim().length));
+      text.style.setProperty('--ele-type-steps', steps);
+    }
+    function observeInterior() {
+      if (document.body.classList.contains('locked')) return;
+      unlockObserver.disconnect();
+      for (const element of [...textElements, ...images]) observer.observe(element);
+    }
+    const unlockObserver = new MutationObserver(observeInterior);
+    unlockObserver.observe(document.body, {attributes:true, attributeFilter:['class']});
+    observeInterior();
+    window.__eleMotionCleanup = () => {
+      observer.disconnect();
+      unlockObserver.disconnect();
+      listeners.abort();
+    };
   }
 
   window.renderEleganza=async function(data,template,media,payload){
