@@ -48,34 +48,89 @@
     const images=[
       ['#countdown img',media.flores],
       ['#when-where img',media.lugar],
-      ['img[src*="schedule-frame"]',media.foto1],
-      ['img[src*="dresscode-embroidery"]',media.foto2],
-      ['img[src*="mesa-majestic"]',media.foto3],
       ['footer img',media.fotoCierre]
     ];
     for(const [selector,value] of images) {
       if(value&&value!=='__oculto__')setImage(el(rv,selector),value);
     }
-    const extraPhoto = mediaUrl(media.foto4,'');
-    if (extraPhoto) {
-      const section = document.createElement('section');
-      section.className = 'odette-photo-frame';
-      const photo = document.createElement('img');
-      photo.alt = 'Foto 4 de la pareja';
-      photo.dataset.odettePhoto4 = '';
-      setImage(photo,extraPhoto);
-      section.append(photo);
-      el(rv,'#rsvp').before(section);
-    }
+    // Gallery fields must never replace decorative section artwork.
+    mountGallery(rv,media);
     // Si falla algún recurso externo, conservar una ilustración legible.
     rv.querySelectorAll('img').forEach(image=>{
       image.addEventListener('error',()=>{
-        if(image.dataset.odetteFallback==='1')return;
+        if(image.hasAttribute('data-odette-gallery-photo') || image.dataset.odetteFallback==='1')return;
         image.dataset.odetteFallback='1';
         image.src=poster;
         image.style.objectFit='contain';
       },{once:true});
     });
+  }
+  function mountGallery(rv,media) {
+    const photos=['foto1','foto2','foto3','foto4']
+      .map(field=>({field,src:mediaUrl(media[field],'')})).filter(p=>p.src);
+    const anchor=el(rv,'#rsvp');
+    if(!photos.length||!anchor)return;
+    const section=document.createElement('section');
+    section.id='odette-gallery';
+    section.className='odette-gallery';
+    section.dataset.legacyPhoto4=String(photos.some(p=>p.field==='foto4'));
+    section.setAttribute('aria-labelledby','odette-gallery-title');
+    const title=document.createElement('h2');
+    title.id='odette-gallery-title';title.className='font-display';
+    title.textContent='Nuestros recuerdos';
+    const track=document.createElement('div');
+    track.className='odette-gallery-track';track.id='odette-gallery-track';
+    track.tabIndex=0;track.setAttribute('aria-label','Galería de fotografías; desliza para navegar');
+    const slides=photos.map(({field,src})=>{
+      const slide=document.createElement('div');
+      slide.className='odette-gallery-slide';
+      const photo=document.createElement('img');
+      photo.id='odette-gallery-'+field;photo.dataset.odetteGalleryPhoto=field;
+      photo.alt='Foto '+field.slice(4)+' de la pareja';photo.draggable=false;
+      setImage(photo,src);slide.append(photo);track.append(slide);
+      return slide;
+    });
+    const controls=document.createElement('div');
+    controls.className='odette-gallery-controls';controls.dataset.nacarTextControl='';
+    function button(label,symbol){
+      const b=document.createElement('button');b.type='button';
+      b.setAttribute('aria-label',label);b.setAttribute('aria-controls',track.id);
+      b.textContent=symbol;return b;
+    }
+    const previous=button('Foto anterior','‹'),next=button('Foto siguiente','›');
+    const count=document.createElement('span');count.setAttribute('aria-live','polite');
+    controls.append(previous,count,next);section.append(title,track,controls);anchor.before(section);
+    const available=()=>slides.filter(slide=>getComputedStyle(slide).display!=='none');
+    function closestIndex(items){
+      const left=track.getBoundingClientRect().left;
+      return items.reduce((best,slide,i)=>Math.abs(slide.getBoundingClientRect().left-left)<
+        Math.abs(items[best].getBoundingClientRect().left-left)?i:best,0);
+    }
+    function refresh(){
+      const items=available(),index=items.length?closestIndex(items):0;
+      controls.hidden=items.length<2;previous.disabled=index===0;next.disabled=index>=items.length-1;
+      count.textContent=items.length?(index+1)+' / '+items.length:'';
+    }
+    function focusSlide(slide,instant=false){
+      if(!slide)return;
+      const left=track.scrollLeft+slide.getBoundingClientRect().left-track.getBoundingClientRect().left;
+      track.scrollTo({left,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+    function move(delta){
+      const items=available();
+      if(items.length)focusSlide(items[Math.max(0,Math.min(items.length-1,closestIndex(items)+delta))]);
+    }
+    previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+    track.addEventListener('scroll',refresh,{passive:true});
+    track.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        event.preventDefault();move(event.key==='ArrowLeft'?-1:1);
+      }
+    });
+    slides.forEach(slide=>slide.firstElementChild.addEventListener('atelier-focus-gallery',()=>focusSlide(slide,true)));
+    const observer=new MutationObserver(refresh);
+    observer.observe(track,{subtree:true,attributes:true,attributeFilter:['style','data-atelier-hidden','hidden']});
+    refresh();
   }
   function linkInSpanish(href) {
     const url = new URL(href);
@@ -165,7 +220,7 @@
       if (document.body.classList.contains('locked')) return;
       unlocked.disconnect();
       for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
-        if (node.closest('form,.odette-rsvp-envelope')) continue;
+        if (node.closest('form,.odette-rsvp-envelope,.odette-gallery')) continue;
         node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
         observer.observe(node);
       }

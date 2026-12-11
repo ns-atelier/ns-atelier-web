@@ -1067,7 +1067,10 @@
       ['[data-odette-envelope="closed"]','Sobre cerrado de asistencia'],
       ['[data-odette-envelope="open"]','Sobre abierto de asistencia'],
       ['[data-odette-schedule] img','Marco del programa'],
-      ['[data-odette-photo4]','Foto 4 · marco de la pareja'],
+      ['[data-odette-gallery-photo="foto1"]','Galería · Foto 1'],
+      ['[data-odette-gallery-photo="foto2"]','Galería · Foto 2'],
+      ['[data-odette-gallery-photo="foto3"]','Galería · Foto 3'],
+      ['[data-odette-gallery-photo="foto4"]','Galería · Foto 4'],
       ['.nacar-root section[data-nacar-resource-group="Transporte"] a','Punto de encuentro · enlace de ubicación'],
       ['.eleganza-mode #weiImg','Sobre de portada'],
       ['.rv-calendar-bg','Placa decorativa de fecha'],
@@ -1233,7 +1236,7 @@
         if (!original) return;
         const patch = {...base[key], ...custom[key]};
         const mediaNode = ['image','video','audio'].includes(kind);
-        const declared = mediaNode ? slots.find(([,selector])=>el.matches(selector))?.[0] : '';
+        const declared = mediaNode ? (el.dataset.odetteGalleryPhoto || slots.find(([,selector])=>el.matches(selector))?.[0]) : '';
         const hidden = !fixedField && (custom[key]?.src === '__oculto__' ||
           (patch.hidden ?? (patch.src === '__oculto__' || m[declared] === '__oculto__')));
         const display = el.style.getPropertyValue('display');
@@ -1470,7 +1473,7 @@
         }
       }
       for (const el of candidates) {
-        if (el.closest('svg,script,style') || /^cd(Days|Hours|Mins|Secs|-days|-hours|-minutes|-seconds)$/.test(el.id)) continue;
+        if (el.closest('svg,script,style,.odette-gallery-controls') || /^cd(Days|Hours|Mins|Secs|-days|-hours|-minutes|-seconds)$/.test(el.id)) continue;
         if (textGroup && (el.closest('[style*="visibility: hidden"],[style*="visibility:hidden"]') ||
             (el.closest('#rsvp-confirmation') && el !== el.closest('#rsvp-confirmation').firstElementChild))) continue;
         const media = el.matches('img,video');
@@ -1483,7 +1486,7 @@
           const peers = [...n.parentElement.children].filter(k=>k.tagName===n.tagName);
           path.unshift(n.tagName.toLowerCase()+peers.indexOf(n));
         }
-        const key = sectionKey + '.' + path.join('.');
+        const key = el.dataset.odetteGalleryPhoto ? 'odette-gallery.' + el.dataset.odetteGalleryPhoto : sectionKey + '.' + path.join('.');
         if (media) {
           // Some renderers use utility class names that cannot be stored as layout keys.
           if (!/^[a-zA-Z0-9_-]+(?:\.[a-z0-9]+)+$/.test(key)) continue;
@@ -1500,7 +1503,7 @@
         }
         const original = words.map(n=>n.textContent.trim()).join(' ');
         const patch = {...base[key], ...custom[key]};
-        const slot=el.matches('.sg-calig')?'caligrafia':el.matches('.sg-venue-art')?'lugar':'';
+        const slot=el.dataset.odetteGalleryPhoto || (el.matches('.sg-calig')?'caligrafia':el.matches('.sg-venue-art')?'lugar':'');
         if(slot && explicitMedia[slot] && !custom[key]?.src)delete patch.src;
         const visualSource = media && safeUrl(patch.src);
         if (visualSource) {
@@ -1889,6 +1892,7 @@
       const sectionControls = [];
       if (!sections.length) sections.push($('root'));
       const counts = {};
+      const odetteGallery = odette ? $('root').querySelector('#odette-gallery') : null;
       const nacarGroups = ['Portada','Cuenta regresiva','Foto raspable','Ubicación','El día','Código de vestimenta','Transporte','Dónde hospedarse','Regalos','Confirmación'];
       const eleganzaGroups = ['Portada','Cuenta regresiva','Cuándo y dónde','El lugar','La celebración','Ilustración de vestimenta','Programa','Regalos','Confirmación'];
       sections.forEach((sec,index)=>{
@@ -1896,13 +1900,16 @@
         counts[name]=(counts[name]||0)+1;
         const existingKey = name+counts[name];
         const sectionKey = richText && !/^[a-zA-Z0-9_-]+$/.test(existingKey) ? model + '-section-' + (index+1) : existingKey;
-        const odetteGroup = {'hero':'Portada','countdown':'Cuenta regresiva','when-where':'Ubicación','rsvp':'Confirmación'};
+        const odetteGroup = {'hero':'Portada','countdown':'Cuenta regresiva','when-where':'Ubicación','rsvp':'Confirmación','odette-gallery':'Galería'};
         const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') :
           odette ? (odetteGroup[sec.id] || (sec.matches('.odette-photo-frame') ? 'Galería' : sec.querySelector('h2')?.textContent.trim()) || 'Interior') : '';
         visualLayer(sec,sectionKey,base,custom,group,textItems);
         if (sec !== $('root')) {
           const sectionLabel = group || sec.querySelector('h1,h2,h3')?.textContent.trim() || 'Sección ' + (index+1);
-          sectionControls.push(sectionControl(model,sectionLabel,sec,index,base,custom));
+          // Keep RSVP visibility keys compatible with the former optional fourth photo.
+          const sectionIndex = odetteGallery && sec === odetteGallery ? 'gallery' :
+            odetteGallery && odetteGallery.dataset.legacyPhoto4 !== 'true' && sec.id === 'rsvp' ? index-1 : index;
+          sectionControls.push(sectionControl(model,sectionLabel,sec,sectionIndex,base,custom));
         }
       });
       if (model === 'red-vibrante') {
@@ -2101,7 +2108,7 @@
           }
           node.dispatchEvent(new CustomEvent('atelier-reveal-target',{bubbles:true}));
           showEditorSection(Boolean(node.closest('#weiOverlay')),false);
-          if (node.closest('.rv-gallery')) node.dispatchEvent(new Event('atelier-focus-gallery'));
+          if (node.closest('.rv-gallery,.odette-gallery')) node.dispatchEvent(new Event('atelier-focus-gallery'));
           const target = getComputedStyle(node).display === 'none' ? node.parentElement : node;
           highlightPreviewTarget(target,'Este recurso está en una sección oculta.');
           if (target.hasAttribute('data-resource-highlight') && target.dataset.visualKey) pickVisualNode(target);
@@ -2140,7 +2147,7 @@
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css?v=sobre-rsvp-2','odette.js?v=sobre-rsvp-2'],
+      odette: ['odette.css?v=galeria-1','odette.js?v=galeria-1'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],
