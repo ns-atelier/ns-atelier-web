@@ -201,31 +201,217 @@
     }
     draw();const timer=setInterval(()=>{if(!rv.isConnected){clearInterval(timer);return;}draw();},1000);
   }
-  function makeReveals(rv) {
-    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if (document.documentElement.classList.contains('visual-editor')) return;
-    const observer = new IntersectionObserver(entries=>{
-      for (const {target,isIntersecting} of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        if (target.matches('img')) {
-          if (target.complete && target.naturalWidth) target.classList.add('odette-in-view');
-          else target.addEventListener('load',()=>target.classList.add('odette-in-view'),{once:true});
-        } else {
-          target.classList.add('odette-in-view');
+  // Non-destructive, viewport-scoped animation of the original artwork.
+  // Canvas only composites existing pixels; it never reads them back (remote assets are supported).
+  function mountArtworkMotion(rv) {
+    const sources=[
+      [rv.querySelector('#hero video'),'hero'],
+      [rv.querySelector('#countdown img'),'countdown'],
+      [rv.querySelector('#when-where img'),'venue'],
+      [rv.querySelector('img[alt="Ilustración del código de vestimenta"]'),'dress']
+    ].filter(([source])=>source);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    if(reduced.matches||!('IntersectionObserver' in window))return;
+    const layers=new Map();
+    const visible=new Set();
+    let frame=0,last=0;
+    function createLayer(source,kind) {
+      const parent=source.parentElement;
+      if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+      const canvas=document.createElement('canvas');
+      canvas.className='odette-art-motion';canvas.setAttribute('aria-hidden','true');
+      canvas.hidden=true;
+      source.after(canvas);
+      const ctx=canvas.getContext('2d');
+      const original=document.createElement('canvas'),patch=document.createElement('canvas');
+      const orig=original.getContext('2d'),p=patch.getContext('2d');
+      if(!ctx||!orig||!p){canvas.remove();return null;}
+      return {source,kind,canvas,ctx,original,orig,patch,p,started:0,entered:0};
+    }
+    function sync(layer) {
+      const {source,canvas,original}=layer;
+      const style=getComputedStyle(source);
+      const w=source.clientWidth,h=source.clientHeight;
+      if(!w||!h||style.display==='none'||style.visibility==='hidden'||Number(style.opacity)===0)return false;
+      const video=source.tagName==='VIDEO';
+      const iw=video?source.videoWidth:source.naturalWidth,ih=video?source.videoHeight:source.naturalHeight;
+      if(!iw||!ih||(video&&source.readyState<2))return false;
+      // Keep animation light on phones; the actual full-resolution artwork is still underneath.
+      const ratio=Math.min(1,540/w,960/h);
+      const cw=Math.max(1,Math.round(w*ratio)),ch=Math.max(1,Math.round(h*ratio));
+      if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;original.width=cw;original.height=ch;}
+      canvas.style.left=source.offsetLeft+'px';canvas.style.top=source.offsetTop+'px';
+      canvas.style.width=w+'px';canvas.style.height=h+'px';
+      canvas.style.transform=style.transform;canvas.style.transformOrigin=style.transformOrigin;
+      canvas.style.translate=style.translate;canvas.style.rotate=style.rotate;canvas.style.scale=style.scale;
+      canvas.style.opacity=style.opacity;
+      canvas.style.borderRadius=style.borderRadius;
+      const fit=style.objectFit;
+      let dw=cw,dh=ch;
+      if(fit==='contain'||fit==='cover'){
+        const factor=fit==='contain'?Math.min(cw/iw,ch/ih):Math.max(cw/iw,ch/ih);
+        dw=iw*factor;dh=ih*factor;
+      }
+      layer.orig.clearRect(0,0,cw,ch);
+      try{layer.orig.drawImage(source,(cw-dw)/2,(ch-dh)/2,dw,dh);}
+      catch{return false;}
+      return true;
+    }
+    // Each bend is feathered at its edges, so the stationary background and
+    // the moving embroidery blend together without moving the text or architecture.
+    function wind(layer,x,y,width,height,t,phase,strength,side) {
+      const {canvas,ctx,original,patch,p}=layer;
+      const W=canvas.width,H=canvas.height;
+      const sx=Math.round(x*W),sy=Math.round(y*H);
+      const pw=Math.max(2,Math.round(width*W)),ph=Math.max(2,Math.round(height*H));
+      if(patch.width!==pw||patch.height!==ph){patch.width=pw;patch.height=ph;}
+      p.clearRect(0,0,pw,ph);
+      const strips=Math.min(32,Math.ceil(ph/6));
+      for(let i=0;i<strips;i++){
+        const a=Math.floor(i*ph/strips),b=Math.floor((i+1)*ph/strips);
+        const u=(a+b)/(2*ph);
+        const bend=Math.sin(t*1.35+phase+u*2.7)*strength*W*Math.sin(Math.PI*u);
+        const shift=side*bend;
+        // The crop is taken from the same artwork and never stretches its layout box.
+        const fromX=Math.max(0,Math.min(W-pw,sx-shift));
+        p.drawImage(original,fromX,sy+a,pw,b-a,0,a,pw,b-a);
+      }
+      p.globalCompositeOperation='destination-in';
+      const horizontal=p.createLinearGradient(0,0,pw,0);
+      const mask=alpha=>'rgba(0,0,0,'+alpha+')';
+      horizontal.addColorStop(0,mask(side===1?.92:0));
+      horizontal.addColorStop(.18,mask(1));horizontal.addColorStop(.82,mask(1));
+      horizontal.addColorStop(1,mask(side===-1?.92:0));
+      p.fillStyle=horizontal;p.fillRect(0,0,pw,ph);
+      const vertical=p.createLinearGradient(0,0,0,ph);
+      vertical.addColorStop(0,mask(0));vertical.addColorStop(.15,mask(1));
+      vertical.addColorStop(.85,mask(1));vertical.addColorStop(1,mask(0));
+      p.fillStyle=vertical;p.fillRect(0,0,pw,ph);
+      p.globalCompositeOperation='source-over';
+      ctx.drawImage(patch,sx,sy);
+    }
+    function rings(layer,t) {
+      const {canvas,ctx,original}=layer,W=canvas.width,H=canvas.height;
+      // The original image contains the four rings, while the numbers are HTML.
+      // Rotate only the circular image crops around their original centers.
+      [.165,.3875,.61,.833].forEach((fraction,i)=>{
+        const x=W*fraction,y=H*.607,r=W*.104;
+        ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
+        ctx.translate(x,y);ctx.rotate(t*(i%2?-.17:.17));
+        ctx.drawImage(original,-x,-y);ctx.restore();
+      });
+    }
+    function sparkles(layer,t) {
+      const {canvas,ctx}=layer,W=canvas.width,H=canvas.height;
+      // Small glints follow the line of the embroidered garments rather than
+      // flashing the entire image or the accompanying text.
+      const points=[[.105,.68],[.205,.54],[.315,.70],[.42,.47],[.52,.64],[.63,.52],[.74,.69],[.86,.55],[.92,.70]];
+      points.forEach(([x,y],i)=>{
+        const wave=(t*.46+i*.117)%1;
+        const alpha=Math.pow(Math.max(0,Math.sin(wave*Math.PI*2)),9)*.9;
+        if(alpha<.025)return;
+        const px=x*W,py=y*H,r=W*.014;
+        const glow=ctx.createRadialGradient(px,py,0,px,py,r*2.2);
+        glow.addColorStop(0,'rgba(255,250,231,'+alpha+')');
+        glow.addColorStop(1,'rgba(255,250,231,0)');
+        ctx.fillStyle=glow;ctx.fillRect(px-r*2.2,py-r*2.2,r*4.4,r*4.4);
+        ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#fffdf0';
+        ctx.beginPath();ctx.moveTo(px,py-r);ctx.quadraticCurveTo(px,py,px+r*.7,py);
+        ctx.quadraticCurveTo(px,py,px,py+r);ctx.quadraticCurveTo(px,py,px-r*.7,py);
+        ctx.quadraticCurveTo(px,py,px,py-r);ctx.fill();ctx.restore();
+      });
+    }
+    function paint(layer,now) {
+      if(!sync(layer)){layer.canvas.hidden=true;return;}
+      const {canvas,ctx,kind}=layer;
+      const t=(now-layer.started)/1000;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      // Fade the motion in on each re-entry, rather than jump to a new pose.
+      ctx.globalAlpha=Math.min(1,t/.35);
+      if(kind==='hero'){
+        wind(layer,0,.055,.32,.87,t,.2,.014,1);
+        wind(layer,.68,.055,.32,.87,t,2.3,.014,-1);
+      }else if(kind==='countdown'){
+        wind(layer,.04,.015,.92,.34,t,.7,.013,1);
+        wind(layer,.11,.79,.78,.20,t,2,.009,-1);
+        rings(layer,t);
+      }else if(kind==='venue'){
+        wind(layer,0,.015,.245,.86,t,.4,.016,1);
+        wind(layer,.755,.015,.245,.86,t,2.5,.016,-1);
+      }else if(kind==='dress'){
+        sparkles(layer,t);
+      }
+      ctx.globalAlpha=1;canvas.hidden=false;
+    }
+    function permitted(){
+      return rv.isConnected&&!document.hidden&&!reduced.matches&&
+        !document.body.classList.contains('locked')&&!document.documentElement.classList.contains('visual-editor');
+    }
+    function tick(now){
+      frame=0;
+      if(!permitted()||!visible.size){
+        layers.forEach(layer=>{layer.canvas.hidden=true;layer.started=0;});return;
+      }
+      if(now-last>=40){
+        last=now;
+        for(const source of visible){
+          const layer=layers.get(source);if(!layer)continue;
+          if(!layer.started)layer.started=now;
+          try{paint(layer,now);}catch(error){layer.canvas.hidden=true;visible.delete(source);console.warn('Odette: animación decorativa no disponible',error);}
         }
       }
-    },{threshold:0.02});
-    function observeContent() {
-      if (document.body.classList.contains('locked')) return;
+      if(visible.size)frame=requestAnimationFrame(tick);
+    }
+    function wake(){
+      if(!rv.isConnected){observer.disconnect();stateObserver.disconnect();return;}
+      if(!permitted()){
+        if(frame)cancelAnimationFrame(frame);frame=0;
+        layers.forEach(layer=>{layer.canvas.hidden=true;layer.started=0;});
+      }else if(visible.size&&!frame)frame=requestAnimationFrame(tick);
+    }
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(isIntersecting)visible.add(target);
+        else{
+          visible.delete(target);
+          const layer=layers.get(target);if(layer){layer.canvas.hidden=true;layer.started=0;}
+        }
+      }
+      wake();
+    },{threshold:.08});
+    sources.forEach(([source,kind])=>{
+      const layer=createLayer(source,kind);
+      if(layer){layers.set(source,layer);observer.observe(source);}
+    });
+    const stateObserver=new MutationObserver(wake);
+    stateObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+    stateObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',wake);
+    reduced.addEventListener?.('change',wake);
+  }
+  function makeReveals(rv) {
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(document.documentElement.classList.contains('visual-editor'))return;
+    const artwork=new Set([rv.querySelector('#countdown img'),rv.querySelector('#when-where img'),
+      rv.querySelector('img[alt="Ilustración del código de vestimenta"]')]);
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!isIntersecting){target.classList.remove('odette-in-view');continue;}
+        if(document.body.classList.contains('locked'))continue;
+        target.classList.add('odette-in-view');
+      }
+    },{threshold:.08});
+    function observeContent(){
+      if(document.body.classList.contains('locked'))return;
       unlocked.disconnect();
-      for (const node of rv.querySelectorAll('h1 span,h2,h3,p,img')) {
-        if (node.closest('form,.odette-rsvp-envelope,.odette-gallery')) continue;
+      for(const node of rv.querySelectorAll('h1 span,h2,h3,p,img')){
+        if(node.closest('form,.odette-rsvp-envelope,.odette-gallery')||artwork.has(node))continue;
         node.classList.add(node.matches('img')?'odette-image-motion':'odette-type-motion');
         observer.observe(node);
       }
+      mountArtworkMotion(rv);
     }
-    const unlocked = new MutationObserver(observeContent);
+    const unlocked=new MutationObserver(observeContent);
     unlocked.observe(document.body,{attributes:true,attributeFilter:['class']});
     observeContent();
   }

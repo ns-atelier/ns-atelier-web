@@ -1460,3 +1460,8 @@ html:not(.visual-editor) .odette-rsvp-envelope[aria-expanded="true"] .odette-env
 .odette-root .odette-gallery-controls button:focus-visible,.odette-root .odette-gallery-track:focus-visible{outline:2px solid #435c72;outline-offset:2px;}
 html:not(.visual-editor) .odette-root .odette-gallery-slide:has(> img:is([hidden],[style*="display: none"],[style*="display:none"])){display:none;}
 html:not(.visual-editor) .odette-root .odette-gallery:not(:has(.odette-gallery-slide > img:not([hidden],[style*="display: none"],[style*="display:none"]))){display:none;}
+
+/* Motion layers never take part in layout, editing, hit testing or resource uploads. */
+.odette-root .odette-art-motion{position:absolute;display:block;pointer-events:none!important;user-select:none;max-width:none;margin:0;padding:0;z-index:auto;}
+.odette-root .odette-art-motion[hidden],.visual-editor .odette-root .odette-art-motion{display:none!important;}
+@media(prefers-reduced-motion:reduce){.odette-root .odette-art-motion{display:none!important;}}
