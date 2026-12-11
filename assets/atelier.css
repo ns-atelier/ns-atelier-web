@@ -2356,7 +2356,7 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   }
 }
 
-.atelier-site .design-card[data-model-id="red-vibrante"] .design-media-link img {
+.atelier-site :is(#catalogGrid, .catalog-3d-track) .design-card[data-model-id="red-vibrante"] .design-media-link img {
   position: absolute;
   inset: 0;
   width: 78%;
