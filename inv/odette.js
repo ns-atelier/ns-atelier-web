@@ -389,6 +389,99 @@
     document.addEventListener('visibilitychange',wake);
     reduced.addEventListener?.('change',wake);
   }
+  // Text typing is driven by stable layout rectangles, never by the
+  // intersection of the animated (clipped) lettering itself.
+  function mountTextTyping(rv) {
+    if(typeof Element.prototype.animate!=='function')return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const groups=new Map();
+    const selector='h1,h1 span,h2,h3,p,#hero .flex-1 > span,[data-odette-schedule] .grid > span';
+    for(const node of rv.querySelectorAll(selector)){
+      if(node.matches('h1')&&node.querySelector('span'))continue;
+      if(node.closest('form,.odette-rsvp-envelope,.odette-gallery-controls,[data-nacar-text-control],#countdown'))continue;
+      if(node.closest('h1 span')&&node.parentElement.closest('h1 span'))continue;
+      const length=Array.from(node.textContent.trim()).length;
+      if(length<2)continue;
+      const section=node.closest('section,footer')||rv;
+      if(!groups.has(section))groups.set(section,[]);
+      groups.get(section).push({node,armed:true,animation:null,length});
+    }
+    let pending=0,disposed=false;
+    const cancel=state=>{
+      if(state.animation){state.animation.cancel();state.animation=null;}
+    };
+    function dispose(){
+      if(disposed)return;
+      disposed=true;
+      if(pending)cancelAnimationFrame(pending);
+      for(const states of groups.values())states.forEach(cancel);
+      document.removeEventListener('scroll',queue,true);
+      window.removeEventListener('resize',queue);
+      document.removeEventListener('visibilitychange',queue);
+      reduced.removeEventListener?.('change',queue);
+      statusObserver.disconnect();
+    }
+    function scan(){
+      pending=0;
+      if(!rv.isConnected){dispose();return;}
+      if(document.hidden||reduced.matches||document.body.classList.contains('locked')||
+         document.documentElement.classList.contains('visual-editor')){
+        for(const states of groups.values())states.forEach(cancel);
+        return;
+      }
+      const height=document.documentElement.clientHeight||window.innerHeight;
+      // Re-arm only when a text is completely beyond the viewport with a
+      // generous margin. Tiny scroll movements cannot restart its animation.
+      const margin=90;
+      for(const [section,states] of groups){
+        const bounds=section.getBoundingClientRect();
+        if(bounds.bottom < -margin || bounds.top > height+margin){
+          for(const state of states){cancel(state);state.armed=true;}
+          continue;
+        }
+        for(const state of states){
+          const {node,length}=state;
+          const rect=node.getBoundingClientRect();
+          if(!rect.width||!rect.height||!node.isConnected){
+            cancel(state);continue;
+          }
+          if(rect.bottom < -margin || rect.top > height+margin){
+            cancel(state);state.armed=true;continue;
+          }
+          const visible=Math.min(rect.bottom,height)-Math.max(rect.top,0);
+          if(!state.armed||visible<Math.min(rect.height*.35,18))continue;
+          state.armed=false;
+          const style=getComputedStyle(node);
+          if(style.visibility==='hidden'||Number(style.opacity)===0||
+             node.closest('[hidden],[data-atelier-section-hidden]'))continue;
+          // One finite stepped reveal. The underlying text is never replaced
+          // or hidden, and the animation has no persistent fill.
+          try{
+            const animation=node.animate([
+              {clipPath:'inset(-35% 100% -35% -18%)'},
+              {clipPath:'inset(-35% -18% -35% -18%)'}
+            ],{duration:Math.max(420,Math.min(1450,230+length*24)),
+               easing:'steps('+Math.max(4,Math.min(48,length))+', end)',
+               iterations:1,fill:'none'});
+            state.animation=animation;
+            animation.onfinish=()=>{if(state.animation===animation)state.animation=null;};
+          }catch{/* Unsupported effects leave the original text fully visible. */}
+        }
+      }
+    }
+    function queue(){
+      if(!disposed&&!pending)pending=requestAnimationFrame(scan);
+    }
+    const statusObserver=new MutationObserver(queue);
+    statusObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+    statusObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('scroll',queue,{passive:true,capture:true});
+    window.addEventListener('resize',queue,{passive:true});
+    document.addEventListener('visibilitychange',queue);
+    reduced.addEventListener?.('change',queue);
+    window.addEventListener('pagehide',dispose,{once:true});
+    queue();
+  }
   function makeReveals(rv) {
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     if(document.documentElement.classList.contains('visual-editor'))return;
@@ -413,6 +506,7 @@
         observer.observe(node);
       }
       mountArtworkMotion(rv);
+      mountTextTyping(rv);
     }
     const unlocked=new MutationObserver(observeContent);
     unlocked.observe(document.body,{attributes:true,attributeFilter:['class']});
