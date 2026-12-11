@@ -223,6 +223,9 @@
     const card = layout.cloneNode(true);
     card.classList.remove('reveal');
     card.dataset.modelId = item.id;
+    for (const axis of ['size', 'x', 'y']) {
+      card.style.setProperty('--cover-' + axis, 'var(--cover-' + item.id + '-' + axis + ', var(--cover-general-' + axis + '))');
+    }
     card.dataset.modelName = item.nombre;
     card.dataset.categoryLabel = String(item.categoria || '').trim();
     card.dataset.category = normalizeText(card.dataset.categoryLabel);

@@ -126,6 +126,21 @@
 
   function apply(values) {
     for (const field of fields) {
+      if (field.mode === 'coverLayout') {
+        const [, , model, axis] = field.id.split('.');
+        const property = '--cover-' + model + '-' + axis;
+        const input = String(values[field.id] ?? field.default).trim().replace(/%$/, '').trim();
+        if (input.toLowerCase() === 'general') {
+          document.body.style.setProperty(property, 'var(--cover-general-' + axis + ')');
+        } else if (/^\d+(?:[.,]\d+)?$/.test(input)) {
+          const number = Number(input.replace(',', '.'));
+          const bounded = Math.max(axis === 'size' ? 20 : 0, Math.min(100, number));
+          document.body.style.setProperty(property, bounded + '%');
+        } else {
+          document.body.style.removeProperty(property);
+        }
+        continue;
+      }
       const elements = targets(field);
       const deferred = [...elements].some(el => el.matches('[data-web-src],[data-web-poster]'));
       const configured = Object.hasOwn(values, field.id) && typeof values[field.id] === 'string'

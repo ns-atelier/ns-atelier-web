@@ -2356,13 +2356,20 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   }
 }
 
-.atelier-site :is(#catalogGrid, .catalog-3d-track) .design-card[data-model-id="red-vibrante"] .design-media-link img {
+body.atelier-site {
+  --cover-general-size: 100%;
+  --cover-general-x: 50%;
+  --cover-general-y: 50%;
+  --cover-red-vibrante-size: 78%;
+}
+.atelier-site :is(#catalogGrid, .catalog-3d-track) .design-card[data-model-id] .design-media-link img {
   position: absolute;
-  inset: 0;
-  width: 78%;
-  height: 78%;
-  margin: auto;
+  left: var(--cover-x);
+  top: var(--cover-y);
+  transform: translate(calc(0% - var(--cover-x)), calc(0% - var(--cover-y)));
+  width: var(--cover-size);
+  height: var(--cover-size);
   padding: 0;
   object-fit: contain;
-  object-position: center;
+  object-position: var(--cover-x) var(--cover-y);
 }
