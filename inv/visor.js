@@ -2059,7 +2059,9 @@
         if (node.matches('img,a,video') || !visualNodes.get(node.dataset.visualKey)?.editable) e.preventDefault();
         const movable = node.closest('[data-calendar-art]') || node;
         const pos=(movable.style.translate||'0 0').split(' ').map(parseFloat);
-        drag={el:movable,x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0,moved:false,picked:visualSelected?.el===movable};
+        const scaledRoot=movable.closest('.odette-uniform-layout');
+        const coordinateScale=scaledRoot ? parseFloat(getComputedStyle(scaledRoot).getPropertyValue('--odette-preview-scale')) || 1 : 1;
+        drag={el:movable,x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0,coordinateScale,moved:false,picked:visualSelected?.el===movable};
         try{node.setPointerCapture(e.pointerId);}catch{}
       });
       document.addEventListener('pointermove',e=>{
@@ -2071,7 +2073,7 @@
           if (!drag.picked) { pickVisualNode(drag.el); drag.picked=true; }
           suppressPickedClick=true;
         }
-        commit({x:Math.round(drag.left+dx),y:Math.round(drag.top+dy)});
+        commit({x:Math.round(drag.left+dx/drag.coordinateScale),y:Math.round(drag.top+dy/drag.coordinateScale)});
       });
       for (const event of ['pointerup','pointercancel']) document.addEventListener(event,()=>{
         if (drag?.moved) setTimeout(()=>{ suppressPickedClick=false; }, 0);
@@ -2147,7 +2149,7 @@
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css?v=texto-estable-2','odette.js?v=tipeo-estable-3'],
+      odette: ['odette.css?v=movil-uniforme-4','odette.js?v=movil-uniforme-4'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],

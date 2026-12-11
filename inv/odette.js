@@ -65,6 +65,28 @@
       },{once:true});
     });
   }
+  // Shared logical mobile canvas: every saved pixel position, font and
+  // decoration scales together, rather than reflowing in the panel iframe.
+  function mountUniformLayout(rv,host) {
+    if(!window.CSS?.supports('zoom','0.9'))return;
+    const designWidth=390, maxWidth=540;
+    let last=0;
+    function fit(){
+      if(!rv.isConnected){observer?.disconnect();window.removeEventListener('resize',fit);return;}
+      const available=host.clientWidth;
+      if(!available)return;
+      const width=Math.min(available,maxWidth);
+      if(width===last)return;
+      last=width;
+      rv.style.setProperty('--odette-preview-scale',String(width/designWidth));
+      rv.classList.add('odette-uniform-layout');
+    }
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(fit):null;
+    observer?.observe(host);
+    window.addEventListener('resize',fit,{passive:true});
+    window.addEventListener('pagehide',()=>{observer?.disconnect();window.removeEventListener('resize',fit);},{once:true});
+    fit();
+  }
   function mountGallery(rv,media) {
     const photos=['foto1','foto2','foto3','foto4']
       .map(field=>({field,src:mediaUrl(media[field],'')})).filter(p=>p.src);
@@ -113,7 +135,8 @@
     }
     function focusSlide(slide,instant=false){
       if(!slide)return;
-      const left=track.scrollLeft+slide.getBoundingClientRect().left-track.getBoundingClientRect().left;
+      const scale=track.clientWidth ? track.getBoundingClientRect().width/track.clientWidth : 1;
+      const left=track.scrollLeft+(slide.getBoundingClientRect().left-track.getBoundingClientRect().left)/(scale||1);
       track.scrollTo({left,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
     function move(delta){
@@ -690,6 +713,7 @@
     root.replaceChildren(document.importNode(markup,true));
     const rv=el(root,'.odette-root');
     fonts();document.body.classList.add('odette-mode');
+    mountUniformLayout(rv,root);
     const background = String(data.colores?.fondo || '').trim();
     if (/^#[\da-f]{6}$/i.test(background) && !/^#(?:282421|000000)$/i.test(background)) {
       rv.style.background = background;

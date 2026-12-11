@@ -1458,3 +1458,19 @@ html:not(.visual-editor) .odette-root .odette-gallery:not(:has(.odette-gallery-s
 .odette-root .odette-art-motion{position:absolute;display:block;pointer-events:none!important;user-select:none;max-width:none;margin:0;padding:0;z-index:auto;}
 .odette-root .odette-art-motion[hidden],.visual-editor .odette-root .odette-art-motion{display:none!important;}
 @media(prefers-reduced-motion:reduce){.odette-root .odette-art-motion{display:none!important;}}
+
+/* Same logical 390 × 693.33 mobile canvas in editor and public invitation.
+   CSS zoom scales the complete layout (including saved pixel offsets) and
+   maintains normal scroll height; the design is never stretched separately. */
+body.odette-mode .odette-root.odette-uniform-layout {
+  width:390px;min-width:390px;max-width:none;min-height:0;
+  zoom:var(--odette-preview-scale,1);
+  -webkit-text-size-adjust:none;text-size-adjust:none;
+}
+.odette-root.odette-uniform-layout #hero {height:auto;aspect-ratio:9/16;}
+.odette-root.odette-uniform-layout #hero > .z-10 > .mt-auto {
+  margin-bottom:10.6666667cqw;
+}
+.odette-root.odette-uniform-layout .section-padding {padding:32px 14px;}
+/* In browsers without CSS zoom, still use design-relative spacing. */
+.odette-root #hero > .z-10 > .mt-auto {margin-bottom:10.6666667cqw;}
