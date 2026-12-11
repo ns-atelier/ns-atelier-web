@@ -2355,3 +2355,14 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
     transition: opacity .15s ease;
   }
 }
+
+.atelier-site .design-card[data-model-id="red-vibrante"] .design-media-link img {
+  position: absolute;
+  inset: 0;
+  width: 78%;
+  height: 78%;
+  margin: auto;
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+}
