@@ -229,9 +229,9 @@
       card.style.setProperty('--cover-' + axis, 'var(--cover-' + item.id + '-' + axis + ', var(--cover-general-' + axis + '))');
     }
     card.dataset.modelName = item.nombre;
-    card.dataset.categoryLabel = String(item.categoria || '').trim();
+    card.dataset.categoryLabel = categoryLabel(item.categoria);
     card.dataset.category = normalizeText(card.dataset.categoryLabel);
-    card.dataset.search = normalizeText([item.nombre, item.descripcion, item.categoria, item.id].join(' '));
+    card.dataset.search = normalizeText([item.nombre, item.descripcion, item.categoria, card.dataset.categoryLabel, item.id].join(' '));
 
     const image = card.querySelector('img');
     if (image) {
@@ -424,6 +424,26 @@
     const is3d = viewMode === '3d';
     viewMode3d?.setAttribute('aria-pressed', String(is3d));
     viewModeGrid?.setAttribute('aria-pressed', String(!is3d));
+  }
+
+  const catalogCategories = [
+    ['Bodas', /\b(?:bodas?|matrimonios?)\b/],
+    ['Aniversarios', /aniversario/],
+    ['Graduaciones', /graduacion|egres/],
+    ['Promociones', /promocion/],
+    ['Fiestas infantiles', /infantil|infancia/],
+    ['Cumpleaños', /cumplea/],
+    ['XV años', /\bxv\b|quincea/],
+    ['Bautizos', /bautiz/],
+    ['Compromisos', /compromiso/],
+    ['Galas y eventos', /gala|corporativ/],
+    ['Otros', /^otros?$/]
+  ];
+
+  function categoryLabel(value) {
+    const current = String(value || '').trim();
+    const key = normalizeText(current);
+    return catalogCategories.find(([,match]) => match.test(key))?.[0] || current;
   }
 
   function buildCategoryFilters(cards) {
