@@ -665,6 +665,8 @@
     .sg-location:has(.sg-petal-film.playing) .sg-petal{display:none}
     .visual-editor [data-picked]{outline:2px solid #2878b8!important;outline-offset:-2px;touch-action:none;cursor:move}
 .visual-editor [data-visual-key]{pointer-events:auto}
+.visual-editor [data-picked][data-atelier-locked]{outline:2px dashed #985b18!important;cursor:default;touch-action:pan-y}
+.visual-editor [data-picked]:not([data-atelier-locked]){outline-color:#8c294a!important}
     .visual-editor [data-resource-highlight]{outline:3px solid #2878b8!important;outline-offset:-3px}
 .visual-editor [data-atelier-hidden]{outline:1px dashed #a97753;opacity:.45!important}
 #weiOverlay.np-letter #weiImg{display:none}
@@ -855,6 +857,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=capas-privadas-1"></script>
+  <script src="visor.js?v=capas-privadas-2"></script>
 </body>
 </html>
