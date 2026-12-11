@@ -2003,12 +2003,13 @@
         applyGeometry(visualSelected.el,visualEdits[key]);
         sendPanel('atelier-edit',{key,patch:v});
       }
-      function pickVisualNode(node) {
+      function pickVisualNode(node,localOnly=false) {
         if (!node || !visualNodes.has(node.dataset.visualKey)) return;
         visualSelected?.el.removeAttribute('data-picked');
         visualSelected=visualNodes.get(node.dataset.visualKey);
         node.dataset.picked='';
         activateLayer?.(visualSelected);
+        if(localOnly===true)return;
         const computed=getComputedStyle(node);
         const editState=visualEdits[node.dataset.visualKey] || {};
         const toHex=raw=>{
@@ -2776,9 +2777,14 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts) {
       }
       pick.className='pick';pick.title=label;
       pick.append(make('small',group(el)+' · '+kind(item)+(state(el).locked?' · Bloqueada':'')),label);
-      pick.onclick=()=>{showSection(!!el.closest('#weiOverlay'),false);select(el);open(false);el.scrollIntoView({block:'center',inline:'nearest'});};
+      pick.onclick=()=>{open(false);
+        const cover=!!el.closest('#weiOverlay');
+        if(cover!==!!document.getElementById('weiOverlay')?.getClientRects().length)showSection(cover,false);
+        select(el,true);
+        const rect=el.getBoundingClientRect();
+        if(!cover)window.scrollBy({top:rect.top+rect.height/2-innerHeight*.4,behavior:'instant'});};
       eye.setAttribute('aria-label',eye.textContent+' '+label);
-      eye.onclick=()=>{select(el);commit({hidden:!hidden});draw();};
+      eye.onclick=()=>{select(el,true);commit({hidden:!hidden});draw();};
       row.append(pick,eye);list.append(row);
     }
     get('small').textContent=matches.length?matches.length+' capas · Mayor orden delante':'Sin coincidencias';
@@ -2792,7 +2798,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts) {
     get('strong').textContent=name(item);
     tools.replaceChildren();
     function button(text,fn){const b=make('button',text);b.onclick=fn;tools.append(b);}
-    function update(patch){commit(patch);select(el);}
+    function update(patch){commit(patch);select(el,true);}
     function editor(build){
       fields.replaceChildren();fields.hidden=false;build();
     }
