@@ -1984,7 +1984,7 @@
       root.classList.add('visual-editor');
       let activateLayer;
       if (/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(panelOrigin) || /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(panelOrigin) || panelOrigin==='https://script.google.com' || panelOrigin===location.origin) {
-        activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP);
+        activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP,panelOrigin);
       }
       document.addEventListener('keydown', e=>{
         if (e.target.closest?.('[data-atelier-layers]') && e.composedPath()[0]?.matches?.('input,textarea,select'))return;
@@ -2700,7 +2700,7 @@
       }
     })();
 
-function atelierLayers(nodes,select,commit,showSection,edits,fonts) {
+function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin) {
   const host=document.createElement('div');
   host.dataset.atelierLayers='';
   host.style.cssText='position:fixed;right:10px;top:12px;z-index:2147483646';
@@ -2860,6 +2860,10 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts) {
     button(el.hasAttribute('data-atelier-hidden')?'Mostrar':'Ocultar',()=>update({hidden:!el.hasAttribute('data-atelier-hidden')}));
   }
   get('#toggle').onclick=()=>open(panel.hidden);
+  window.addEventListener('message',event=>{
+    if(event.source!==parent || event.origin!==panelOrigin || event.data?.type!=='atelier-open-layers')return;
+    open(panel.hidden);
+  });
   get('#close').onclick=()=>{bar.hidden=true;};
   get('#search').oninput=draw;get('#kind').onchange=draw;get('#group').onchange=draw;
   ui.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);bar.hidden=true;}});
