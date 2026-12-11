@@ -35,6 +35,69 @@
     /* Loading & Error */
     #loading { position: fixed; inset: 0; z-index: 200000; background: var(--bg); display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; font: 20px Georgia, serif; color: var(--ink); }
     #loading.hidden { display: none; }
+
+    #loading:has(.invite-loader) {
+      background: radial-gradient(ellipse at 50% 40%, #fffaf2 0%, #f8eedf 65%, #f2e5d7 100%);
+      color: #513b38;
+    }
+    .invite-loader {
+      display: grid;
+      justify-items: center;
+      gap: 22px;
+      width: min(100%, 360px);
+    }
+    .invite-loader-seal {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 88px;
+      aspect-ratio: 1;
+      border: 1px solid #9f7850;
+      border-radius: 50%;
+      background: linear-gradient(148deg, #70324b, #44182c 75%);
+      color: #fff1d7;
+      box-shadow: 0 12px 24px #57243b24, inset 0 0 0 5px #fff4de16;
+      font: italic 29px/1 Georgia, serif;
+      letter-spacing: -.08em;
+    }
+    .invite-loader-seal::after {
+      position: absolute;
+      inset: -7px;
+      border-radius: inherit;
+      border: 1px solid #ab815853;
+      border-top-color: #9a6b3a;
+      border-right-color: #c39c72;
+      content: "";
+      animation: invite-loader-orbit 2.6s linear infinite;
+    }
+    .invite-loader-label {
+      margin: 0;
+      font: clamp(19px, 5vw, 24px)/1.35 Georgia, serif;
+    }
+    .invite-loader-track {
+      position: relative;
+      overflow: hidden;
+      width: 82px;
+      height: 2px;
+      border-radius: 4px;
+      background: #ddc8ad;
+    }
+    .invite-loader-track::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, #9c6d46, transparent);
+      content: "";
+      animation: invite-loader-glow 1.7s ease-in-out infinite;
+    }
+    @keyframes invite-loader-orbit { to { transform: rotate(1turn); } }
+    @keyframes invite-loader-glow {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .invite-loader-seal::after, .invite-loader-track::after { animation: none; }
+    }
+
     .errBox { max-width: 420px; background: #fffaf3; border: 1px solid #e5d5c1; border-radius: 14px; padding: 26px; font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
     .errBox h2 { font-family: Georgia, serif; margin-bottom: 10px; color: var(--accent); }
     .errBox a { display: inline-block; margin-top: 14px; color: var(--btn-bg); font-weight: 600; }
@@ -652,7 +715,13 @@
   </style>
 </head>
 <body>
-  <div id="loading" role="status">Preparando tu invitación…</div>
+  <div id="loading" role="status">
+    <div class="invite-loader">
+      <span class="invite-loader-seal" aria-hidden="true">N&amp;S</span>
+      <p class="invite-loader-label">Preparando tu invitación…</p>
+      <span class="invite-loader-track" aria-hidden="true"></span>
+    </div>
+  </div>
 
   <!-- Audio & Opening Sequence -->
   <audio id="weiAudio" loop preload="none"></audio>
