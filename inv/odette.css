@@ -1445,3 +1445,18 @@ html:not(.visual-editor) .odette-rsvp-envelope[aria-expanded="true"] .odette-env
 .visual-editor .odette-root :is(#countdown,#when-where,[data-odette-schedule]) .absolute:not([data-visual-key]) { pointer-events:none; }
 .visual-editor .odette-root [data-visual-key] { pointer-events:auto; touch-action:none; }
 .visual-editor .odette-root [data-odette-icon] svg { pointer-events:none; }
+
+/* Dedicated Odette gallery, separate from all decorative section frames. */
+.odette-root .odette-gallery{width:min(90%,420px);margin:36px auto 40px;padding:20px 14px 14px;border:1px solid #b5a582;border-radius:22px;background:linear-gradient(150deg,#f6f4ed,#dce3e7);box-shadow:0 10px 30px #25394a15;color:#23394b;text-align:center;overflow:hidden;}
+.odette-root .odette-gallery h2{font-size:clamp(25px,7cqw,38px);font-weight:500;margin:0 0 16px;}
+.odette-root .odette-gallery-track{display:flex;gap:12px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;}
+.odette-root .odette-gallery-track::-webkit-scrollbar{display:none;}
+.odette-root .odette-gallery-slide{flex:0 0 100%;min-width:0;aspect-ratio:4/5;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;border-radius:120px 120px 14px 14px / 90px 90px 14px 14px;background:#cfd7dc;border:1px solid #b7a88c;}
+.odette-root .odette-gallery-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:100%;}
+.odette-root .odette-gallery-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:15px;font:500 12px/1 "Jost",sans-serif;letter-spacing:.12em;}
+.odette-root .odette-gallery-controls[hidden]{display:none!important;}
+.odette-root .odette-gallery-controls button{width:38px;height:38px;border:1px solid #b5a582;border-radius:50%;background:#fffaf0;color:#23394b;font:400 27px/1 Georgia,serif;cursor:pointer;}
+.odette-root .odette-gallery-controls button:disabled{opacity:.35;cursor:default;}
+.odette-root .odette-gallery-controls button:focus-visible,.odette-root .odette-gallery-track:focus-visible{outline:2px solid #435c72;outline-offset:2px;}
+html:not(.visual-editor) .odette-root .odette-gallery-slide:has(> img:is([hidden],[style*="display: none"],[style*="display:none"])){display:none;}
+html:not(.visual-editor) .odette-root .odette-gallery:not(:has(.odette-gallery-slide > img:not([hidden],[style*="display: none"],[style*="display:none"]))){display:none;}
