@@ -1215,11 +1215,12 @@
       return {model,fields:[...fields],media:[...media]};
     }
 
-    function listResources(t, d, m, structure) {
+    function listResources(t, d, m, structure, sections) {
       const base = t.media?._layout || {}, custom = d.layout || {};
       if (!editingView && ![...Object.keys(base), ...Object.keys(custom)].some(key => key.startsWith('resource.')) &&
           !Object.values(m).includes('__oculto__')) return;
       const items = [];
+      const visibility = [];
       const groupCounts = new Map();
       const design = String(t.estilo || t.id || 'general').toLowerCase().replace(/[^a-z0-9]/g, '') || 'general';
       const slots = [...(designResourceSlots[design] || []), ...resourceSlots];
@@ -1229,7 +1230,10 @@
         const patch = {...base[key], ...custom[key]};
         const mediaNode = ['image','video','audio'].includes(kind);
         const declared = mediaNode ? slots.find(([,selector])=>el.matches(selector))?.[0] : '';
-        const hidden = !fixedField && (patch.src === '__oculto__' || m[declared] === '__oculto__');
+        const hidden = !fixedField && (custom[key]?.src === '__oculto__' ||
+          (patch.hidden ?? (patch.src === '__oculto__' || m[declared] === '__oculto__')));
+        const display = el.style.getPropertyValue('display');
+        const displayPriority = el.style.getPropertyPriority('display');
         const replacement = !fixedField && safeUrl(patch.src);
         if (hidden || replacement) set(replacement, hidden);
         if (!editingView || el.closest('.np-hidden-preview') || m.__personalizadoDirecto && el.closest('#weiOverlay,#weiVideoWrap')) return;
@@ -1258,10 +1262,24 @@
         if (!target.dataset.resourceKey) target.dataset.resourceKey = key;
         const editorBlock = (el.hasAttribute('data-block-file') || kind === 'background') &&
           el.closest('[data-diseno-bloque]')?.dataset.disenoBloque;
-        items.push({key, kind, title:title.trim().slice(0, 140), group, hidden, editorBlock,
+        const item = {key, kind, title:title.trim().slice(0, 140), group, hidden, editorBlock,
           custom:!fixedField && !!patch.src, legacyKey,
           field, locatable:!el.matches('#weiVideo,#weiAudio'), url:!hidden && /^https?:\/\//i.test(url) ? url : '',
-          embedded:!hidden && /^(data|blob):/.test(url)});
+          embedded:!hidden && /^(data|blob):/.test(url)};
+        items.push(item);
+        if (fixedField || !set) return;
+        visibility.push({
+          key, group, label:item.title, hidden, legacyHidden:custom[key]?.src === '__oculto__',
+          apply(value) {
+            if (!value && !display) el.style.removeProperty('display');
+            else if (!value) el.style.setProperty('display', display, displayPriority);
+            set(replacement || original, value);
+            item.hidden = value;
+            item.url = !value && /^https?:\/\//i.test(url) ? url : '';
+            item.embedded = !value && /^(data|blob):/.test(url);
+            sendPanel('atelier-resources', {items,structure,revision:previewRevision});
+          }
+        });
       }
       function describe(root, area) {
         for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -1308,15 +1326,14 @@
             const image = style.getPropertyValue(property);
             if (!image.includes('url(')) continue;
             const layers = [...image.matchAll(/url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)/g)];
-            const changes = [];
+            const changes = new Map();
             layers.forEach((layer, index) => add(kind + index, kind, layer[1] ?? layer[2] ?? layer[3], (url, hidden) => {
-              changes.push({index:layer.index, length:layer[0].length, value:hidden ? 'none' : 'url(' + JSON.stringify(url) + ')'});
-            }));
-            if (changes.length) {
+              changes.set(layer.index, {index:layer.index, length:layer[0].length, value:hidden ? 'none' : 'url(' + JSON.stringify(url) + ')'});
               let updated = image;
-              for (const change of changes.reverse()) updated = updated.slice(0, change.index) + change.value + updated.slice(change.index + change.length);
+              const rightToLeft = [...changes.values()].sort((a,b)=>b.index-a.index);
+              for (const change of rightToLeft) updated = updated.slice(0, change.index) + change.value + updated.slice(change.index + change.length);
               el.style.setProperty(property, updated, 'important');
-            }
+            }));
           }
         }
       }
@@ -1326,6 +1343,64 @@
       if (!m.__redVibrante && !m.__dolceVita) register($('weiVideo'), 'video', 'video', m.video, null, 'video');
       register($('weiAudio'), 'musica', 'audio', m.musica, null, 'musica');
       sendPanel('atelier-resources', {items,structure,revision:previewRevision});
+      if (canEditPreview()) mountVisibilityEditor(sections || [], visibility);
+    }
+
+    function mountVisibilityEditor(sections, resources) {
+      const entries = [...sections.map(section=>({...section, label:'Sección completa'})), ...resources];
+      if (!entries.length) return;
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'nacar-text-launch atelier-visibility-launch';
+      trigger.dataset.nacarTextControl = '';
+      trigger.textContent = 'Mostrar y ocultar';
+      const dialog = document.createElement('dialog');
+      dialog.className = 'nacar-text-dialog';
+      dialog.dataset.nacarTextControl = '';
+      dialog.setAttribute('aria-labelledby','atelier-visibility-title');
+      dialog.innerHTML = `
+        <form method="dialog">
+          <header>
+            <h2 id="atelier-visibility-title">Mostrar y ocultar</h2>
+            <button aria-label="Cerrar">×</button>
+          </header>
+          <label>Buscar sección o recurso <input type="search"></label>
+          <div class="atelier-visibility-list"></div>
+          <p role="status">Guarda la invitación para conservar los cambios.</p>
+        </form>`;
+      const list = dialog.querySelector('.atelier-visibility-list');
+      const search = dialog.querySelector('input');
+      const status = dialog.querySelector('[role=status]');
+      const normalize = value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      function render() {
+        const query = normalize(search.value.trim());
+        const rows = entries.filter(item=>normalize(item.group+' '+item.label).includes(query)).map(item=>{
+          const row = document.createElement('label');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.checked = !item.hidden;
+          row.className = 'nacar-text-checkbox';
+          row.append(input, item.group+' · '+item.label);
+          input.onchange = () => {
+            item.hidden = !input.checked;
+            item.apply(item.hidden);
+            const patch = {hidden:item.hidden};
+            if (!item.hidden && item.legacyHidden) {
+              patch.src = '';
+              item.legacyHidden = false;
+            }
+            sendPanel('atelier-edit',{key:item.key,patch});
+            status.textContent = (item.hidden ? 'Oculto' : 'Visible')+' en el borrador. Guarda la invitación.';
+          };
+          return row;
+        });
+        list.replaceChildren(...rows);
+        if (!rows.length) list.textContent = 'Sin coincidencias.';
+      }
+      search.addEventListener('input', render);
+      search.addEventListener('keydown',event=>{ if (event.key === 'Enter') event.preventDefault(); });
+      trigger.onclick = () => { render(); dialog.showModal(); };
+      document.body.append(trigger,dialog);
     }
     let explicitMedia={};
     function nacarTextGroups(root, entries, base, custom) {
@@ -1811,7 +1886,10 @@
         const sectionKey = richText && !/^[a-zA-Z0-9_-]+$/.test(existingKey) ? model + '-section-' + (index+1) : existingKey;
         const group = nacar ? (nacarGroups[index] || 'Interior') : eleganza ? (eleganzaGroups[index] || 'Interior') : '';
         visualLayer(sec,sectionKey,base,custom,group,textItems);
-        if (richText) sectionControls.push(sectionControl(model,group,sec,index,base,custom));
+        if (sec !== $('root')) {
+          const sectionLabel = group || sec.querySelector('h1,h2,h3')?.textContent.trim() || 'Sección ' + (index+1);
+          sectionControls.push(sectionControl(model,sectionLabel,sec,index,base,custom));
+        }
       });
       if (model === 'red-vibrante') {
         const footer = $('root').querySelector('.rv-root .footer-section');
@@ -1872,7 +1950,7 @@
           if (canEditPreview() || base[key] || custom[key]) registerVisualImage(el,key,base,custom,background);
         }
       }
-      if (!canEditPreview()) return;
+      if (!canEditPreview()) return sectionControls;
       const root=document.documentElement;
       root.classList.add('visual-editor');
       document.addEventListener('keydown', e=>{
@@ -2029,6 +2107,7 @@
         commit(v.patch);
       });
       document.body.classList.remove('locked');
+      return sectionControls;
     }
 
     const invitationAssets = {
@@ -2244,10 +2323,10 @@
       setupIntro(m, d.textos || {}, model === 'red-vibrante' && peoniaDemo);
       mostrarInvitacionES();
       mountInvitationCalendar(d);
-      connectVisual(t,d,model);
+      const sections = connectVisual(t,d,model);
       const mode = demoId ? 'demo' : payload.tipo === 'evento' ? 'event' : 'template';
       const structure = editingView ? editableStructure(model,m._diseno,mode,!!safeUrl(m.sobre)) : undefined;
-      listResources(t,d,m,structure);
+      listResources(t,d,m,structure,sections);
       startCountdown(d.fecha);
       wireRsvpModal();
       initObservers();
