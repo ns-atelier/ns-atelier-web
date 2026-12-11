@@ -2281,7 +2281,57 @@
         }));
         pickVisualNode(visualSelected.el,false,true);
       }
-      function studioCommands(action){
+      function studioCommands(action,arg){
+        if(action==='canReorder'){
+          const {source,target}=arg||{};
+          return Boolean(source&&target&&source!==target&&source.parentElement===target.parentElement&&
+            !locked(source)&&!locked(target)&&!source.contains(target)&&!target.contains(source)&&
+            !groupId(source)&&!groupId(target));
+        }
+        if(action==='reorder'){
+          if(!studioCommands('canReorder',arg))return false;
+          const {source,target,before}=arg;
+          const z=el=>Number.isFinite(visualEdits[keyOf(el)]?.layerOrder)?visualEdits[keyOf(el)].layerOrder:(parseInt(getComputedStyle(el).zIndex,10)||0);
+          const siblings=[...visualNodes.values()].map(i=>i.el).filter(el=>el.parentElement===source.parentElement)
+            .sort((a,b)=>z(b)-z(a)||((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?1:-1));
+          const desired=siblings.filter(el=>el!==source);
+          desired.splice(desired.indexOf(target)+(before?0:1),0,source);
+          const index=desired.indexOf(source),above=desired[index-1],below=desired[index+1];
+          // Use a single patch when there is room in the existing z-order.
+          let next=above&&below?Math.floor((z(above)+z(below))/2):above?z(above)-1:below?z(below)+1:z(source);
+          if(next>=-999&&next<=999&&(!above||next<z(above))&&(!below||next>z(below))){
+            batch([{key:keyOf(source),patch:{layerOrder:next}}]);return true;
+          }
+          // Renumber only siblings, never cross stacking contexts or move locked/grouped layers.
+          if(desired.some(el=>locked(el)||groupId(el))||desired.length>1999)return false;
+          const low=Math.max(-999,Math.min(Math.min(...siblings.map(z)),999-desired.length+1));
+          batch(desired.map((el,i)=>({key:keyOf(el),patch:{layerOrder:low+desired.length-1-i}})));
+          return true;
+        }
+        if(action==='reuse'){
+          const item=visualNodes.get(arg);
+          const el=item?.el;
+          if(!item?.media||!el?.matches('img,video')||!el.isConnected)return false;
+          const src=safeUrl(item.getSource?.()||el.currentSrc||el.getAttribute('src')||el.querySelector('source')?.src);
+          if(!src)return false;
+          const area=currentArea(),box=area.getBoundingClientRect();
+          if(!box.height||!box.width)return false;
+          const cy=(Math.max(0,box.top)+Math.min(innerHeight,box.bottom))/2;
+          const r=el.getBoundingClientRect();
+          const patch={anchor:area.dataset.studioAnchor,freeType:el.matches('video')?'video':'photo',
+            leftPct:50,topPct:100*(cy-box.top)/box.height,widthPct:48,layerOrder:30,src};
+          if(r.width&&r.height)patch.ratio=r.width/r.height;
+          addFree('studioFree.'+uid(),patch);return true;
+        }
+        if(action==='sections')return [$('weiOverlay'),...freeHosts.filter(area=>area!==$('weiOverlay'))].map(area=>({area,label:area=== $('weiOverlay')?'Sobre':area.dataset.atelierSection||'Interior'}));
+        if(action==='jump'){
+          const area=arg;
+          if(!freeHosts.includes(area))return;
+          const cover=area===$('weiOverlay');
+          showEditorSection(cover,false);
+          if(!cover)area.scrollIntoView({block:'start',behavior:'instant'});
+          return;
+        }
         if(action==='canAlign')return selection.size>1&&[...selection].every(el=>!locked(el)&&el.getClientRects().length&&hostFor(el)===hostFor(visualSelected?.el));
         if(['left','right','center-x','top','bottom','center-y','distribute-x','distribute-y'].includes(action))return alignSelection(action);
         if(action==='undo'||action==='redo')return sendPanel('atelier-history',{direction:action==='undo'?-1:1,revision:previewRevision});
@@ -3155,6 +3205,16 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     nav select,.pick,header strong{flex:1}
     .row{margin:6px 0;border-radius:11px;background:#fff;border:1px solid #eadfd7}
     .row.active{border-color:#8a4355;background:#fbefec}
+    .row.drop-above{box-shadow:0 -3px 0 #a62b63}
+    .row.drop-below{box-shadow:0 3px 0 #a62b63}
+    .grip{cursor:grab!important;padding:8px 5px!important;color:#946378!important}
+    .grip:active{cursor:grabbing!important}
+    #library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+    #library button{display:grid;gap:5px;text-align:left;min-width:0}
+    #library img{width:100%;height:85px;object-fit:contain;background:#f6eee5;border-radius:6px}
+    #library small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #pages{display:flex;align-items:center;gap:5px;margin:6px 0}
+    #pages select{flex:1}
     .row button{border:0;background:transparent}
     .row button:hover{background:#f4e4df}
     .row img{width:34px;height:40px;object-fit:contain;margin-left:5px}
@@ -3170,7 +3230,9 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   </style>
   <button id="insert" style="float:right;margin-left:4px;background:#fff7ed;color:#61162a;padding:8px 11px" aria-label="Añadir elemento">＋ Añadir</button><button id="toggle" aria-expanded="false">▱ Capas</button>
   <section hidden>
-    <div id="create" style="display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap"><button data-type="text">＋ Texto</button><button data-type="photo">Imagen</button><button data-type="video">Video</button></div>
+    <div id="create" style="display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap"><button data-type="text">＋ Texto</button><button data-type="photo">Imagen</button><button data-type="video">Video</button><button id="reuse" type="button">Biblioteca</button></div>
+    <div id="library" hidden></div>
+    <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button></div>
     <div style="display:flex;gap:5px;margin:0 0 7px"><button id="undo" title="Deshacer último cambio">↶ Deshacer</button><button id="redo" title="Rehacer">↷ Rehacer</button></div>
     <small style="margin:0 0 7px">Ctrl o ⌘ + clic selecciona varias capas. Arrastra ↻ para girar; Shift ajusta a 15°. Alt desactiva guías.</small>
     <nav><select id="group" aria-label="Sección"><option value="">Todas las secciones</option></select>
@@ -3189,14 +3251,51 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   const order=el=>Number.isFinite(state(el).layerOrder)?state(el).layerOrder:(parseInt(getComputedStyle(el).zIndex,10)||0);
   const entries=()=>[...nodes.values()].filter(item=>item.el.isConnected);
   for(const title of new Set(entries().map(item=>group(item.el)))) get('#group').append(make('option',title));
-  let selected=null;
+  let selected=null,draggedLayer=null;
+  const pageItems=command('sections')||[];
+  pageItems.forEach(({label},i)=>{
+    const opt=make('option',(i+1)+' · '+label);opt.value=String(i);get('#jump').append(opt);
+  });
+  function jump(index){
+    if(!pageItems.length)return;
+    const i=Math.max(0,Math.min(pageItems.length-1,index));
+    get('#jump').value=String(i);
+    get('#prev-section').disabled=i===0;get('#next-section').disabled=i===pageItems.length-1;
+    open(false);command('jump',pageItems[i].area);
+  }
+  get('#jump').onchange=()=>jump(Number(get('#jump').value));
+  get('#prev-section').onclick=()=>jump(Number(get('#jump').value)-1);
+  get('#next-section').onclick=()=>jump(Number(get('#jump').value)+1);
+  get('#prev-section').disabled=true;get('#next-section').disabled=pageItems.length<2;
+  function drawLibrary(){
+    const library=get('#library');library.replaceChildren();
+    const seen=new Set();
+    for(const item of entries()){
+      const el=item.el;
+      if(!item.media||!el.matches('img,video'))continue;
+      const src=item.getSource?.()||el.currentSrc||el.getAttribute('src');
+      if(!src||seen.has(src))continue;
+      seen.add(src);
+      const b=make('button','');
+      if(el.matches('img')){
+        const img=make('img','');img.src=src;img.alt='';img.loading='lazy';b.append(img);
+      }else b.append(make('span','▷ Video'));
+      const label=make('small',name(item));b.append(label);b.title='Añadir copia · '+name(item);
+      b.onclick=()=>{open(false);command('reuse',el.dataset.visualKey);};library.append(b);
+    }
+    if(!library.children.length)library.append(make('small','No hay imágenes o videos reutilizables en este diseño.'));
+  }
+  get('#reuse').onclick=()=>{
+    const library=get('#library');library.hidden=!library.hidden;
+    if(!library.hidden)drawLibrary();
+  };
   function open(value){
     host.toggleAttribute('data-list-open',value);
     redraw();
     panel.hidden=!value;bar.hidden=value||!selected;
     get('#toggle').textContent=value?'Cerrar capas':'▱ Capas';
     get('#toggle').setAttribute('aria-expanded',String(value));
-    if(value)draw();else if(selected)activate(selected);
+    if(value){draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
   }
   function draw(){
     const query=get('#search').value.trim().toLocaleLowerCase('es'), filter=get('#kind').value, section=get('#group').value;
@@ -3208,11 +3307,47 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       if(filter==='Ocultas'?!el.hasAttribute('data-atelier-hidden'):filter==='Bloqueadas'?!state(el).locked:filter&&filter!==kind(item))return false;
       return [name(item),group(el),kind(item)].join(' ').toLocaleLowerCase('es').includes(query);
     });
-    matches.sort((a,b)=>order(b.el)-order(a.el));
+    matches.sort((a,b)=>order(b.el)-order(a.el)||((a.el.compareDocumentPosition(b.el)&Node.DOCUMENT_POSITION_FOLLOWING)?1:-1));
     for(const item of matches){
       const el=item.el, label=name(item), hidden=el.hasAttribute('data-atelier-hidden');
       const row=make('div',''), pick=make('button',''), eye=make('button',hidden?'Mostrar':'Ocultar');
       row.className='row'+(selection.has(el)?' active':'');
+      if(!state(el).locked&&!state(el).studioGroup){
+        const grip=make('button','⠿');grip.className='grip';grip.draggable=true;
+        grip.title='Arrastra para cambiar el orden entre capas hermanas';
+        grip.setAttribute('aria-label',grip.title+' · '+label);
+        grip.ondragstart=e=>{draggedLayer=el;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',el.dataset.visualKey);};
+        grip.ondragend=()=>{draggedLayer=null;list.querySelectorAll('.drop-above,.drop-below').forEach(n=>n.classList.remove('drop-above','drop-below'));};
+        row.append(grip);
+        // Keyboard-accessible layer ordering also works on touch devices.
+        for(const [symbol,before] of [['↑',true],['↓',false]]){
+          const move=make('button',symbol);
+          move.title=before?'Subir una capa':'Bajar una capa';move.setAttribute('aria-label',move.title+' · '+label);
+          move.onclick=()=>{
+            const siblings=entries().map(i=>i.el).filter(n=>n.parentElement===el.parentElement)
+              .sort((a,b)=>order(b)-order(a)||((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?1:-1));
+            const target=siblings[siblings.indexOf(el)+(before?-1:1)];
+            if(target&&command('reorder',{source:el,target,before}))draw();
+            else get('[role=status]').textContent='No hay una capa editable en esa dirección.';
+          };
+          row.append(move);
+        }
+      }
+      row.ondragover=e=>{
+        if(!command('canReorder',{source:draggedLayer,target:el}))return;
+        e.preventDefault();e.dataTransfer.dropEffect='move';
+        const r=row.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;
+        row.classList.toggle('drop-above',before);row.classList.toggle('drop-below',!before);
+      };
+      row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('drop-above','drop-below');};
+      row.ondrop=e=>{
+        if(!command('canReorder',{source:draggedLayer,target:el}))return;
+        e.preventDefault();
+        const r=row.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;
+        const ok=command('reorder',{source:draggedLayer,target:el,before});
+        draggedLayer=null;draw();
+        if(!ok)get('[role=status]').textContent='No se puede cambiar ese orden sin afectar capas bloqueadas o agrupadas.';
+      };
       if(el.tagName==='IMG'&&el.currentSrc){
         const img=make('img','');img.alt='';img.loading='lazy';img.src=el.currentSrc;row.append(img);
       }
@@ -3240,7 +3375,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       }
       row.append(eye);list.append(row);
     }
-    get('[role=status]').textContent=matches.length?matches.length+(matches.length===1?' capa':' capas')+' · Mayor orden delante':'Sin coincidencias';
+    get('[role=status]').textContent=matches.length?matches.length+(matches.length===1?' capa':' capas')+' · Arrastra ⠿ para ordenar dentro del mismo grupo visual':'Sin coincidencias';
     list.scrollTop=y;
   }
   function activate(item){
