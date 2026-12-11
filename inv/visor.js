@@ -1064,6 +1064,9 @@
     const mediaFields = ['videoHero','caligrafia','lugar','flores','ramaIzq','ramaDer','rosaLinea','videoPetalos',
       'petalo','sello','fotoCierre','coronaFinal','ramoFinalIzq','ramoFinalDer','regalosImagen','rsvpImagen','foto1','foto2','foto3','foto4','foto5','foto6','foto7','foto8','foto9'];
     const namedResources = [
+      ['[data-odette-envelope="closed"]','Sobre cerrado de asistencia'],
+      ['[data-odette-envelope="open"]','Sobre abierto de asistencia'],
+      ['[data-odette-schedule] img','Marco del programa'],
       ['[data-odette-photo4]','Foto 4 · marco de la pareja'],
       ['.nacar-root section[data-nacar-resource-group="Transporte"] a','Punto de encuentro · enlace de ubicación'],
       ['.eleganza-mode #weiImg','Sobre de portada'],
@@ -1474,7 +1477,7 @@
         if (media && visualMedia.has(el)) continue;
         const placeholder = textGroup && el.getAttribute('placeholder');
         const words = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
-        if (!media && !words.length && !placeholder) continue;
+        if (!media && !words.length && !placeholder && !el.hasAttribute('data-odette-icon')) continue;
         let path = [];
         for (let n=el; n && n!==root; n=n.parentElement) {
           const peers = [...n.parentElement.children].filter(k=>k.tagName===n.tagName);
@@ -2083,7 +2086,7 @@
           if (node.closest('.rv-gallery')) node.dispatchEvent(new Event('atelier-focus-gallery'));
           const target = getComputedStyle(node).display === 'none' ? node.parentElement : node;
           highlightPreviewTarget(target,'Este recurso está en una sección oculta.');
-          if (target.hasAttribute('data-resource-highlight') && target.dataset.visualKey) target.click();
+          if (target.hasAttribute('data-resource-highlight') && target.dataset.visualKey) pickVisualNode(target);
           return;
         }
         if(v?.type==='atelier-pick-key' && typeof v.key==='string'){
@@ -2118,7 +2121,7 @@
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
       eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css?v=movimiento-es','odette.js?v=editor-visual-es'],
+      odette: ['odette.css?v=sobre-rsvp','odette.js?v=sobre-rsvp'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],

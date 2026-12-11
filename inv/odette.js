@@ -189,6 +189,44 @@
   function wireRsvp(rv,data,payload) {
     const section=el(rv,'#rsvp');
     const form=section?.querySelector('form');if(!form)return;
+    const card = form.parentElement;
+    const envelope = document.createElement('button');
+    envelope.type = 'button';
+    envelope.className = 'odette-rsvp-envelope';
+    envelope.setAttribute('aria-expanded','false');
+    card.id = card.id || 'odette-rsvp-card';
+    envelope.setAttribute('aria-controls',card.id);
+    envelope.innerHTML = `
+      <span class="odette-envelope-art">
+        <img data-odette-envelope="closed" alt="Sobre cerrado" src="https://motherofpearl.thedigitalyes.com/__l5e/assets-v1/92975728-5ff1-4e43-bd99-fd8116d4ab6d/rsvp-envelope-cerrado.png">
+        <img data-odette-envelope="open" alt="Sobre abierto" src="https://motherofpearl.thedigitalyes.com/__l5e/assets-v1/66d85f68-15cb-430b-91c5-0bb336c4c7ea/rsvp-envelope-abierto.png">
+      </span>
+      <span class="odette-envelope-label">Toca para abrir o cerrar el sobre</span>`;
+    card.before(envelope);
+    const editing = new URLSearchParams(location.search).get('editor') === '1' && window.parent !== window;
+    const toggleForm = open => {
+      envelope.setAttribute('aria-expanded',String(open));
+      card.hidden = !open;
+    };
+    toggleForm(false);
+    envelope.addEventListener('click',()=>toggleForm(card.hidden));
+    if (editing) requestAnimationFrame(()=>{
+      if (document.documentElement.classList.contains('visual-editor')) toggleForm(true);
+    });
+
+    if (payload.tipo === 'evento' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(?:\?|$)/.test(payload.confirmacion?.url || '')) {
+      const integrated = document.createElement('button');
+      integrated.id = 'open-rsvp';
+      integrated.type = 'button';
+      integrated.className = 'invitation-calendar-button';
+      integrated.textContent = 'Completar confirmación';
+      form.hidden = true;
+      form.after(integrated);
+      // El formulario integrado conserva el enlace privado y su propio registro.
+      document.addEventListener('click',event=>{
+        if (event.target.closest?.('#open-rsvp')) toggleForm(false);
+      },true);
+    }
     const groups=section.querySelectorAll('[role="radiogroup"]');
     groups.forEach(g=>g.addEventListener('click',event=>{
       const radio=event.target.closest('button[role="radio"]');
@@ -207,7 +245,7 @@
     const feedback=document.createElement('p');
     feedback.className='odette-rsvp-feedback';
     feedback.setAttribute('role','status');feedback.hidden=true;
-    form.after(feedback);
+    card.after(feedback);
     form.addEventListener('submit',event=>{
       event.preventDefault();
       if(!form.reportValidity())return;
@@ -215,20 +253,28 @@
       const attend=groups[0]?.querySelector('button[aria-checked="true"]')?.value||'yes';
       const transport=groups[1]?.querySelector('button[aria-checked="true"]')?.value||'no';
       if(payload.tipo==='evento'&&/^https:\/\//i.test(data.googleFormUrl||'')){
-        try { window.open(linkInSpanish(data.googleFormUrl),'_blank','noopener'); return; } catch { /* Usar el siguiente método configurado. */ }
+        try { window.open(linkInSpanish(data.googleFormUrl),'_blank','noopener'); toggleForm(false); return; } catch { /* Usar el siguiente método configurado. */ }
       }
       const number=String(data.whatsapp||'').replace(/\D/g,'');
       if(payload.tipo==='evento'&&number.length>=10){
         const msg='Confirmación de asistencia - '+name+' | '+(attend==='yes'?'Asistiré':'No asistiré')+
           ' | Invitados: '+guests+' | Transporte: '+(transport==='yes'?'Sí':'No');
-        window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener');return;
+        window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener'); toggleForm(false); return;
       }
+      if (payload.tipo !== 'evento') toggleForm(false);
       feedback.hidden=false;
       feedback.textContent=payload.tipo==='evento'?
         'Esta invitación aún no tiene un destino para confirmar asistencia.':'Esta es una demostración. No se ha enviado ni guardado ninguna confirmación.';
     });
     const hero=el(rv,'#hero');
-    hero?.querySelector('button')?.addEventListener('click',()=>section.scrollIntoView({behavior:'smooth'}));
+    const heroRsvp = hero?.querySelector('button');
+    if (heroRsvp) {
+      heroRsvp.classList.add('odette-hero-rsvp');
+      heroRsvp.addEventListener('click',()=>{
+        toggleForm(true);
+        section.scrollIntoView({behavior:'smooth'});
+      });
+    }
     const scrollBtn=hero?.querySelectorAll('button')[1];
     scrollBtn?.addEventListener('click',()=>el(rv,'#countdown')?.scrollIntoView({behavior:'smooth'}));
   }
@@ -253,6 +299,13 @@
       rv.style.background = background;
     }
     if(data.colores?.texto)rv.style.color=data.colores.texto;
+    const schedule = rv.querySelector('img[src*="schedule-frame"]')?.closest('section');
+    if (schedule) {
+      schedule.dataset.odetteSchedule = '';
+      schedule.querySelectorAll('[data-odette-reveal].grid svg').forEach(icon=>{
+        icon.parentElement.dataset.odetteIcon = '';
+      });
+    }
     setTexts(rv,data);setMedia(rv,data,media);setCountdown(rv,data.fecha);
     wireRsvp(rv,data,payload);enableGifts(rv,data,payload);
     requestAnimationFrame(()=>{ if(rv.isConnected) makeReveals(rv); });
