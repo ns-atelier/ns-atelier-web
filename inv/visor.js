@@ -1010,6 +1010,7 @@
 
     const editingView = window.parent !== window && new URLSearchParams(location.search).get('editor')==='1';
     const visualNodes = new Map();
+    const visualMedia = new WeakSet();
     let vistaInvitado=false, inlineNacarEditor=false;
     const canEditPreview=()=>editingView && !vistaInvitado;
     let visualSelected, visualEdits = {}, panelOrigin, previewRevision;
@@ -1301,6 +1302,7 @@
           }
           const style = getComputedStyle(el);
           for (const [property,kind] of [['background-image','background'],['mask-image','mask'],['border-image-source','border']]) {
+            if (el.matches('[data-calendar-art]')) continue;
             const image = style.getPropertyValue(property);
             if (!image.includes('url(')) continue;
             const layers = [...image.matchAll(/url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)/g)];
@@ -1391,6 +1393,7 @@
         if (textGroup && (el.closest('[style*="visibility: hidden"],[style*="visibility:hidden"]') ||
             (el.closest('#rsvp-confirmation') && el !== el.closest('#rsvp-confirmation').firstElementChild))) continue;
         const media = el.matches('img,video');
+        if (media && visualMedia.has(el)) continue;
         const placeholder = textGroup && el.getAttribute('placeholder');
         const words = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
         if (!media && !words.length && !placeholder) continue;
@@ -1400,6 +1403,11 @@
           path.unshift(n.tagName.toLowerCase()+peers.indexOf(n));
         }
         const key = sectionKey + '.' + path.join('.');
+        if (media) {
+          // Some renderers use utility class names that cannot be stored as layout keys.
+          if (!/^[a-zA-Z0-9_-]+(?:\.[a-z0-9]+)+$/.test(key)) continue;
+          visualMedia.add(el);
+        }
         if (placeholder) {
           const saved = {...base[key], ...custom[key]};
           const text = saved.text ?? placeholder;
@@ -1465,6 +1473,7 @@
         if (!canEditPreview()) continue;
         el.dataset.visualKey=key;
         visualNodes.set(key,{el, words, media, original, editable});
+        if (media) visualEdits[key] = patch;
         if (media) el.style.pointerEvents='auto';
       }
       for (const link of nacarLinks) setTextVisibility(link);
@@ -1732,6 +1741,31 @@
       link.href = url.href;
     }
 
+    function registerVisualImage(el, key, base, custom, background = false) {
+      const patch = {...base[key], ...custom[key]};
+      const attr = el.matches('image') ? (el.hasAttribute('xlink:href') && !el.hasAttribute('href') ? 'xlink:href' : 'href') : 'src';
+      const initial = background
+        ? getComputedStyle(el).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1] || ''
+        : el.getAttribute(attr) || '';
+      let current = initial;
+      function setSource(value) {
+        const url = safeUrl(value);
+        if (!url) return;
+        current = url;
+        if (background) el.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+        else el.setAttribute(attr, url);
+      }
+      setSource(patch.src);
+      applyGeometry(el,patch);
+      if (!canEditPreview()) return;
+      el.dataset.visualKey = key;
+      visualEdits[key] = patch;
+      visualNodes.set(key, {
+        el, words:[], media:true, editable:false, setSource,
+        getSource:() => current
+      });
+    }
+
     function connectVisual(t,d,model) {
       const base=t.media?._layout || {}, custom=d.layout || {};
       const nacar = model === 'nacar';
@@ -1740,7 +1774,18 @@
       if(!canEditPreview() && !(richText && editingView) && !Object.keys(base).length && !Object.keys(custom).length)return;
       const textItems = [];
       const calendar = $('root').querySelector('[data-invitation-calendar]');
-      if (calendar) visualLayer(calendar,'invitation-calendar',base,custom,richText ? 'Agendar fecha' : '',textItems);
+      if (calendar) {
+        const button = calendar.firstElementChild;
+        button.dataset.calendarArt = '';
+        for (const node of [...button.childNodes]) {
+          if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+          const label = document.createElement('span');
+          node.replaceWith(label);
+          label.append(node);
+        }
+        registerVisualImage(button,'invitation-calendar.plate',base,custom,true);
+        visualLayer(calendar,'invitation-calendar',base,custom,richText ? 'Agendar fecha' : '',textItems);
+      }
       visualLayer($('weiOverlay'),'cover',base,custom,richText ? 'Sobre' : '',textItems);
       const sections = [...$('root').querySelectorAll('section')];
       const sectionControls = [];
@@ -1805,6 +1850,17 @@
           });
         }
       }
+      const savedImages = Object.keys({...base,...custom}).some(key => key.startsWith('visual-image.'));
+      if (canEditPreview() || savedImages) for (const [area, container] of [['cover', $('weiOverlay')], ['interior', $('root')]]) {
+        const images = container.querySelectorAll('img,svg image,div:empty,span:empty');
+        for (const el of images) {
+          if (visualMedia.has(el) || el.closest('.ele-atmosphere,[data-rv-particle]')) continue;
+          const background = !el.matches('img,image');
+          if (background && !getComputedStyle(el).backgroundImage.startsWith('url(')) continue;
+          const key = 'visual-image.' + area + '.' + resourcePath(el,container);
+          if (canEditPreview() || base[key] || custom[key]) registerVisualImage(el,key,base,custom,background);
+        }
+      }
       if (!canEditPreview()) return;
       const root=document.documentElement;
       root.classList.add('visual-editor');
@@ -1851,7 +1907,7 @@
           flipX:Boolean(editState.flipX),
           x:xy[0]||0,y:xy[1]||0,opacity:Math.round(Number(computed.opacity)*100),hidden:node.hasAttribute('data-atelier-hidden'),
           bloque:node.closest('[data-diseno-bloque]')?.dataset.disenoBloque, key:node.dataset.visualKey, resourceKey:node.dataset.resourceKey, media:visualSelected.media, kind:node.tagName.toLowerCase(),
-          src:node.currentSrc || node.getAttribute('src') || node.querySelector('source')?.src || '',
+          src:visualSelected.getSource?.() || node.currentSrc || node.getAttribute('src') || node.querySelector('source')?.src || '',
           text:visualSelected.words.map(n=>n.textContent.trim()).join(' '), editable:visualSelected.editable,
           px:Math.round(fontPx),font:computed.fontFamily.split(',')[0].replace(/["']/g,''),bold:parseInt(computed.fontWeight)>=600,italic:computed.fontStyle==='italic',
           size:Number.isFinite(editState.size)?editState.size:Math.round(Math.abs(parseFloat(node.style.scale)||1)*100)});
@@ -1881,8 +1937,9 @@
         const node=e.target.closest('[data-visual-key]');
         if (!node || node.isContentEditable) return;
         if (node.matches('img,a,video') || !visualNodes.get(node.dataset.visualKey)?.editable) e.preventDefault();
-        const pos=(node.style.translate||'0 0').split(' ').map(parseFloat);
-        drag={el:node,x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0,moved:false,picked:visualSelected?.el===node};
+        const movable = node.closest('[data-calendar-art]') || node;
+        const pos=(movable.style.translate||'0 0').split(' ').map(parseFloat);
+        drag={el:movable,x:e.clientX,y:e.clientY,left:pos[0]||0,top:pos[1]||0,moved:false,picked:visualSelected?.el===movable};
         try{node.setPointerCapture(e.pointerId);}catch{}
       });
       document.addEventListener('pointermove',e=>{
@@ -1951,7 +2008,13 @@
         }
         if(v?.type!=='atelier-change'||!visualSelected)return;
         if(v.patch.text!==undefined && visualSelected.editable) visualSelected.words[0].textContent=v.patch.text;
-        if(v.patch.src && safeUrl(v.patch.src)) visualSelected.el.src=safeUrl(v.patch.src);
+        if (v.patch.src && safeUrl(v.patch.src)) {
+          if (visualSelected.setSource) visualSelected.setSource(v.patch.src);
+          else {
+            visualSelected.el.removeAttribute('srcset');
+            visualSelected.el.src = safeUrl(v.patch.src);
+          }
+        }
         commit(v.patch);
       });
       document.body.classList.remove('locked');

@@ -637,8 +637,10 @@
       background:#fffaf2; font:600 .95rem/1.25 Georgia,serif; text-decoration:none;
       box-shadow:0 3px 14px #2f1c1418; transition:box-shadow .2s ease, background-color .2s ease;
     }
+    #root [data-calendar-art] { background-size:cover; background-position:center; background-repeat:no-repeat; }
+    .visual-editor [data-calendar-art] { touch-action:none; cursor:move; }
     #root .invitation-calendar-button::before { content:'✧'; }
-    #root .invitation-calendar-button:hover { background:#fff; box-shadow:0 5px 18px #2f1c142b; }
+    #root .invitation-calendar-button:hover { background-color:#fff; box-shadow:0 5px 18px #2f1c142b; }
     #root .invitation-calendar-button:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
   </style>
 </head>
@@ -732,6 +734,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=canva-editor-2"></script>
+  <script src="visor.js?v=agendar-imagenes-1"></script>
 </body>
 </html>
