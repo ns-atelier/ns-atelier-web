@@ -125,7 +125,12 @@
   }
 
   function apply(values) {
+    const visualLayouts = [];
     for (const field of fields) {
+      if (field.mode === 'coverVisual') {
+        visualLayouts.push(field);
+        continue;
+      }
       if (field.mode === 'coverLayout') {
         const [, , model, axis] = field.id.split('.');
         const property = '--cover-' + model + '-' + axis;
@@ -157,6 +162,16 @@
       elements.forEach((el, index) => update(field, el, original.get(field.id)[index], value));
       if (value === undefined) applied.delete(field.id);
       else applied.set(field.id, value);
+    }
+    for (const field of visualLayouts) {
+      const model = field.id.split('.')[2];
+      const value = String(values[field.id] || '').trim();
+      const match = /^(\d{1,3}) \/ (\d{1,3}) \/ (\d{1,3})$/.exec(value);
+      if (!match) continue;
+      ['size', 'x', 'y'].forEach((axis, index) => {
+        const number = Math.max(index === 0 ? 20 : 0, Math.min(100, Number(match[index + 1])));
+        document.body.style.setProperty('--cover-' + model + '-' + axis, number + '%');
+      });
     }
     initialMedia();
     const video = document.getElementById('videoHistorias');
@@ -192,6 +207,10 @@
       }
       if (event.data.type === 'atelier-web-focus' && typeof event.data.key === 'string') {
         const field = fields.find(item => item.id === event.data.key);
+        if (field?.mode === 'coverVisual') {
+          window.nsOpenCoverEditor?.(field.id.split('.')[2]);
+          return;
+        }
         const node = field && targets(field)[0];
         if (!node) return;
         if (lastHighlight) lastHighlight.style.outline = lastHighlight.dataset.webOutline || '';

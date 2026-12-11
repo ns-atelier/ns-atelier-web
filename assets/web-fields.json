@@ -1150,6 +1150,16 @@
     "default": "Estudio creativo de invitaciones digitales interactivas y videohistorias animadas en 3D para momentos eternos, días especiales y recuerdos inolvidables."
   },
   {
+    "id": "catalogo.encuadre.general.visual",
+    "page": "catalogo",
+    "group": "Portadas · Todos los modelos",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.general.size",
     "page": "catalogo",
     "group": "Portadas · Todos los modelos",
@@ -1178,6 +1188,16 @@
     "mode": "coverLayout",
     "selector": "body",
     "default": "50"
+  },
+  {
+    "id": "catalogo.encuadre.red-vibrante.visual",
+    "page": "catalogo",
+    "group": "Portadas · Peonía Carmesí",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
   },
   {
     "id": "catalogo.encuadre.red-vibrante.size",
@@ -1210,6 +1230,16 @@
     "default": "general"
   },
   {
+    "id": "catalogo.encuadre.nacar.visual",
+    "page": "catalogo",
+    "group": "Portadas · Nácar",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.nacar.size",
     "page": "catalogo",
     "group": "Portadas · Nácar",
@@ -1238,6 +1268,16 @@
     "mode": "coverLayout",
     "selector": "body",
     "default": "general"
+  },
+  {
+    "id": "catalogo.encuadre.eleganza.visual",
+    "page": "catalogo",
+    "group": "Portadas · Jardín de Como",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
   },
   {
     "id": "catalogo.encuadre.eleganza.size",
@@ -1270,6 +1310,16 @@
     "default": "general"
   },
   {
+    "id": "catalogo.encuadre.the-sacred-garden.visual",
+    "page": "catalogo",
+    "group": "Portadas · The Sacred Garden",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.the-sacred-garden.size",
     "page": "catalogo",
     "group": "Portadas · The Sacred Garden",
@@ -1298,6 +1348,16 @@
     "mode": "coverLayout",
     "selector": "body",
     "default": "general"
+  },
+  {
+    "id": "catalogo.encuadre.dolce-vita.visual",
+    "page": "catalogo",
+    "group": "Portadas · Dolce Vita",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
   },
   {
     "id": "catalogo.encuadre.dolce-vita.size",
@@ -1330,6 +1390,16 @@
     "default": "general"
   },
   {
+    "id": "catalogo.encuadre.fresco.visual",
+    "page": "catalogo",
+    "group": "Portadas · Fresco",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.fresco.size",
     "page": "catalogo",
     "group": "Portadas · Fresco",
@@ -1358,6 +1428,16 @@
     "mode": "coverLayout",
     "selector": "body",
     "default": "general"
+  },
+  {
+    "id": "catalogo.encuadre.theatre.visual",
+    "page": "catalogo",
+    "group": "Portadas · Theatre",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
   },
   {
     "id": "catalogo.encuadre.theatre.size",
@@ -1390,6 +1470,16 @@
     "default": "general"
   },
   {
+    "id": "catalogo.encuadre.blossom-oud.visual",
+    "page": "catalogo",
+    "group": "Portadas · Blossom & Oud",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.blossom-oud.size",
     "page": "catalogo",
     "group": "Portadas · Blossom & Oud",
@@ -1420,6 +1510,16 @@
     "default": "general"
   },
   {
+    "id": "catalogo.encuadre.ana-diego.visual",
+    "page": "catalogo",
+    "group": "Portadas · Ana & Diego",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
+  },
+  {
     "id": "catalogo.encuadre.ana-diego.size",
     "page": "catalogo",
     "group": "Portadas · Ana & Diego",
@@ -1448,6 +1548,16 @@
     "mode": "coverLayout",
     "selector": "body",
     "default": "general"
+  },
+  {
+    "id": "catalogo.encuadre.odette.visual",
+    "page": "catalogo",
+    "group": "Portadas · Odette",
+    "label": "Encuadre visual · pulsa «Ver en página» y pega aquí el ajuste",
+    "kind": "text",
+    "mode": "coverVisual",
+    "selector": "body",
+    "default": ""
   },
   {
     "id": "catalogo.encuadre.odette.size",
