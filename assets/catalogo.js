@@ -110,7 +110,7 @@
   // Portadas premium locales. Solo el panel puede sustituirlas con una imagen personalizada.
   const premiumCovers = new Map([
     ['the-sacred-garden', 'assets/catalogo/catalogo-the-sacred-garden.webp'],
-    ['red-vibrante', 'assets/catalogo/catalogo-red-vibrante.webp'],
+    ['red-vibrante', 'inv/assets/uploads/eventos/20261211-015352-963d8ec9-invitacion-nupcial-en-smartphone-rojo.webp'],
     ['nacar', 'assets/catalogo/catalogo-nacar.webp'],
     ['eleganza', 'assets/catalogo/catalogo-eleganza.webp'],
     ['odette', 'assets/catalogo/catalogo-odette.webp'],
@@ -153,10 +153,17 @@
   function catalogImage(value) {
     if (typeof value !== 'string' || !value.trim() || typeof window.nsSiteUrl !== 'function') return '';
     value = value.trim();
-    if (/^https:\/\//i.test(value)) return window.nsSiteUrl(value);
-    if (/^\/(?:ns-atelier-web\/)?(?:inv\/assets|images|assets)\/[\w.%/-]+(?:\?[\w.%~=&+-]+)?$/i.test(value)) return window.nsSiteUrl(value);
-    if (/^(?:\.\/)?assets\/[\w.%/-]+$/i.test(value)) return window.nsSiteUrl('inv/' + value.replace(/^\.\//, ''));
-    if (/^(?:\.\/)?images\/[\w.%/-]+$/i.test(value)) return window.nsSiteUrl(value.replace(/^\.\//, ''));
+    if (/^https:\/\//i.test(value)) {
+      let url;
+      try { url = new URL(value); } catch { return ''; }
+      if (url.hostname === 'ns-atelier.github.io' && url.pathname.startsWith('/ns-atelier-web/')) {
+        return window.nsSiteUrl(url.pathname + url.search);
+      }
+      return window.nsSiteUrl(value);
+    }
+    const path = value.replace(/^\.\//, '');
+    if (/^(?:\/?(?:ns-atelier-web\/)?inv\/assets|\/?images|\/assets|assets\/catalogo)\//i.test(path)) return window.nsSiteUrl(path);
+    if (/^assets\//i.test(path)) return window.nsSiteUrl('inv/' + path);
     return '';
   }
 
@@ -230,22 +237,10 @@
       const sheetCover = catalogImage(item.portadaWeb);
       const sharedEnvelope = /(?:^|\/)sobre-portada\.jpg(?:[?#]|$)/i.test(sheetCover);
       const replacement = item.portadaPersonalizada === true && sheetCover;
-      const cover = replacement || (item.id === 'the-sacred-garden'
-        ? localCover
-        : ((!sharedEnvelope && !isOriginalCover(item.id, sheetCover) && sheetCover) || localCover));
+      const cover = replacement || ((!sharedEnvelope && !isOriginalCover(item.id, sheetCover)) && sheetCover) || localCover;
       image.alt = cover ? 'Portada de ' + item.nombre : '';
       if (cover) {
         image.src = cover;
-        image.addEventListener('error', () => {
-          const backup = item.id === 'the-sacred-garden'
-            ? ((replacement && localCover) || (typeof window.nsSiteUrl === 'function' ? window.nsSiteUrl('inv/assets/uploads/the-sacred-garden/20261122-233425-a4bc00c1-sobre-beige-con-sello-de-cera-roja-a-e.webp') : ''))
-            : localCover;
-          if (backup && image.src !== new URL(backup, location.href).href) {
-            image.src = backup;
-          } else {
-            image.remove();
-          }
-        });
       } else {
         image.remove();
       }

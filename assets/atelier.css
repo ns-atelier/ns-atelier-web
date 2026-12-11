@@ -1297,9 +1297,7 @@ a { color: inherit; text-decoration: none; }
     .atelier-site #funciones .feat-card:hover .feat-icon {
       transform: rotate(-6deg) scale(1.08);
     }
-    .atelier-site #catalogGrid .design-card:hover .design-media img {
-      transform: scale(1.04);
-    }
+
     .atelier-site .video3d-examples figure:hover img {
       transform: translateY(-6px) scale(1.03);
       filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .48)) brightness(1.06);
@@ -2204,13 +2202,7 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .atelier-site .catalog-3d-track .design-card[data-offset="0"]:hover .design-media img {
-    transform: scale(1.03);
-  }
+  object-fit: contain;
 }
 .atelier-site .catalog-3d-track .design-card:not([data-offset="0"]) .design-actions a {
   pointer-events: none;
