@@ -1744,15 +1744,19 @@
     function registerVisualImage(el, key, base, custom, background = false) {
       const patch = {...base[key], ...custom[key]};
       const attr = el.matches('image') ? (el.hasAttribute('xlink:href') && !el.hasAttribute('href') ? 'xlink:href' : 'href') : 'src';
-      const initial = background
+      const artwork = el.matches('[data-calendar-art]') ? el.querySelector('img') : null;
+      const initial = artwork?.getAttribute('src') || (background
         ? getComputedStyle(el).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1] || ''
-        : el.getAttribute(attr) || '';
+        : el.getAttribute(attr) || '');
       let current = initial;
       function setSource(value) {
         const url = safeUrl(value);
         if (!url) return;
         current = url;
-        if (background) el.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+        if (artwork) {
+          artwork.removeAttribute('srcset');
+          artwork.src = url;
+        } else if (background) el.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
         else el.setAttribute(attr, url);
       }
       setSource(patch.src);
