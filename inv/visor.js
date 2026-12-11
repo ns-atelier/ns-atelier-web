@@ -335,7 +335,7 @@
         }
         tryPlayAudio();
         playOpening();
-        if (media.__nacar || media.__eleganza) openFullscreenOnTap();
+        if (media.__nacar || media.__eleganza || media.__odette) openFullscreenOnTap();
       }
 
       function openFullscreenOnTap() {
