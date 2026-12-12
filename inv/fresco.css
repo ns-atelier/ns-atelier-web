@@ -2712,6 +2712,6 @@ body.ns-mobile-immersive .fresco-root{max-width:none;}
 #weiOverlay.fresco-opening .wei-chevron{display:none;}
 .fresco-root .fresco-customer-photos{position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px auto 0;max-width:560px;padding:0 16px;}
 .fresco-root .fresco-customer-photos img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 8px 24px #1d241d1a;}
-@media(max-width:420px){.fresco-root .fresco-customer-photos{gap:5px;padding:0 12px;}}
+@container ns-invitation (max-width:420px){.fresco-root .fresco-customer-photos{gap:5px;padding:0 12px;}}
 @media(max-width:620px){.fresco-root{max-width:100%;}}
 @media(prefers-reduced-motion:reduce){.fresco-root .hero-stagger,.fresco-root .reveal,.fresco-root .reveal-fade,.fresco-root.fresco-motion-ready #hero-section .hero-stagger,.fresco-root.fresco-motion-ready .reveal:not(.is-visible){opacity:1!important;transform:none!important;transition:none!important;animation:none!important;}}

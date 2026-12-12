@@ -482,7 +482,7 @@
   font-size: 0.65rem;
 }
 .eleganza-root .text-\[clamp\(2rem\,9vw\,3\.4rem\)\] {
-  font-size: clamp(2rem, 9vw, 3.4rem);
+  font-size: clamp(2rem, calc(var(--inv-layout-vw, 1vw) * 9), 3.4rem);
 }
 .eleganza-root .leading-\[1\.05\] {
   --tw-leading: 1.05;
@@ -1357,7 +1357,7 @@ body.eleganza-fullscreen #weiVideo {
 }
 #weiOverlay.eleganza-opening {
   --ele-cover-ratio: .5625;
-  --ele-cover-height: min(100dvh, calc(min(100vw, 740px) / var(--ele-cover-ratio)));
+  --ele-cover-height: min(100dvh, calc(min(calc(var(--inv-layout-vw, 1vw) * 100), 740px) / var(--ele-cover-ratio)));
   isolation: isolate;
   background: #eae0eb;
   overflow: hidden;

@@ -1689,8 +1689,38 @@
       'Jost': "'Jost', Arial, sans-serif",
       'Manrope': "'Manrope', Arial, sans-serif",
       'Georgia': "Georgia, serif",
-      'Arial': "Arial, sans-serif"
+      'Arial': "Arial, sans-serif",
+      'Alex Brush': "'Alex Brush', 'Cormorant Garamond', cursive",
+      'Allura': "'Allura', 'Cormorant Garamond', cursive",
+      'DM Sans': "'DM Sans', Arial, sans-serif",
+      'DM Serif Display': "'DM Serif Display', Georgia, serif",
+      'Fraunces': "'Fraunces', Georgia, serif",
+      'Instrument Serif': "'Instrument Serif', Georgia, serif",
+      'Libre Baskerville': "'Libre Baskerville', Georgia, serif",
+      'Marcellus': "'Marcellus', Georgia, serif",
+      'Mea Culpa': "'Mea Culpa', 'Cormorant Garamond', cursive",
+      'Pinyon Script': "'Pinyon Script', 'Cormorant Garamond', cursive",
+      'Prata': "'Prata', Georgia, serif",
+      'Raleway': "'Raleway', Arial, sans-serif",
+      'Sacramento': "'Sacramento', 'Cormorant Garamond', cursive"
     };
+
+    const addedInvitationFonts=new Set(["Alex Brush","Allura","DM Sans","DM Serif Display","Fraunces","Instrument Serif","Libre Baskerville","Marcellus","Mea Culpa","Pinyon Script","Prata","Raleway","Sacramento"]);
+    const loadedInvitationFonts=new Set();
+    function loadInvitationFont(name){
+      if(!addedInvitationFonts.has(name)||loadedInvitationFonts.has(name))return;
+      loadedInvitationFonts.add(name);
+      const link=document.createElement('link');
+      link.rel='stylesheet';
+      const fontQuery={
+        'DM Sans':':ital,wght@0,400;0,600;0,700;1,400','Fraunces':':ital,wght@0,400;0,600;0,700;1,400',
+        'Instrument Serif':':ital@0;1','Libre Baskerville':':ital,wght@0,400;0,700;1,400','Raleway':':ital,wght@0,400;0,600;0,700;1,400',
+        'DM Serif Display':':ital@0;1'
+      };
+      link.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+(fontQuery[name]||'')+'&display=swap';
+      link.onerror=()=>{loadedInvitationFonts.delete(name);link.remove();};
+      document.head.append(link);
+    }
 
     // Optional Studio effects: existing invitation animations are untouched
     // unless an administrator explicitly assigns an effect to a layer.
@@ -1796,7 +1826,10 @@
         if(typeof v.videoLoop==='boolean')el.loop=v.videoLoop;
         if(Number.isFinite(v.videoRate))el.defaultPlaybackRate=el.playbackRate=Math.max(.25,Math.min(2,v.videoRate));
       }
-      if(v.font)el.style.fontFamily=CANVA_FONT_MAP[v.font] || v.font;
+      if(v.font){
+        loadInvitationFont(v.font);
+        el.style.fontFamily=CANVA_FONT_MAP[v.font]||v.font;
+      }
       if(v.px)el.style.fontSize=v.px+'px';
       if(/^#[a-f0-9]{6}$/i.test(v.color||'')){
         el.style.color=v.color;
@@ -3166,16 +3199,16 @@
     }
 
     const invitationAssets = {
-      'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
-      nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
-      eleganza: ['eleganza.css?v=movimiento-estable-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=movimiento-estable-1'],
-      odette: ['odette.css?v=movimiento-estable-1','odette.js?v=movimiento-estable-1'],
-      'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
-      fresco: ['fresco.css','fresco-original.js','fresco.js'],
+      'red-vibrante': ['red-vibrante.css?v=columna-390-1','red-vibrante.js?v=placa-agendar-2'],
+      nacar: ['nacar.css?v=columna-390-1','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
+      eleganza: ['eleganza.css?v=columna-390-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=movimiento-estable-1'],
+      odette: ['odette.css?v=columna-390-1','odette.js?v=movimiento-estable-1'],
+      'dolce-vita': ['dolce-vita.css?v=columna-390-1','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
+      fresco: ['fresco.css?v=columna-390-1','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],
-      'blossom-oud': ['blossom-oud.css','blossom-oud.js'],
-      'ana-diego': ['ana-diego.css','ana-diego.js'],
-      personalizado: ['diseno-personalizado.css','diseno-personalizado.js']
+      'blossom-oud': ['blossom-oud.css?v=columna-390-1','blossom-oud.js'],
+      'ana-diego': ['ana-diego.css?v=columna-390-1','ana-diego.js'],
+      personalizado: ['diseno-personalizado.css?v=columna-390-1','diseno-personalizado.js']
     };
 
     const modelLoads = new Map();
@@ -3264,6 +3297,7 @@
       const fontMap = CANVA_FONT_MAP;
       const activeFont = d.fuente || t.fuente || 'Cormorant Garamond';
       if (fontMap[activeFont]) {
+        loadInvitationFont(activeFont);
         document.documentElement.style.setProperty('--font-display', fontMap[activeFont]);
       }
       document.querySelector('meta[name="theme-color"]').setAttribute('content', bg);
@@ -3334,6 +3368,17 @@
       else if (style === 'perla-nacar' || id === 'perla-nacar') { model = 'perla-nacar'; renderPerlaNacar(d,t,m,payload.tipo === 'plantilla'); }
       else renderUniversal(d,t,m);
 
+      document.body.dataset.invitationModel=model;
+      const portrait=document.getElementById('root');
+      if(addedInvitationFonts.has(activeFont)){
+        const headings=portrait.querySelectorAll('h1,h2,.hero-names,.hero-amp,.sg-names,.cl-names,.pn-names');
+        for(const heading of headings){
+          heading.style.fontFamily=fontMap[activeFont];
+          for(const part of heading.querySelectorAll('span')){
+            if(!part.closest('[aria-hidden=true]'))part.style.fontFamily='inherit';
+          }
+        }
+      }
       for (const key of hiddenIntro) m[key] = '__oculto__';
       const suppressed={sobre:'#weiImg',ramaIzq:'.sg-branch-l',ramaDer:'.sg-branch-r',rosaLinea:'#sgRose',lugar:'.sg-venue-art',sello:'#openSealBtn img',fotoCierre:'.sg-footer-photo',coronaFinal:'.sg-footer-wreath',flores:'.sg-welcome-bg',caligrafia:'.sg-calig',petalo:'.sg-petal'};
       for(const [key,sel] of Object.entries(suppressed))if(m[key]==='__oculto__')document.querySelectorAll(sel).forEach(el=>el.style.display='none');

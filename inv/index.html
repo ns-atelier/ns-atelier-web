@@ -72,7 +72,7 @@
     }
     .invite-loader-label {
       margin: 0;
-      font: clamp(19px, 5vw, 24px)/1.35 Georgia, serif;
+      font: clamp(19px, calc(var(--inv-layout-vw, 1vw) * 5), 24px)/1.35 Georgia, serif;
     }
     .invite-loader-track {
       position: relative;
@@ -144,7 +144,7 @@
       border-radius: 5px;
       background: #35222ddd;
       color: #fff8f1;
-      font: 700 clamp(11px, 2.9vw, 13px)/1.2 system-ui, sans-serif;
+      font: 700 clamp(11px, calc(var(--inv-layout-vw, 1vw) * 2.9), 13px)/1.2 system-ui, sans-serif;
       letter-spacing: .1em;
       pointer-events: none;
     }
@@ -335,7 +335,7 @@
     .cl-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--bg); box-shadow: 0 20px 60px rgba(70, 62, 55, .14); text-align: center; }
     .cl-sec { padding: 56px 28px; border-bottom: 1px solid var(--line); }
     .cl-kicker { font: 10px system-ui, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
-    .cl-names { font-size: clamp(44px, 11vw, 68px); font-weight: 400; color: var(--ink); margin: 16px 0; line-height: 1.1; }
+    .cl-names { font-size: clamp(44px, calc(var(--inv-layout-vw, 1vw) * 11), 68px); font-weight: 400; color: var(--ink); margin: 16px 0; line-height: 1.1; }
     .cl-names span { display: block; font-style: italic; color: var(--accent); font-size: 36px; }
     .cl-h2 { font-size: 34px; font-weight: 400; margin: 12px 0 14px; color: var(--accent); }
     .cl-p { font-size: 17px; line-height: 1.75; max-width: 390px; margin: 8px auto; white-space: pre-line; }
@@ -429,7 +429,7 @@
       box-shadow: 0 2px 5px rgba(74,93,112,.25), inset -1px -1px 2px rgba(120,136,150,.35);
     }
     .pn-pearl.lg { width: 15px; height: 15px; }
-    .pn-hero-names { font-size: clamp(46px, 13vw, 60px); color: var(--pn-ink); margin: 14px 0 10px; }
+    .pn-hero-names { font-size: clamp(46px, calc(var(--inv-layout-vw, 1vw) * 13), 60px); color: var(--pn-ink); margin: 14px 0 10px; }
     .pn-hero-date { font-size: 24px; letter-spacing: .16em; color: var(--pn-ink); margin-bottom: 14px; }
     .pn-hero-venue { font-size: 32px; color: var(--pn-ink); margin-bottom: 4px; }
 
@@ -691,7 +691,7 @@
 .visual-editor #fabDock{display:none}
 .atelier-phone-preview,.atelier-phone-preview body{scrollbar-width:none}
 .atelier-phone-preview::-webkit-scrollbar,.atelier-phone-preview body::-webkit-scrollbar{display:none}
-.sg-row{grid-template-columns:minmax(0,4.8em) 18px minmax(0,1fr);gap:6px}.sg-row-time,.sg-row-name{font-size:clamp(16px,4.7vw,21px);padding:0;line-height:1.3;overflow-wrap:anywhere}.sg-rose,.sg-timeline:before{left:calc(4.8em + 15px)}
+.sg-row{grid-template-columns:minmax(0,4.8em) 18px minmax(0,1fr);gap:6px}.sg-row-time,.sg-row-name{font-size:clamp(16px,calc(var(--inv-layout-vw, 1vw) * 4.7),21px);padding:0;line-height:1.3;overflow-wrap:anywhere}.sg-rose,.sg-timeline:before{left:calc(4.8em + 15px)}
 
     body:has([data-atelier-layers][data-list-open]) .nacar-text-launch{display:none!important}
     .nacar-text-launch,.nacar-text-dialog{font:14px/1.35 system-ui,sans-serif;color:#332626}
@@ -761,7 +761,7 @@
       .fab-dock { gap: 6px; }
     }
     @media (max-width: 360px) {
-      #root .sg-names { padding-inline: 8px; font-size: clamp(36px, 16vw, 58px); overflow-wrap: anywhere; }
+      #root .sg-names { padding-inline: 8px; font-size: clamp(36px, calc(var(--inv-layout-vw, 1vw) * 16), 58px); overflow-wrap: anywhere; }
       #root .cl-names { overflow-wrap: anywhere; }
     }
     #root [data-invitation-calendar]:has(.invitation-calendar-button) { display:grid; place-items:center; padding:1.4rem 1rem; }
@@ -776,6 +776,51 @@
     #root .invitation-calendar-button::before { content:'✧'; }
     #root .invitation-calendar-button:hover { background-color:#fff; box-shadow:0 5px 18px #2f1c142b; }
     #root .invitation-calendar-button:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+      :root {--inv-layout-vw:1vw;--inv-side:var(--bg);--inv-mobile-width:390px;}
+    #root {container:ns-invitation / inline-size;}
+    @media (min-width:500px) {
+      html:not(.visual-editor) {--inv-layout-vw:3.9px;}
+      html:not(.visual-editor) body[data-invitation-model],
+      html:not(.visual-editor) body[data-invitation-model] #weiOverlay {
+        background:var(--inv-side);
+      }
+      html:not(.visual-editor) body[data-invitation-model] #root {
+        width:min(100%,var(--inv-mobile-width));
+        max-width:var(--inv-mobile-width);
+        margin-inline:auto;
+        background:var(--bg);
+        box-shadow:0 0 46px #20101b30;
+      }
+      html:not(.visual-editor) body[data-invitation-model].ns-mobile-immersive #root {
+        inset-inline:0;
+        margin-inline:auto;
+      }
+      html:not(.visual-editor) body[data-invitation-model] #weiVideo {
+        max-width:var(--inv-mobile-width);
+      }
+      html:not(.visual-editor) body[data-invitation-model] #weiOverlay .envelope-stage {
+        max-width:var(--inv-mobile-width);
+      }
+      html:not(.visual-editor) .sg-page .sg-footer {
+        width:100%;max-width:100%;margin-inline:0;
+      }
+      body[data-invitation-model="red-vibrante"] {--inv-side:#460e20;}
+      body[data-invitation-model="eleganza"] {--inv-side:#e6dbe9;}
+      body[data-invitation-model="odette"] {--inv-side:#c0c8d0;}
+      body[data-invitation-model="nacar"] {--inv-side:#ede1d1;}
+      body[data-invitation-model="perla-nacar"] {--inv-side:#e2e5ef;}
+      body[data-invitation-model="blossom-oud"] {--inv-side:#414633;}
+      body[data-invitation-model="ana-diego"] {--inv-side:#d9c9a7;}
+      body[data-invitation-model="theatre"] {--inv-side:#35272d;}
+      body[data-invitation-model="fresco"] {--inv-side:#e2d1ad;}
+      body[data-invitation-model="dolce-vita"] {--inv-side:#e7dfd2;}
+      body[data-invitation-model="sacred-garden"] {--inv-side:#e6d5c0;}
+      @supports (color:color-mix(in srgb,white,black)) {
+        body[data-invitation-model="universal"],body[data-invitation-model="personalizado"] {
+          --inv-side:color-mix(in srgb,var(--bg) 76%,var(--accent));
+        }
+      }
+    }
   </style>
 </head>
 <body>
@@ -874,6 +919,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=movimiento-y-apertura-1"></script>
+  <script src="visor.js?v=columna-y-fuentes-1"></script>
 </body>
 </html>

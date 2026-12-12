@@ -648,7 +648,7 @@
   padding-bottom: 130px;
 }
 .nacar-root .pb-\[min\(60vw\,460px\)\] {
-  padding-bottom: min(60vw, 460px);
+  padding-bottom: min(calc(var(--inv-layout-vw, 1vw) * 60), 460px);
 }
 .nacar-root .text-center {
   text-align: center;
@@ -1858,7 +1858,7 @@ body.nacar-mode{background:radial-gradient(ellipse at 48% 12%,#f3eddf,#e6ddcf 62
 
 /* Portada y video comparten encuadre para que el lazo cobre vida al tocar el sello. */
 body.nacar-mode {
-  --nacar-opening-width: min(100vw, 460px, 56.34dvh);
+  --nacar-opening-width: min(calc(var(--inv-layout-vw, 1vw) * 100), 460px, 56.34dvh);
   --nacar-opening-matte: #e7dbca;
 }
 #weiOverlay.nacar-opening {
@@ -1883,7 +1883,7 @@ body.nacar-mode {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(80px, 25vw, 116px);
+  width: clamp(80px, calc(var(--inv-layout-vw, 1vw) * 25), 116px);
   height: auto;
   transform: translate(-50%, -50%);
   object-fit: contain;
@@ -1905,7 +1905,7 @@ body.nacar-mode {
 }
 #weiOverlay.nacar-opening .nacar-welcome h2 {
   top: 69%;
-  font: 400 clamp(32px, 9vw, 49px)/1.13 "Monsieur La Doulaise", cursive;
+  font: 400 clamp(32px, calc(var(--inv-layout-vw, 1vw) * 9), 49px)/1.13 "Monsieur La Doulaise", cursive;
   overflow-wrap: anywhere;
 }
 #weiOverlay.nacar-opening #weiTapWrap {
@@ -1945,7 +1945,7 @@ body.nacar-mode #weiVideo {
 
 /* La ilustración y el marco conservan sus proporciones a cualquier ancho. */
 .nacar-root section.w-full.py-16 {
-  padding-block: clamp(36px, 13vw, 64px);
+  padding-block: clamp(36px, calc(var(--inv-layout-vw, 1vw) * 13), 64px);
 }
 .nacar-root section.w-full.py-16 > div {
   container-type: inline-size;
