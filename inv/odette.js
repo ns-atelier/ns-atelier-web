@@ -472,7 +472,7 @@
             cancel(state);state.armed=true;continue;
           }
           const visible=Math.min(rect.bottom,height)-Math.max(rect.top,0);
-          if(!state.armed||visible<Math.min(rect.height*.35,18))continue;
+          if(!state.armed||visible<Math.min(rect.height*.35,18)||node.closest('[data-studio-motion]'))continue;
           state.armed=false;
           const style=getComputedStyle(node);
           if(style.visibility==='hidden'||Number(style.opacity)===0||

@@ -146,6 +146,9 @@
     }
 
     function setupIntro(media, textos, peoniaDemo) {
+      const preference=textos?.pantallaCompletaInicio;
+      const autoFullscreen=preference==='si'||(preference!=='no'&&
+        (peoniaDemo||media.__nacar||media.__eleganza||media.__odette));
       const overlay = $('weiOverlay'), videoWrap = $('weiVideoWrap'), video = $('weiVideo');
       const audio = $('weiAudio'), dock = $('fabDock'), audioBtn = $('weiAudioBtn');
       const iPause = $('weiIconPause'), iPlay = $('weiIconPlay');
@@ -320,11 +323,11 @@
 
       function start() {
         if (started) return; started = true;
+        if(autoFullscreen)openFullscreenOnTap();
         if (media.__redVibrante || media.__dolceVita) {
           overlay.classList.add('opened');
           overlay.style.pointerEvents = 'none';
           tryPlayAudio();
-          if (peoniaDemo) openFullscreenOnTap();
           // Esperar a que se abran las cuatro solapas, antes de mostrar el contenido.
           setTimeout(() => {
             overlay.style.opacity = '0';
@@ -335,7 +338,6 @@
         }
         tryPlayAudio();
         playOpening();
-        if (media.__nacar || media.__eleganza || media.__odette) openFullscreenOnTap();
       }
 
       function openFullscreenOnTap() {
@@ -1741,15 +1743,16 @@
         const paused=document.hidden||document.body.classList.contains('locked')||canEditPreview()||matchMedia('(prefers-reduced-motion: reduce)').matches;
         for(const [el,state] of studioMotionStates){
           if(!el.isConnected){state.animation?.cancel();studioMotionStates.delete(el);continue;}
-          if(paused){state.animation?.cancel();state.animation=null;continue;}
+          if(paused)continue;
           const rect=el.getBoundingClientRect();
-          if(rect.bottom < -100||rect.top > height+100){
+          if(rect.bottom < -140||rect.top > height+140){
             state.animation?.cancel();state.animation=null;
             if(state.settings.motionRepeat==='enter')state.armed=true;
             continue;
           }
           if(!state.armed||!rect.width||!rect.height||Math.min(rect.bottom,height)-Math.max(rect.top,0)<Math.min(15,rect.height*.25))continue;
-          if(getComputedStyle(el).visibility==='hidden'||el.closest('[hidden]'))continue;
+          if(getComputedStyle(el).visibility==='hidden'||el.closest('[hidden],[data-atelier-section-hidden]'))continue;
+          if(el.parentElement?.closest('[data-studio-motion]')?.dataset.studioMotion===state.settings.motion)continue;
           state.armed=false;state.animation=playStudioMotion(el,state.settings);
         }
       });
@@ -3165,8 +3168,8 @@
     const invitationAssets = {
       'red-vibrante': ['red-vibrante.css?v=placa-agendar-2','red-vibrante.js?v=placa-agendar-2'],
       nacar: ['nacar.css?v=secciones-enlaces','nacar-original.js?v=brillo-repetible','nacar.js?v=brillo-programa'],
-      eleganza: ['eleganza.css?v=como-animado-2','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=como-animado-2'],
-      odette: ['odette.css?v=movil-uniforme-4','odette.js?v=movil-uniforme-4'],
+      eleganza: ['eleganza.css?v=movimiento-estable-1','eleganza-original.js?v=jardin-agendar-1','eleganza.js?v=movimiento-estable-1'],
+      odette: ['odette.css?v=movimiento-estable-1','odette.js?v=movimiento-estable-1'],
       'dolce-vita': ['dolce-vita.css?v=carta3','dolce-vita-original.js?v=carta3','dolce-vita.js?v=carta3'],
       fresco: ['fresco.css','fresco-original.js','fresco.js'],
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],

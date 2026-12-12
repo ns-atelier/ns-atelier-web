@@ -303,21 +303,18 @@
     let frameRequest=0;
     function fitCopy() {
       frameRequest=0;
-      for (const {frame,copy,art} of frames) {
-        frame.classList.remove('ele-frame-spacious');
-        if (!art.offsetHeight || !copy.offsetHeight) continue;
-        const bounds=copy.getBoundingClientRect();
-        if (frame.dataset.eleFrame==='gifts') {
-          const imageBounds=art.getBoundingClientRect();
-          frame.classList.toggle('ele-frame-spacious',bounds.bottom>imageBounds.top+imageBounds.height*.45);
-          continue;
-        }
-        const overflows=[...copy.children].some(child=>{
-          const area=child.getBoundingClientRect();
-          return area.height && (area.top<bounds.top-1 || area.bottom>bounds.bottom+1);
+      const prior=frames.map(({frame})=>frame.classList.contains('ele-frame-spacious'));
+      frames.forEach(({frame})=>frame.classList.remove('ele-frame-spacious'));
+      const measured=frames.map(({frame,copy,art},index)=>{
+        if (!art.offsetHeight || !copy.offsetHeight) return prior[index];
+        if(frame.dataset.eleFrame==='gifts')return copy.offsetTop+copy.offsetHeight>art.offsetTop+art.offsetHeight*.45;
+        return [...copy.children].some(child=>{
+          const offset=child.offsetParent===copy?child.offsetTop:child.offsetTop-copy.offsetTop;
+          return child.offsetParent && child.offsetHeight && (offset < -1 || offset+child.offsetHeight>copy.offsetHeight+1);
         });
-        frame.classList.toggle('ele-frame-spacious',overflows);
-      }
+      });
+      frames.forEach(({frame},index)=>frame.classList.toggle('ele-frame-spacious',measured[index]));
+
     }
     function scheduleFit() {
       if (!frameRequest) frameRequest=requestAnimationFrame(fitCopy);
@@ -375,7 +372,7 @@
   }
 
   function startEleganzaMotion(root,host) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     window.__eleMotionCleanup?.();
     if (document.documentElement.classList.contains('visual-editor')) return;
@@ -413,35 +410,54 @@
       if (el.closest('.items-baseline') && el.closest('.items-baseline').style.visibility==='hidden') return false;
       return Boolean(el.textContent.trim());
     });
-    const observer = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) {
-        target.classList.toggle('ele-in-view', isIntersecting);
+    const texts=textElements.filter(el=>!textElements.some(other=>other!==el&&el.contains(other)));
+    const images=[...root.querySelectorAll('img')];
+    const states=[
+      ...texts.map(el=>({el,type:'text',armed:true})),
+      ...images.map(el=>({el,type:'image',armed:true}))
+    ];
+    const listeners=new AbortController();
+    let frame=0;
+    function scan(){
+      frame=0;
+      if(!root.isConnected||document.hidden||document.body.classList.contains('locked')||
+        document.documentElement.classList.contains('visual-editor'))return;
+      const height=document.documentElement.clientHeight||innerHeight;
+      for(const state of states){
+        const {el,type}=state;
+        const rect=el.getBoundingClientRect();
+        // A clipped glyph never changes this geometry. The extra margin
+        // keeps the current animation from restarting at the edge.
+        if(rect.bottom < -120||rect.top > height+120){
+          state.armed=true;
+          el.classList.remove('ele-in-view');
+          continue;
+        }
+        if(!state.armed||!rect.width||!rect.height||el.closest('[data-studio-motion],[hidden],[data-atelier-section-hidden]'))continue;
+        const overlap=Math.min(rect.bottom,height)-Math.max(rect.top,0);
+        if(overlap<Math.min(16,rect.height*.3)||getComputedStyle(el).visibility==='hidden')continue;
+        if(type==='image'&&(!el.complete||!el.naturalWidth))continue;
+        state.armed=false;
+        if(type==='text'){
+          el.classList.add('ele-type-on-scroll');
+          el.style.setProperty('--ele-type-steps',Math.max(8,Math.min(26,el.textContent.trim().length)));
+        }else el.classList.add('ele-motion-ready');
+        el.classList.add('ele-in-view');
       }
-    }, {threshold:0.08});
-    const images = [...root.querySelectorAll('img')];
-    const listeners = new AbortController();
-    for (const image of images) {
-      if (image.complete && image.naturalWidth) image.classList.add('ele-motion-ready');
-      else image.addEventListener('load', () => image.classList.add('ele-motion-ready'),
-        {once:true, signal:listeners.signal});
     }
-    for (const text of textElements) {
-      text.classList.add('ele-type-on-scroll');
-      const steps = Math.max(8, Math.min(26, text.textContent.trim().length));
-      text.style.setProperty('--ele-type-steps', steps);
-    }
-    function observeInterior() {
-      if (document.body.classList.contains('locked')) return;
-      unlockObserver.disconnect();
-      for (const element of [...textElements, ...images]) observer.observe(element);
-    }
-    const unlockObserver = new MutationObserver(observeInterior);
-    unlockObserver.observe(document.body, {attributes:true, attributeFilter:['class']});
-    observeInterior();
-    window.__eleMotionCleanup = () => {
-      observer.disconnect();
+    function schedule(){if(!frame)frame=requestAnimationFrame(scan);}
+    for(const image of images)image.addEventListener('load',schedule,{once:true,signal:listeners.signal});
+    document.addEventListener('scroll',schedule,{capture:true,passive:true,signal:listeners.signal});
+    document.addEventListener('visibilitychange',schedule,{signal:listeners.signal});
+    window.addEventListener('resize',schedule,{passive:true,signal:listeners.signal});
+    const unlockObserver=new MutationObserver(schedule);
+    unlockObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+    schedule();
+    window.__eleMotionCleanup=()=>{
+      if(frame)cancelAnimationFrame(frame);
       unlockObserver.disconnect();
       listeners.abort();
+      for(const {el} of states)el.classList.remove('ele-in-view');
     };
   }
 

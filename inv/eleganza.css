@@ -1909,10 +1909,19 @@ html.visual-editor .ele-atmosphere { display: none; }
     to { clip-path: inset(-12% -8% -12% -8%); }
   }
   @keyframes ele-image-on-scroll {
-    0% { opacity: .35; transform: scale(.99); }
-    40% { opacity: 1; transform: scale(1); }
-    68% { transform: scale(1.018); }
-    100% { transform: scale(1); }
+    0% { opacity: .58; }
+    40%, 100% { opacity: 1; }
+  }
+  @supports (animation-composition: add) {
+    html:not(.visual-editor) .eleganza-root img.ele-motion-ready.ele-in-view {
+      animation: ele-image-on-scroll .72s cubic-bezier(.22, 1, .36, 1),
+                 ele-image-breathe .72s cubic-bezier(.22, 1, .36, 1);
+      animation-composition: replace, add;
+    }
+    @keyframes ele-image-breathe {
+      0%, 100% { transform: scale(1); }
+      68% { transform: scale(1.018); }
+    }
   }
   #weiOverlay.eleganza-opening #weiImg {
     animation: ele-cover-appear .85s ease-out both;
