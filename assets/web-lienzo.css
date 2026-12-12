@@ -2,4 +2,13 @@
 .atelier-web-selection[hidden]{display:none}
 .atelier-web-selection button{position:absolute;border:1px solid #fff;background:#75458d;color:white;font:700 13px system-ui;min-width:32px;min-height:30px;border-radius:6px;pointer-events:auto;touch-action:none}
 .atelier-web-selection button:first-child{left:0;top:0;cursor:move}
-.atelier-web-selection button:last-child{right:0;bottom:0;cursor:nwse-resize}
+.atelier-web-selection button:nth-child(2){right:0;bottom:0;cursor:nwse-resize}
+
+.atelier-web-preview{scrollbar-width:none}
+.atelier-web-preview::-webkit-scrollbar{display:none}
+.atelier-web-selection .atelier-web-more{right:0;top:0}
+.atelier-web-context{position:fixed;z-index:2147483010;display:grid;width:min(190px,calc(100vw - 8px));padding:5px;gap:2px;background:#fff;border:1px solid #dccfe3;border-radius:10px;box-shadow:0 10px 26px #34163e30}
+.atelier-web-context[hidden]{display:none}
+.atelier-web-context button{padding:7px 9px;text-align:left;border:0;border-radius:6px;background:#fff;color:#392743;font:600 12px/1.2 system-ui;cursor:pointer}
+.atelier-web-context button:not(:disabled):is(:hover,:focus-visible){background:#f0e7f6;outline:1px solid #86619a}
+.atelier-web-context button:disabled{opacity:.45;cursor:default}

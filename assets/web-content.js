@@ -125,7 +125,7 @@
   }
 
   const layouts = new Map(), originalGeometry = new WeakMap();
-  let canvasEnabled=false, selected, outline, gesture;
+  let canvasEnabled=false, selected, outline, gesture, contextMenu, copiedLayout;
   const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
   const parseLayout = value => {
     const parts = /^(-?\d{1,2}) (-?\d{1,2}) (\d{2,3}) (none|fade|rise|pulse|slide|zoom|sway)(?: (\d{3,4}) (\d{1,4}))?$/.exec(value || '');
@@ -186,7 +186,45 @@
     Object.assign(outline.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
   }
   function notify(type,detail){parent.postMessage({type,...detail},panelOrigin==='null'?'*':panelOrigin);}
-  function clearSelection(){selected=null;if(outline)outline.hidden=true;}
+  function closeContextMenu(returnFocus=false){
+    if(!contextMenu || contextMenu.hidden)return;
+    const focused=contextMenu.contains(document.activeElement);
+    contextMenu.hidden=true;
+    if(returnFocus && focused)outline?.querySelector('.atelier-web-more')?.focus({preventScroll:true});
+  }
+  function clearSelection(){closeContextMenu();selected=null;if(outline)outline.hidden=true;}
+  function commitLayout(item,value){
+    item.value=value;geometry(item);drawOutline();
+    notify('atelier-web-layout',{key:item.field.id,value:value.join(' ')});
+  }
+  function openContextMenu(item,x,y){
+    if(!contextMenu){
+      contextMenu=document.createElement('div');
+      contextMenu.className='atelier-web-context';
+      contextMenu.setAttribute('role','group');
+      contextMenu.setAttribute('aria-label','Opciones del elemento');
+      document.body.append(contextMenu);
+    }
+    contextMenu.replaceChildren();
+    const actions=item.cover ? [['Editar encuadre',()=>notify('atelier-web-cover',{key:item.cover.id})]] : [
+      ['Editar contenido',()=>notify('atelier-web-inspect',{key:item.field.source,layout:item.field.id,view:'content'})],
+      ['Posición y animación',()=>notify('atelier-web-inspect',{key:item.field.source,layout:item.field.id,view:'design'})],
+      ['Probar animación',()=>animate(item.node,...item.value.slice(3)),item.value[3]==='none'],
+      ['Copiar ajustes',()=>{copiedLayout=item.value.slice();}],
+      ['Pegar ajustes',()=>commitLayout(item,copiedLayout.slice()),!copiedLayout],
+      ['Restaurar diseño',()=>commitLayout(item,parseLayout(''))]
+    ];
+    for(const [label,action,disabled] of actions){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;button.disabled=Boolean(disabled);
+      button.onclick=()=>{closeContextMenu(true);action();};
+      contextMenu.append(button);
+    }
+    contextMenu.hidden=false;
+    contextMenu.style.left=Math.max(4,Math.min(x,innerWidth-contextMenu.offsetWidth-4))+'px';
+    contextMenu.style.top=Math.max(4,Math.min(y,innerHeight-contextMenu.offsetHeight-4))+'px';
+    contextMenu.querySelector('button').focus({preventScroll:true});
+  }
   function pick(item){
     selected=item;
     if(!outline){
@@ -220,13 +258,22 @@
         };
         outline.append(button);
       }
+      const more=document.createElement('button');
+      more.type='button';more.className='atelier-web-more';more.textContent='⋯';more.title='Más opciones';
+      more.setAttribute('aria-label','Más opciones del elemento');
+      more.onclick=()=>{
+        if(!selected)return;
+        const rect=more.getBoundingClientRect();
+        openContextMenu(selected,rect.left,rect.bottom+4);
+      };
+      outline.append(more);
       document.body.append(outline);
     }
     outline.hidden=false;drawOutline();
     notify('atelier-web-select',{key:item.field.source,layout:item.field.id});
   }
   addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
-  addEventListener('scroll',drawOutline,{passive:true,capture:true});
+  addEventListener('scroll',()=>{drawOutline();closeContextMenu();},{passive:true,capture:true});
 
   function apply(values) {
     const visualLayouts = [];
@@ -301,6 +348,7 @@
   if (!preview) return;
 
   // La vista previa solo acepta mensajes del panel autorizado (Apps Script o mismo origen).
+  document.documentElement.classList.add('atelier-web-preview');
   let panelOrigin;
   window.addEventListener('message', async event => {
     if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus', 'atelier-web-canvas', 'atelier-web-play'].includes(event.data?.type)) return;
@@ -326,7 +374,8 @@
           window.nsOpenCoverEditor?.(field.id.split('.')[2]);
           return;
         }
-        const node = field && targets(field)[0];
+        const item=[...layouts.values()].find(entry=>entry.field.source===field?.id);
+        const node=item?.node||(field && targets(field)[0]);
         if (!node) return;
         if (lastHighlight) lastHighlight.style.outline = lastHighlight.dataset.webOutline || '';
         node.dataset.webOutline = node.style.outline;
@@ -334,19 +383,38 @@
         lastHighlight = node;
         node.closest('details')?.setAttribute('open', '');
         node.scrollIntoView({ block: 'center', behavior: 'instant' });
+        if(item&&canvasEnabled)pick(item);
       }
     } catch {
       parent.postMessage({ type: 'atelier-web-error' }, targetOrigin);
     }
   });
 
+  function locateItem(target){
+    for(let node=target;node&&node!==document.body;node=node.parentElement){
+      if(layouts.has(node))return layouts.get(node);
+    }
+  }
+  document.addEventListener('contextmenu',event=>{
+    if(!canvasEnabled||panelOrigin===undefined||contextMenu?.contains(event.target))return;
+    const item=locateItem(event.target)|| (outline?.contains(event.target)?selected:null);
+    const card=event.target.closest('.design-card[data-model-id]');
+    const cover=!item&&card&&fields.find(field=>field.mode==='coverVisual'&&field.id.split('.')[2]===card.dataset.modelId);
+    if(!item&&!cover)return;
+    event.preventDefault();event.stopPropagation();
+    if(item)pick(item);
+    else clearSelection();
+    openContextMenu(item||{cover},event.clientX,event.clientY);
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){if(contextMenu&&!contextMenu.hidden){event.preventDefault();closeContextMenu(true);}else clearSelection();}
+  });
   document.addEventListener('click', event => {
+    if(contextMenu?.contains(event.target))return;
+    closeContextMenu();
     if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
-      for(let node=event.target;node&&node!==document.body;node=node.parentElement){
-        const item=layouts.get(node);
-        if(!item)continue;
-        event.preventDefault();event.stopPropagation();pick(item);return;
-      }
+      const item=locateItem(event.target);
+      if(item){event.preventDefault();event.stopPropagation();pick(item);return;}
       const card=event.target.closest('.design-card[data-model-id]');
       if(card){
         const field=fields.find(f=>f.mode==='coverVisual'&&f.id.split('.')[2]===card.dataset.modelId);
