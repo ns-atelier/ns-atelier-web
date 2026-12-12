@@ -1011,7 +1011,7 @@
     const editingView = window.parent !== window && new URLSearchParams(location.search).get('editor')==='1';
     const visualNodes = new Map();
     const visualMedia = new WeakSet();
-    let vistaInvitado=false, inlineNacarEditor=false;
+    let vistaInvitado=false, inlineNacarEditor=false, integratedInspector=false;
     const canEditPreview=()=>editingView && !vistaInvitado;
     function trustedPanelOrigin(origin){
       return origin===location.origin||origin==='https://script.google.com'||
@@ -2231,7 +2231,7 @@
       const selection=new Set();
       let activateLayer;
       if (trustedPanelOrigin(panelOrigin)) {
-        activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP,panelOrigin,context,supportsGestures?replaceMedia:null,choose,selection,redraw,studioCommands);
+        activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP,panelOrigin,context,supportsGestures?replaceMedia:null,choose,selection,redraw,studioCommands,integratedInspector);
       }
       document.addEventListener('keydown', e=>{
         if (e.target.closest?.('[data-atelier-layers]') && e.composedPath()[0]?.matches?.('input,textarea,select'))return;
@@ -3587,6 +3587,7 @@
           window.removeEventListener('message',init);panelOrigin=e.origin;
           vistaInvitado=Boolean(e.data.prueba);
           inlineNacarEditor = e.data.inlineNacarEditor === true;
+          integratedInspector = e.data.integratedInspector === true;
           previewRevision=e.data.revision;
           supportsGestures=e.data.gestures===true;
           document.documentElement.classList.add('atelier-phone-preview');
@@ -3626,7 +3627,7 @@
       }
     })();
 
-function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,context,replaceMedia,choose,selection,redraw,command) {
+function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,context,replaceMedia,choose,selection,redraw,command,integratedInspector=false) {
   const host=document.createElement('div');
   host.dataset.atelierLayers='';
   host.style.cssText='position:fixed;right:10px;top:12px;z-index:2147483646';
@@ -3843,7 +3844,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   function open(value){
     host.toggleAttribute('data-list-open',value);
     redraw();
-    panel.hidden=!value;bar.hidden=value||!selected;
+    panel.hidden=!value;bar.hidden=integratedInspector||value||!selected;
     get('#toggle').textContent=value?'Cerrar capas':'▱ Capas';
     get('#toggle').setAttribute('aria-expanded',String(value));
     if(value){refreshPages();draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
@@ -3937,6 +3938,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     selected=item;
     if(!item){bar.hidden=true;return;}
     if(!panel.hidden){draw();return;}
+    if(integratedInspector){bar.hidden=true;return;}
     bar.hidden=false;fields.hidden=true;
     const el=item.el, style=getComputedStyle(el), v=state(el), tools=get('footer');
     get('strong').textContent=selection.size>1?selection.size+' capas seleccionadas':name(item);
