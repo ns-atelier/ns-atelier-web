@@ -88,7 +88,7 @@
       if (unset && previous === null) el.removeAttribute('src');
       else el.setAttribute('src', unset ? previous : value);
       // Un src en <video> tiene prioridad sobre las fuentes originales.
-      if (typeof el.load === 'function') el.load();
+      if ((preview || el.preload !== 'none') && typeof el.load === 'function') el.load();
       return;
     }
     if (mode === 'typing') {
@@ -178,10 +178,11 @@
     if (video && !preview) document.dispatchEvent(new Event('ns-web-content-updated'));
   }
 
-  const settings = read('web-content.json').catch(() => ({}));
-  const initialized = settings.then(async values => {
+  const initialized = Promise.all([
+    read('web-content.json').catch(() => ({})),
+    read('web-fields.json'),
+  ]).then(([values, allFields]) => {
     published = values && typeof values === 'object' && !Array.isArray(values) ? values : {};
-    const allFields = await read('web-fields.json');
     fields = Array.isArray(allFields) ? allFields.filter(field => field && field.page === page) : [];
     apply(published);
   }).catch(error => {
