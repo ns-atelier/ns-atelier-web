@@ -2445,28 +2445,31 @@ body.atelier-site {
 }
 .atelier-site .hero-quote-link:hover { color:#8a3757; }
 .atelier-site .hero-quote-link:focus-visible { outline:2px solid #975373; outline-offset:4px; }
-/* Pliegue de satén detrás del celular de la portada. */
+/* Luz ambiente y sombra de contacto del celular de portada. */
 .atelier-site .hero .phone-stage {
   padding-block: clamp(12px, 2.6vw, 42px);
 }
 .atelier-site .hero .phone-stage::before {
-  inset: 24% 6% 20%;
-  border-radius: 66% 27% 58% 29% / 58% 41% 60% 39%;
-  transform: rotate(-24deg) skewX(-12deg);
-  background: linear-gradient(164deg,
-    #dbe7e8 2%, #f4f7f5 17%, #b7cdd2 37%,
-    #819faa 52%, #567684 64%, #aec6c9 86%, #dce8e6 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 16px 28px -14px #37586959;
+  inset: 0;
+  background: radial-gradient(ellipse closest-side at 50% 43%,
+    #fffdf4 0%, #fff1d9b3 34%, #e9cdb452 62%, transparent 100%);
 }
 .atelier-site .hero .phone-stage::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 28% 4% 16% 9%;
-  border: 1px solid #8fa5a7;
-  border-radius: 64% 30% 65% 31% / 68% 38% 66% 35%;
-  transform: rotate(-30deg);
+  right: 0;
+  bottom: clamp(5px, 1.6vw, 24px);
+  left: 0;
+  width: min(74%, 290px);
+  height: clamp(16px, 3.4vw, 46px);
+  margin-inline: auto;
+  background: radial-gradient(ellipse, #46202e4d 0%, #74485526 33%, transparent 72%);
+  filter: blur(5px);
   pointer-events: none;
+}
+.atelier-site .hero .phone-bezel {
+  filter: drop-shadow(7px 12px 13px #47233124) drop-shadow(14px 21px 25px #63394426);
 }
 @media(min-width:900px){
   .atelier-site .hero {
