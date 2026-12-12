@@ -3298,8 +3298,10 @@
       if (query.individual && !query.g && !query.a && !query.ga && !query.invitadoNombre) return {ok:false,error:'El enlace individual está incompleto.'};
       if (query.tipo !== 'plantilla') return window.consultarPanel(query);
       if (!query.id) throw Error('Esta demostración no está disponible.');
+      let missingDemo=null;
       async function fetchDemo(id, route) {
         const response = await window.consultarPanel({tipo:query.tipo,id,preview:query.preview});
+        if(response?.codigo==='DEMO_NO_EXISTE'){missingDemo=response;return null;}
         if (response?.codigo === 'DEMO_OCULTA') return response;
         if (!response?.ok) return null;
         const modelId = response.demoId || response.plantilla?.id || id;
@@ -3324,6 +3326,7 @@
       } catch (error) {
         if (query.preview) throw error;
       }
+      if(missingDemo)return missingDemo;
       if (query.preview) throw Error('La vista previa de esta demo ya no está disponible.');
       if (query.id === 'ana-diego' && !query.preview) return window.anaDiegoDemo();
       if (query.id === 'blossom-oud' && !query.preview) return window.blossomOudDemo();

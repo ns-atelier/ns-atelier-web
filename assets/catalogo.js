@@ -338,7 +338,7 @@
   }
 
   function persistCatalogCache(response) {
-    if (!response?.ok || !Array.isArray(response.items) || !response.items.length) return;
+    if (!response?.ok || !Array.isArray(response.items)) return;
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: response }));
     } catch { /* Sin espacio disponible. */ }
