@@ -1743,13 +1743,56 @@
     }
     const studioMotionStates=new Map();
     let studioMotionReady=false,studioMotionFrame=0;
-    const studioEffects=['fade','typing','pulse','wind','glow','rise'];
+    const studioEffects=['fade','typing','pulse','wind','glow','rise','left','right','drop','zoom','float','reveal','breathe','ink'];
     function playStudioMotion(el,v){
       if(!studioEffects.includes(v.motion)||typeof el.animate!=='function'||
          matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
       const style=getComputedStyle(el),opacity=Number(style.opacity);
       let frames,easing='ease-in-out',composite='replace';
+      const timing={
+        duration:Math.max(250,Math.min(6000,Number(v.motionDuration)||1000)),
+        delay:Math.max(0,Math.min(3000,Number(v.motionDelay)||0)),
+        fill:'backwards'
+      };
       switch(v.motion){
+        case 'left':
+        case 'right':
+        case 'drop': {
+          const start = {left:'translateX(-24px)',right:'translateX(24px)',drop:'translateY(-20px)'};
+          frames=[{transform:start[v.motion]},{transform:'translate(0,0)'}];
+          composite='add';
+          easing='ease-out';
+          break;
+        }
+        case 'float':
+          frames=[{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}];
+          composite='add';
+          break;
+        case 'zoom':
+        case 'breathe': {
+          const transformFrames=v.motion==='zoom'
+            ? [{transform:'scale(.87)'},{transform:'scale(1)'}]
+            : [{transform:'scale(.97)'},{transform:'scale(1.035)'},{transform:'scale(1)'}];
+          frames=transformFrames;
+          composite='add';
+          if(v.motion==='breathe'){
+            const fade=el.animate([{opacity:0},{opacity}],{
+              ...timing,duration:timing.duration*.48,easing:'ease-out'
+            });
+            const motion=el.animate(frames,{...timing,composite,easing});
+            motion.oncancel=()=>fade.cancel();
+            return motion;
+          }
+          break;
+        }
+        case 'reveal':
+          frames=[{clipPath:'inset(-20% 50%)'},{clipPath:'inset(-20% -10%)'}];
+          break;
+        case 'ink':
+          frames=[{clipPath:'inset(-20% 100% -20% -10%)',opacity:0},
+            {clipPath:'inset(-20% -10% -20% -10%)',opacity}];
+          easing='steps('+Math.min(90,Math.max(12,Array.from(el.textContent.trim()).length)) + ',end)';
+          break;
         case 'fade':frames=[{opacity:0},{opacity}];break;
         case 'typing':frames=[{clipPath:'inset(-20% 100% -20% -10%)'},{clipPath:'inset(-20% -10% -20% -10%)'}];easing='steps(24,end)';break;
         case 'pulse':frames=[{transform:'scale(1)'},{transform:'scale(1.045)'},{transform:'scale(1)'}];composite='add';break;
@@ -1760,11 +1803,7 @@
           frames=[{filter:filter+'brightness(1)'},{filter:filter+'brightness(1.24)'},{filter:filter+'brightness(1)'}];break;
         }
       }
-      try{return el.animate(frames,{
-        duration:Math.max(250,Math.min(6000,Number(v.motionDuration)||1000)),
-        delay:Math.max(0,Math.min(3000,Number(v.motionDelay)||0)),
-        iterations:1,fill:'none',easing,composite
-      });}catch{return null;}
+      try{return el.animate(frames,{...timing,easing,composite});}catch{return null;}
     }
     function scheduleStudioMotion(){
       if(!studioMotionFrame)studioMotionFrame=requestAnimationFrame(()=>{
@@ -4527,7 +4566,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     }
     if(!v.locked&&selection.size===1)button('Animación',()=>editor(()=>{
       const effect=make('select','');effect.className='wide';effect.setAttribute('aria-label','Animación individual');
-      for(const [value,label] of [['none','Original / sin efecto adicional'],['fade','Aparición suave'],['typing','Tipeo'],['pulse','Latido'],['wind','Viento suave'],['glow','Brillo'],['rise','Subir suavemente']]){
+      for(const [value,label] of [['none','Original / sin efecto adicional'],['fade','Aparición suave'],['typing','Tipeo'],['pulse','Latido'],['wind','Viento suave'],['glow','Brillo'],['rise','Subir suavemente'],["left","Desde la izquierda"],["right","Desde la derecha"],["drop","Desde arriba"],["zoom","Acercamiento suave"],["float","Flotar"],["reveal","Desplegar desde el centro"],["breathe","Aparecer y latir"],["ink","Tipeo suave"]]){
         const opt=make('option',label);opt.value=value;opt.selected=(v.motion||'none')===value;effect.append(opt);
       }
       effect.onchange=()=>commit({motion:effect.value});fields.append(effect);
