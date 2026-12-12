@@ -380,9 +380,9 @@ a { color: inherit; text-decoration: none; }
   background-color: #fbf7eb;
   background-image:
     linear-gradient(110deg, #fffcf46e, #fffcf42b 62%, #fffcf41a),
-    url("portada/portada-floral-panoramica.webp");
+    var(--atelier-cover-image, url("portada/portada-floral-panoramica.webp"));
   background-position: center;
-  background-size: cover;
+  background-size: auto, var(--atelier-cover-background-size,cover);
   background-repeat: no-repeat;
   border-bottom: 1px solid rgba(148, 101, 52, .12);
 }

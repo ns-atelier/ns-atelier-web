@@ -256,7 +256,7 @@
     "label": "Tarjetas para bodas",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(1) > strong, html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(1) > strong",
+    "selector": ".marquee-line > li:nth-child(1) > strong",
     "default": "Tarjetas para bodas"
   },
   {
@@ -266,7 +266,7 @@
     "label": "Compromisos",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(2), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(2)",
+    "selector": ".marquee-line > li:nth-child(2)",
     "default": "Compromisos"
   },
   {
@@ -276,7 +276,7 @@
     "label": "Aniversarios de tarjetas",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(3), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(3)",
+    "selector": ".marquee-line > li:nth-child(3)",
     "default": "Aniversarios"
   },
   {
@@ -286,7 +286,7 @@
     "label": "Videohistorias para bodas",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(5) > strong, html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(5) > strong",
+    "selector": ".marquee-line > li:nth-child(5) > strong",
     "default": "Videohistorias para bodas"
   },
   {
@@ -296,7 +296,7 @@
     "label": "Aniversarios de video",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(6), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(6)",
+    "selector": ".marquee-line > li:nth-child(6)",
     "default": "Aniversarios"
   },
   {
@@ -306,7 +306,7 @@
     "label": "Familia",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(7), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(7)",
+    "selector": ".marquee-line > li:nth-child(7)",
     "default": "Familia"
   },
   {
@@ -316,7 +316,7 @@
     "label": "Graduaciones",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(8), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(8)",
+    "selector": ".marquee-line > li:nth-child(8)",
     "default": "Graduaciones"
   },
   {
@@ -326,7 +326,7 @@
     "label": "Viajes",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(9), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(9)",
+    "selector": ".marquee-line > li:nth-child(9)",
     "default": "Viajes"
   },
   {
@@ -1794,7 +1794,7 @@
     "label": "Diseño · Tarjetas para bodas",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(1) > strong, html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(1) > strong",
+    "selector": ".marquee-line > li:nth-child(1) > strong",
     "default": "0 0 100 none",
     "source": "inicio.cinta1"
   },
@@ -1805,7 +1805,7 @@
     "label": "Diseño · Compromisos",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(2), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(2)",
+    "selector": ".marquee-line > li:nth-child(2)",
     "default": "0 0 100 none",
     "source": "inicio.cinta2"
   },
@@ -1816,7 +1816,7 @@
     "label": "Diseño · Aniversarios de tarjetas",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(3), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(3)",
+    "selector": ".marquee-line > li:nth-child(3)",
     "default": "0 0 100 none",
     "source": "inicio.cinta3"
   },
@@ -1827,7 +1827,7 @@
     "label": "Diseño · Videohistorias para bodas",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(5) > strong, html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(5) > strong",
+    "selector": ".marquee-line > li:nth-child(5) > strong",
     "default": "0 0 100 none",
     "source": "inicio.cinta5"
   },
@@ -1838,7 +1838,7 @@
     "label": "Diseño · Aniversarios de video",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(6), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(6)",
+    "selector": ".marquee-line > li:nth-child(6)",
     "default": "0 0 100 none",
     "source": "inicio.cinta6"
   },
@@ -1849,7 +1849,7 @@
     "label": "Diseño · Familia",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(7), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(7)",
+    "selector": ".marquee-line > li:nth-child(7)",
     "default": "0 0 100 none",
     "source": "inicio.cinta7"
   },
@@ -1860,7 +1860,7 @@
     "label": "Diseño · Graduaciones",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(8), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(8)",
+    "selector": ".marquee-line > li:nth-child(8)",
     "default": "0 0 100 none",
     "source": "inicio.cinta8"
   },
@@ -1871,7 +1871,7 @@
     "label": "Diseño · Viajes",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(1) > li:nth-of-type(9), html > body > div:nth-of-type(2) > main > div > div > div > ul:nth-of-type(2) > li:nth-of-type(9)",
+    "selector": ".marquee-line > li:nth-child(9)",
     "default": "0 0 100 none",
     "source": "inicio.cinta9"
   },
@@ -1926,7 +1926,7 @@
     "label": "Diseño · Texto del botón de WhatsApp",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d .quote-toggle span",
+    "selector": "#video3d .quote-toggle",
     "default": "0 0 100 none",
     "source": "inicio.videoBoton"
   },
@@ -2741,5 +2741,46 @@
     "mode": "siteLayout",
     "kind": "text",
     "source": "inicio.cotizadorVideoEncabezado"
+  },
+  {
+    "page": "inicio",
+    "id": "inicio.cotizadorApertura",
+    "selector": "#cotizador .quote-toggle span",
+    "label": "Botón Cotizar invitación digital",
+    "group": "Cotizador",
+    "default": "Cotizar invitación digital",
+    "mode": "text",
+    "kind": "text"
+  },
+  {
+    "page": "inicio",
+    "id": "inicio.cotizadorApertura.visual",
+    "source": "inicio.cotizadorApertura",
+    "selector": "#cotizador .quote-toggle",
+    "label": "Diseño · Botón Cotizar invitación digital",
+    "group": "Cotizador",
+    "default": "0 0 100 none",
+    "mode": "siteLayout",
+    "kind": "text"
+  },
+  {
+    "page": "inicio",
+    "id": "inicio.fondoPortada",
+    "selector": "#inicio",
+    "label": "Imagen de fondo de la portada",
+    "group": "Portada",
+    "default": "assets/portada/portada-floral-panoramica.webp",
+    "mode": "background",
+    "kind": "image"
+  },
+  {
+    "page": "inicio",
+    "id": "inicio.fondoPortadaEscala",
+    "selector": "#inicio",
+    "label": "Tamaño de la imagen de fondo",
+    "group": "Portada",
+    "default": "cover",
+    "mode": "backgroundSize",
+    "kind": "text"
   }
 ]

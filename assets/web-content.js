@@ -84,6 +84,16 @@
       }
       return;
     }
+    if (mode === 'background' || mode === 'backgroundSize') {
+      const key=mode==='background'?'--atelier-cover-image':'--atelier-cover-background-size';
+      if(mode==='background'){
+        if(value)el.style.setProperty(key,'url('+JSON.stringify(value)+')');
+        else el.style.removeProperty(key);
+      }else if(/^(?:cover|contain|(?:[5-9]\d|1\d\d|200)%)$/.test(value||'')){
+        el.style.setProperty(key,value.endsWith('%')?value+' auto':value);
+      }else el.style.removeProperty(key);
+      return;
+    }
     if (mode === 'video') {
       if (unset && previous === null) el.removeAttribute('src');
       else el.setAttribute('src', unset ? previous : value);
@@ -155,8 +165,9 @@
   const observed=new WeakSet();
   let observer;
   function applyLayout(field,value){
-    const node=targets(field)[0];
-    if(!node)return;
+    for(const node of targets(field))applyLayoutToNode(field,value,node);
+  }
+  function applyLayoutToNode(field,value,node){
     const previous=layouts.get(node);
     const item={node,field,value:parseLayout(value)};
     layouts.set(node,item);
@@ -206,8 +217,11 @@
       document.body.append(contextMenu);
     }
     contextMenu.replaceChildren();
-    const actions=item.cover ? [['Editar encuadre',()=>notify('atelier-web-cover',{key:item.cover.id})]] : [
+    const details=item.node?.closest('summary')?.parentElement;
+    const actions=item.background ? [['Editar fondo',()=>notify('atelier-web-background',{key:item.background.id})]]
+      : item.cover ? [['Editar encuadre',()=>notify('atelier-web-cover',{key:item.cover.id})]] : [
       ['Editar contenido',()=>notify('atelier-web-inspect',{key:item.field.source,layout:item.field.id,view:'content'})],
+      ...(details?.matches('details') ? [[details.open?'Cerrar formulario':'Abrir formulario',()=>{details.open=!details.open;}]] : []),
       ['Posición y animación',()=>notify('atelier-web-inspect',{key:item.field.source,layout:item.field.id,view:'design'})],
       ['Probar animación',()=>animate(item.node,...item.value.slice(3)),item.value[3]==='none'],
       ['Copiar ajustes',()=>{copiedLayout=item.value.slice();}],
@@ -400,11 +414,12 @@
     const item=locateItem(event.target)|| (outline?.contains(event.target)?selected:null);
     const card=event.target.closest('.design-card[data-model-id]');
     const cover=!item&&card&&fields.find(field=>field.mode==='coverVisual'&&field.id.split('.')[2]===card.dataset.modelId);
-    if(!item&&!cover)return;
+    const background=!item&&!cover&&event.target.closest('#inicio')&&fields.find(field=>field.mode==='background');
+    if(!item&&!cover&&!background)return;
     event.preventDefault();event.stopPropagation();
     if(item)pick(item);
     else clearSelection();
-    openContextMenu(item||{cover},event.clientX,event.clientY);
+    openContextMenu(item||{cover,background},event.clientX,event.clientY);
   },true);
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'){if(contextMenu&&!contextMenu.hidden){event.preventDefault();closeContextMenu(true);}else clearSelection();}
@@ -424,7 +439,9 @@
           return;
         }
       }
+      const background=event.target.closest('#inicio')&&fields.find(field=>field.mode==='background');
       clearSelection();
+      if(background){notify('atelier-web-background',{key:background.id});return;}
       notify('atelier-web-unavailable',{});
     }
     // Mantener la vista previa en la misma página y evitar abrir contactos reales.
