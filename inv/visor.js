@@ -2926,7 +2926,9 @@
         if(!v.patch||typeof v.patch!=='object'||Array.isArray(v.patch))return;
         if(locked(visualSelected.el)&&!('hidden' in v.patch||'locked' in v.patch))return;
         if(selection.size>1&&!('src' in v.patch||'text' in v.patch)){
-          batch([...selection].filter(el=>!locked(el)||'locked' in v.patch||'hidden' in v.patch).map(el=>({key:keyOf(el),patch:v.patch})));return;
+          batch([...selection].filter(el=>!locked(el)||'locked' in v.patch||'hidden' in v.patch).map(el=>({key:keyOf(el),patch:v.patch})));
+          if('locked' in v.patch||'hidden' in v.patch)pickVisualNode(visualSelected.el,false,true);
+          return;
         }
         if(v.patch.text!==undefined && visualSelected.editable) visualSelected.words[0].textContent=v.patch.text;
         if (v.patch.src && safeUrl(v.patch.src)) {
