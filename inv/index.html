@@ -821,6 +821,47 @@
         }
       }
     }
+    .ns-demo-return {display:none}
+    @media(min-width:500px){
+      html:not(.visual-editor) body[data-invitation-model] {
+        --inv-shadow:#211a21;
+        --inv-soft:var(--inv-side);
+        --inv-stage:radial-gradient(75% 54% at 10% 25%,var(--inv-soft),transparent 82%),
+          radial-gradient(65% 62% at 94% 76%,var(--inv-side),transparent 85%),
+          linear-gradient(148deg,var(--inv-shadow),#1b161a);
+        background:var(--inv-stage) fixed;
+      }
+      html:not(.visual-editor) body[data-invitation-model] #weiOverlay {
+        background:var(--inv-stage);
+      }
+      html:not(.visual-editor) body[data-invitation-model] #root {
+        box-shadow:0 0 0 1px #ffffff25,0 0 68px #170d1690;
+      }
+      @supports (color:color-mix(in srgb,white,black)){
+        html:not(.visual-editor) body[data-invitation-model] {
+          --inv-shadow:color-mix(in srgb,var(--inv-side) 24%,#20191e);
+          --inv-soft:color-mix(in srgb,var(--inv-side) 76%,#aa8167);
+        }
+      }
+    }
+    @media(min-width:850px){
+      .ns-demo-return,.ns-trial-launch {
+        z-index:199990;position:fixed;top:clamp(13px,2.2vw,27px);
+        min-height:42px;padding:9px 17px;align-items:center;justify-content:center;
+        font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.01em;border-radius:999px;text-decoration:none;
+      }
+      .ns-demo-return {
+        left:clamp(13px,2.2vw,27px);display:inline-flex;
+        background:#21141dec;color:#fff6eb;border:1px solid #f7dfbd66;
+      }
+      .ns-trial-launch {
+        top:auto;left:clamp(13px,2.2vw,27px);bottom:clamp(14px,2.3vw,28px);
+        background:#6c2845;color:#fff6ee;border-color:#edc8c1;
+      }
+      .ns-demo-return:hover,.ns-trial-launch:hover {background:#873650;color:white}
+      .ns-demo-return:focus-visible,.ns-trial-launch:focus-visible {outline:2px solid #fff1d5;outline-offset:3px}
+    }
+    @media print{.ns-demo-return,.ns-trial-launch{display:none!important}}
   </style>
 </head>
 <body>
@@ -919,6 +960,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=studio-atajos-2"></script>
+  <script src="visor.js?v=escena-editorial-1"></script>
 </body>
 </html>

@@ -2436,3 +2436,48 @@ body.atelier-site {
   -webkit-user-drag: none;
   pointer-events: none;
 }
+
+/* N&S Atelier — portada editorial y vitrina de la invitación. */
+.atelier-site .hero-quote-link {
+  display:inline-flex; align-items:center; gap:.4rem;
+  color:#642942; font-size:.88rem; font-weight:700; text-underline-offset:.3em;
+  padding:.4rem 0; min-height:34px;
+}
+.atelier-site .hero-quote-link:hover { color:#8a3757; }
+.atelier-site .hero-quote-link:focus-visible { outline:2px solid #975373; outline-offset:4px; }
+@media(min-width:900px){
+  .atelier-site .hero {
+    background:
+      radial-gradient(ellipse at 17% 25%, #fffdf9 0%, transparent 63%),
+      linear-gradient(118deg,#faf6ef,#f7eee6 62%,#efe0d7);
+    padding-block:clamp(2.6rem,5vw,5.3rem);
+  }
+  .atelier-site .hero-grid {
+    grid-template-columns:minmax(0,1.14fr) minmax(0,.94fr);
+    gap:clamp(1.5rem,4vw,4.1rem);
+  }
+  .atelier-site .hero-copy { padding-block:1rem; }
+  .atelier-site .hero h1 { font-size:clamp(3rem,4.6vw,5rem); line-height:1; }
+  .atelier-site .hero-lead { max-width:44ch; }
+  .atelier-site .hero-actions { gap:12px; align-items:center; }
+  .atelier-site .hero-quote-link { flex-basis:100%; }
+  .atelier-site .phone-stage {
+    padding:clamp(21px,3.1vw,45px) 13px;
+    border:1px solid #8b5360;
+    border-radius:18px 18px 88px 18px;
+    background:
+      radial-gradient(ellipse at 22% 21%, #9c637078, transparent 53%),
+      radial-gradient(ellipse at 82% 84%, #b7856761, transparent 55%),
+      linear-gradient(141deg,#432030 5%,#69374c 58%,#2b1724);
+    box-shadow:0 22px 42px #521f3622,inset 0 0 35px #3e142b40;
+  }
+  .atelier-site .phone-stage::before {
+    z-index:0;inset:14px;
+    border:1px solid #ebd2aa61;border-radius:10px 10px 76px 10px;
+    background:none;
+  }
+  .atelier-site .phone-frame { width:min(62%,247px); }
+}
+@media(max-width:899px){
+  .atelier-site .hero-quote-link { font-size:.77rem; }
+}

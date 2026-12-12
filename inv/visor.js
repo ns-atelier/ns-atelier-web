@@ -3958,7 +3958,11 @@
         }catch(error){status.textContent=error.name==='QuotaExceededError'?'No hay espacio para esta fotografía en la pestaña. Prueba otra más pequeña.':error.message||'No se pudo preparar la prueba.';submit.disabled=false;}
       });
       dialog.addEventListener('close',clearOpenFlag);
-      document.body.append(button,dialog);
+      const back=document.createElement('a');
+      back.className='ns-demo-return';
+      back.href=window.nsSiteUrl('catalogo.html');
+      back.textContent='← Volver al catálogo';
+      document.body.append(back,button,dialog);
       if(new URLSearchParams(location.search).get('personalizar')==='1'){
         clearOpenFlag();dialog.showModal();
       }
