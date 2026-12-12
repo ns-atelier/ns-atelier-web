@@ -1447,15 +1447,6 @@ a { color: inherit; text-decoration: none; }
   .atelier-site .phone-playback { inset: auto auto 3.7% 8%; }
   .atelier-site .phone-playback-icon { width: 24px; height: 24px; }
 
-  .atelier-site #funciones .features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .atelier-site #funciones .feat-card { padding: 14px 12px; border-radius: 16px; }
-  .atelier-site #funciones .feat-icon { width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; }
-  .atelier-site #funciones .feat-icon svg { width: 21px; height: 21px; }
-  .atelier-site #funciones .feat-card h3 { font-size: clamp(1rem, 4.1vw, 1.22rem); margin-bottom: 5px; }
-  .atelier-site #funciones .feat-card p { font-size: .79rem; line-height: 1.46; }
   .atelier-site .video3d-figure { width: 100%; }
 }
 
@@ -1687,16 +1678,53 @@ html[lang="en"] .atelier-site .typed-gold.is-typing > .typed-original { opacity:
 }
 
 @media (max-width: 600px) {
+  .atelier-site #funciones { padding-block: 1.65rem; }
+  .atelier-site #funciones .section-head { margin-bottom: 14px; }
+  .atelier-site #funciones .section-head h2 {
+    font-size: clamp(1.65rem, 6.3vw, 2.25rem);
+    margin-bottom: 5px;
+  }
+  .atelier-site #funciones .section-head p {
+    font-size: .86rem;
+    line-height: 1.4;
+  }
+  .atelier-site #funciones .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
   .atelier-site #funciones .feat-card {
-    padding: 16px 13px;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 4px 6px;
+    padding: 8px;
+    border-radius: 5px 15px 5px 15px;
+  }
+  .atelier-site #funciones .feat-card::after {
+    inset: 3px;
+    border-radius: 3px 12px 3px 12px;
   }
   .atelier-site #funciones .feat-icon {
-    width: 38px; height: 38px; margin-bottom: 10px;
+    width: 26px;
+    height: 26px;
+    margin: 0;
   }
-  .atelier-site #funciones .feat-card p { font-size: .83rem; line-height: 1.5; }
-  .atelier-site #funciones .feat-card.is-active {
-    transform: translateY(-2px);
+  .atelier-site #funciones .feat-icon svg { width: 15px; height: 15px; }
+  .atelier-site #funciones .feat-card h3 {
+    align-self: center;
+    margin: 0;
+    font-size: clamp(.94rem, 3.65vw, 1.05rem);
+    line-height: 1.1;
+    text-wrap: initial;
+    overflow-wrap: anywhere;
   }
+  .atelier-site #funciones .feat-card p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.38;
+  }
+  .atelier-site #funciones .feat-card.is-active { transform: translateY(-2px); }
 }
 /* ==========================================================================
    BOTONES CON BRILLO SUAVE Y SEDOSO + LATIDO Y ONDAS EN WHATSAPP
