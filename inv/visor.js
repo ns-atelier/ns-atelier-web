@@ -2275,6 +2275,12 @@
             e.target.closest?.('input,textarea,select,[contenteditable]')) return;
         const key = e.key.toLowerCase();
         if(key==='g'&&selection.size>1){e.preventDefault();groupAction();return;}
+        if(key==='c'&&selection.size&&studioCommands('canCopy')&&!window.getSelection()?.toString()){
+          e.preventDefault();copyLayers();return;
+        }
+        if(key==='v'&&readCopiedLayers().length){
+          e.preventDefault();pasteLayers(currentArea());return;
+        }
         if(key==='d'&&selection.size&&studioCommands('canCopy')){e.preventDefault();duplicate();return;}
         if (key !== 'z' && key !== 'y') return;
         e.preventDefault();
@@ -2531,33 +2537,100 @@
         batch([...selection].map(el=>({key:keyOf(el),patch:{studioGroup}})));
         pickVisualNode(visualSelected.el,false,true);
       }
-      function duplicate(){
+      let copiedLayers=[];
+      const layerClipboardKey='nys-studio-copied-layers-v1';
+      function snapshotLayer(el){
+        const item=visualNodes.get(keyOf(el)),previous=visualEdits[keyOf(el)]||{};
+        if(!item||locked(el)||el.hasAttribute('data-atelier-hidden'))return null;
+        const area=hostFor(el),box=area.getBoundingClientRect(),r=el.getBoundingClientRect();
+        const style=getComputedStyle(el);
+        const scale=Math.abs(parseFloat(el.style.scale)||1);
+        const designWidth=Math.max(1,area.clientWidth);
+        const measuredWidth=el.offsetWidth?el.offsetWidth*scale/designWidth*box.width:r.width;
+        const measuredHeight=el.offsetHeight?el.offsetHeight*scale/designWidth*box.width:r.height;
+        const freeType=item.media?(el.matches('video')?'video':'photo'):'text';
+        const text=previous.text??item.words.map(node=>node.textContent).join(' ').trim();
+        const src=item.media?safeUrl(item.getSource?.()||el.currentSrc||el.src||el.querySelector('source')?.src):'';
+        if((item.media&&!src)||(!item.media&&!text)||!box.width||!box.height||!r.width||!r.height)return null;
+        const patch={...previous,anchor:area.dataset.studioAnchor,freeType,studioGroup:'',locked:false,hidden:false,removed:false,
+          leftPct:100*(r.left+r.width/2-box.left)/box.width,topPct:100*(r.top+r.height/2-box.top)/box.height,
+          widthPct:Math.min(100,100*measuredWidth/box.width),x:0,y:0,size:100,layerOrder:Math.max(30,(parseInt(style.zIndex)||0)+1)};
+        // The geometry already includes the source element's scale.
+        if(Number.isFinite(previous.frameWidth))patch.frameWidth=Math.max(12,Math.min(1200,Math.round(previous.frameWidth*scale)));
+        if(Number.isFinite(previous.frameHeight))patch.frameHeight=Math.max(12,Math.min(1600,Math.round(previous.frameHeight*scale)));
+        if(item.media){patch.src=src;patch.ratio=measuredWidth/measuredHeight;}
+        else{
+          const rgb=style.color.match(/\d+/g)||[];
+          Object.assign(patch,{text,px:Math.round((parseFloat(style.fontSize)||18)*scale),font:style.fontFamily.split(',')[0].replace(/["']/g,''),
+            color:'#'+rgb.slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join(''),bold:parseInt(style.fontWeight)>=600,italic:style.fontStyle==='italic',align:style.textAlign});
+        }
+        return {area,patch,rect:r};
+      }
+      function insertLayerCopies(patches,grouped){
         const changes=[],added=[];
-        const group=selection.size>1?uid():'';
-        for(const el of selection){
-          const item=visualNodes.get(keyOf(el)),p=visualEdits[keyOf(el)]||{};
-          const area=hostFor(el),box=area.getBoundingClientRect(),r=el.getBoundingClientRect();
-          const style=getComputedStyle(el);
-          const freeType=item.media?(el.matches('video')?'video':'photo'):'text';
-          const text=item.words.map(n=>n.textContent).join(' ').trim();
-          const src=item.media?safeUrl(item.getSource?.()||el.currentSrc||el.src||el.querySelector('source')?.src):'';
-          if((item.media&&!src)||(!item.media&&!text)||!box.width||!box.height)continue;
+        const group=grouped&&patches.length>1?uid():'';
+        for(const source of patches){
           const key='studioFree.'+uid();
-          const patch={...p,anchor:area.dataset.studioAnchor,freeType,studioGroup:group,locked:false,hidden:false,removed:false,
-            leftPct:100*(r.left+r.width/2-box.left+12)/box.width,topPct:100*(r.top+r.height/2-box.top+12)/box.height,
-            widthPct:Math.min(100,100*r.width/box.width),x:0,y:0,size:100,layerOrder:Math.max(30,(parseInt(style.zIndex)||0)+1)};
-          if(item.media){patch.src=src;if(r.height)patch.ratio=r.width/r.height;}
-          else{
-            const rgb=style.color.match(/\d+/g)||[];
-            Object.assign(patch,{text,px:parseFloat(style.fontSize)||18,font:style.fontFamily.split(',')[0].replace(/["']/g,''),
-              color:'#'+rgb.slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join(''),bold:parseInt(style.fontWeight)>=600,italic:style.fontStyle==='italic',align:style.textAlign});
-          }
+          const patch={...source,studioGroup:group};
           const copy=mountFree(key,patch);
           if(copy){changes.push({key,patch});added.push(copy);}
         }
-        if(!added.length)return;
+        if(!added.length)return 0;
         if(added.length===1)changes[0].patch.studioGroup='';
         batch(changes);pickVisualNode(added[0]);
+        return added.length;
+      }
+      function duplicate(){
+        const snapshots=[...selection].map(snapshotLayer).filter(Boolean);
+        const patches=snapshots.map(({area,patch})=>({...patch,leftPct:patch.leftPct+1200/Math.max(1,area.clientWidth),topPct:patch.topPct+1200/Math.max(1,area.clientHeight)}));
+        insertLayerCopies(patches,patches.length>1&&snapshots.every(item=>item.area===snapshots[0].area));
+      }
+      function copyLayers(){
+        const snapshots=[...selection].map(snapshotLayer).filter(Boolean);
+        if(!snapshots.length){announceStudio('Selecciona un texto, una imagen o un video desbloqueado.');return;}
+        if(snapshots.some(item=>item.area!==snapshots[0].area)){
+          announceStudio('Para copiar juntas varias capas, elígelas dentro de la misma sección.');
+          return;
+        }
+        if(snapshots.length>30){announceStudio('Selecciona hasta 30 capas por copia.');return;}
+        const minX=Math.min(...snapshots.map(({rect})=>rect.left)),maxX=Math.max(...snapshots.map(({rect})=>rect.right));
+        const minY=Math.min(...snapshots.map(({rect})=>rect.top)),maxY=Math.max(...snapshots.map(({rect})=>rect.bottom));
+        const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
+        const layout=snapshots[0].area.getBoundingClientRect();
+        copiedLayers=snapshots.map(({patch,rect})=>({
+          patch, dx:(rect.left+rect.width/2-centerX)/layout.width,
+          dy:(rect.top+rect.height/2-centerY)/layout.width
+        }));
+        try{sessionStorage.setItem(layerClipboardKey,JSON.stringify(copiedLayers));}catch(_){}
+        const count=copiedLayers.length;
+        announceStudio(count===1?'Capa copiada. Elige una sección para pegarla.':count+' capas copiadas. Elige una sección para pegarlas.');
+      }
+      function readCopiedLayers(){
+        if(copiedLayers.length)return copiedLayers;
+        try{
+          const items=JSON.parse(sessionStorage.getItem(layerClipboardKey)||'[]');
+          return Array.isArray(items)?items.slice(0,30).filter(item=>item&&item.patch&&Number.isFinite(item.dx)&&Number.isFinite(item.dy)):[];
+        }catch(_){return [];}
+      }
+      function pasteLayers(area){
+        const items=readCopiedLayers();
+        if(!items.length){announceStudio('Copia una o más capas primero.');return false;}
+        if(!area?.isConnected||!area.dataset.studioAnchor||area.closest('[hidden],[data-atelier-section-hidden]')){
+          announceStudio('Elige una sección visible para pegar las capas.');return false;
+        }
+        const frame=area.getBoundingClientRect();
+        if(!frame.width||!frame.height)return false;
+        const visibleTop=Math.max(frame.top,0),visibleBottom=Math.min(frame.bottom,innerHeight);
+        const y=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2-frame.top:frame.height/2;
+        let offsets=items.map(item=>item.dy*frame.width);
+        const span=Math.max(...offsets)-Math.min(...offsets);
+        if(span>frame.height*.72)offsets=offsets.map(offset=>offset*frame.height*.72/span);
+        const centerY=Math.max(frame.height*.12-Math.min(...offsets),Math.min(frame.height*.88-Math.max(...offsets),y));
+        const patches=items.map(({patch,dx},index)=>({...patch,anchor:area.dataset.studioAnchor,
+          leftPct:Math.max(4,Math.min(96,50+dx*100)),topPct:100*(centerY+offsets[index])/frame.height}));
+        const count=insertLayerCopies(patches,true);
+        if(count)announceStudio(count===1?'Capa pegada.':count+' capas pegadas.');
+        return Boolean(count);
       }
       function removeFree(){
         if(!selection.size||![...selection].every(el=>el.dataset.studioFree&&!locked(el)))return;
@@ -2699,6 +2772,9 @@
         announceStudio(targets.length===1?'Estilo aplicado.':'Estilo aplicado a '+targets.length+' capas.');
       }
       function studioCommands(action,arg){
+        if(action==='layerCopy')return copyLayers();
+        if(action==='layerPaste')return pasteLayers(arg||currentArea());
+        if(action==='hasCopiedLayers')return Boolean(readCopiedLayers().length);
         if(action==='appearanceCopy')return copyAppearance();
         if(action==='appearancePaste')return pasteAppearance();
         if(action==='reusableList')return [...builtInBlocks,...savedBlocks()];
@@ -2955,6 +3031,8 @@
           option('Alinear al centro horizontal',()=>alignSelection('center-x'));
           option('Alinear al centro vertical',()=>alignSelection('center-y'));
         }
+        if(studioCommands('canCopy'))option('Copiar capas',copyLayers);
+        if(readCopiedLayers().length)option('Pegar en esta sección',()=>pasteLayers(hostFor(node)));
         if(selection.size===1)option('Copiar estilo',copyAppearance);
         if(getAppearance())option('Pegar estilo',pasteAppearance);
         if(selection.size>1)option(studioCommands('title'),groupAction);
@@ -3955,6 +4033,10 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     <div id="library-tools" hidden><select id="library-scope" aria-label="Origen de recursos"><option value="current">Diseño actual</option><option value="all">Colecciones locales</option><option value="external">Decoraciones externas del catálogo</option></select><select id="library-category" aria-label="Colección" hidden><option value="">Todas las colecciones</option></select><input id="library-search" type="search" placeholder="Buscar marco, flor, video…" aria-label="Buscar recurso"><small id="library-status" role="status"></small></div>
     <div id="library" hidden></div>
     <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button><button id="manage-pages" type="button" title="Gestionar secciones">Secciones</button></div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px">
+      <button id="copy-layers" type="button">Copiar capas</button>
+      <button id="paste-layers" type="button">Pegar en sección</button>
+    </div>
     <div id="page-tools" hidden></div>
     <button id="blocks-toggle" type="button" aria-expanded="false">Bloques reutilizables</button>
     <div id="blocks-tools" hidden></div>
@@ -4164,7 +4246,9 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     panel.hidden=!value;bar.hidden=integratedInspector||value||!selected;
     get('#toggle').textContent=value?'Cerrar capas':'▱ Capas';
     get('#toggle').setAttribute('aria-expanded',String(value));
-    if(value){refreshPages();draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
+    if(value){
+      get('#paste-layers').disabled=!command('hasCopiedLayers');
+      refreshPages();draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
   }
   function draw(){
     const groupBox=get('#group'),previous=groupBox.value;
@@ -4405,6 +4489,18 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     button(v.locked?'Desbloquear':'Bloquear',()=>update({locked:!v.locked}));
     button(el.hasAttribute('data-atelier-hidden')?'Mostrar':'Ocultar',()=>update({hidden:!el.hasAttribute('data-atelier-hidden')}));
   }
+  get('#copy-layers').onclick=()=>{
+    command('layerCopy');
+    get('#paste-layers').disabled=!command('hasCopiedLayers');
+  };
+  get('#paste-layers').onclick=()=>{
+    if(!activePage)return;
+    const destination=activePage;
+    if(pageItems.find(item=>item.area===destination)?.hidden)return;
+    open(false);
+    command('jump',destination);
+    command('layerPaste',destination);
+  };
   get('#undo').onclick=()=>command('undo');
   get('#redo').onclick=()=>command('redo');
   get('#insert').onclick=()=>open(panel.hidden);
