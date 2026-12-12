@@ -2378,8 +2378,10 @@
       function currentArea(){
         if($('weiOverlay').getClientRects().length&&getComputedStyle($('weiOverlay')).visibility!=='hidden'&&Number(getComputedStyle($('weiOverlay')).opacity)>0)return $('weiOverlay');
         const size=s=>{const r=s.getBoundingClientRect();return Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top));};
-        return freeHosts.filter(area=>area!==$('weiOverlay')&&area.getClientRects().length)
-          .reduce((a,b)=>!a||size(b)>size(a)?b:a,null)||sections[0];
+        const eligible=freeHosts.filter(area=>area!==$('weiOverlay')&&area.isConnected&&area.getClientRects().length&&
+          !area.closest('[hidden],[data-atelier-section-hidden]')&&!area.matches('.rv-atmosphere,.ele-atmosphere,[data-rv-particle]')&&
+          !['fixed','absolute'].includes(getComputedStyle(area).position));
+        return eligible.reduce((a,b)=>!a||size(b)>size(a)?b:a,null)||$('root');
       }
       function addFree(key,patch){
         const el=mountFree(key,patch);
@@ -2482,7 +2484,45 @@
         if(supportsGestures)sendPanel('atelier-gesture',{changes,revision:previewRevision});
         else for(const change of changes)sendPanel('atelier-edit',change);
       }
+      function movableLayerDestinations(){
+        if(!selection.size||![...selection].every(el=>el.dataset.studioFree&&!locked(el)&&!el.hasAttribute('data-atelier-hidden')))return [];
+        const first=hostFor([...selection][0]);
+        if(![...selection].every(el=>hostFor(el)===first))return [];
+        return pageList().filter(p=>p.area!==first&&p.area!==$('root')&&p.area.isConnected&&!p.hidden&&
+          p.area.dataset.studioAnchor&&p.area!==$('weiOverlay')&&
+          !p.area.matches('.rv-atmosphere,.ele-atmosphere,[data-rv-particle]')&&
+          !['fixed','absolute'].includes(getComputedStyle(p.area).position))
+          .map(p=>({anchor:p.area.dataset.studioAnchor,label:p.label}));
+      }
+      function moveFreeLayers(anchor){
+        if(!movableLayerDestinations().some(p=>p.anchor===anchor))return false;
+        const area=freeHosts.find(s=>s.dataset.studioAnchor===anchor);
+        if(!area)return false;
+        // Only detached Studio layers can change hosts. Existing template nodes
+        // and their resource keys stay where their renderer created them.
+        const targets=[...selection],from=hostFor(targets[0]);
+        if(targets.some(el=>el.contains(area)))return false;
+        const old=from.getBoundingClientRect();
+        if(!old.width||!old.height)return false;
+        const patches=targets.map(el=>{
+          const r=el.getBoundingClientRect();
+          const x=(r.left+r.width/2-old.left)/old.width*100,y=(r.top+r.height/2-old.top)/old.height*100;
+          return {key:keyOf(el),patch:{anchor,leftPct:Math.max(0,Math.min(100,x)),topPct:Math.max(0,Math.min(100,y)),x:0,y:0}};
+        });
+        if(getComputedStyle(area).position==='static')area.style.position='relative';
+        for(let i=0;i<targets.length;i++){
+          const el=targets[i],p=patches[i].patch;
+          area.append(el);el.style.left=p.leftPct+'%';el.style.top=p.topPct+'%';
+        }
+        batch(patches);
+        showEditorSection(false,false);
+        area.scrollIntoView({block:'start',behavior:'instant'});
+        if(visualSelected)pickVisualNode(visualSelected.el,false,true);
+        return true;
+      }
       function studioCommands(action,arg){
+        if(action==='moveLayerDestinations')return movableLayerDestinations();
+        if(action==='moveLayerTo')return moveFreeLayers(arg);
         if(action==='catalogLibrary')return studioLibrary;
         if(action==='reuseCatalog'){
           const item=studioLibrary.find(x=>x.path===arg);
@@ -2613,8 +2653,8 @@
         if(action==='copy')return duplicate();
         if(action==='remove')return removeFree();
         if(action==='title')return sameGroup()?'Desagrupar':'Agrupar';
-        if(action==='canCopy')return [...selection].every(el=>{const item=visualNodes.get(keyOf(el));return item.media||item.words.some(n=>n.textContent.trim());});
-        if(action==='canRemove')return [...selection].every(el=>el.dataset.studioFree&&!locked(el));
+        if(action==='canCopy')return selection.size>0&&[...selection].every(el=>{const item=visualNodes.get(keyOf(el));return !locked(el)&&(item.media||item.words.some(n=>n.textContent.trim()));});
+        if(action==='canRemove')return selection.size>0&&[...selection].every(el=>el.dataset.studioFree&&!locked(el));
         if(['text','photo','video'].includes(action))createFree(action);
       }
       function begin(e,node,corner=null,rotating=false){
@@ -2787,6 +2827,7 @@
           motion:editState.motion||'none',motionRepeat:editState.motionRepeat||'once',
           motionDuration:editState.motionDuration??1000,motionDelay:editState.motionDelay??0,
           canAlign:studioCommands('canAlign'),canCopy:studioCommands('canCopy'),canRemove:studioCommands('canRemove'),groupTitle:studioCommands('title'),
+          moveDestinations:studioCommands('moveLayerDestinations'),
           x:xy[0]||0,y:xy[1]||0,opacity:Math.round(Number(computed.opacity)*100),hidden:node.hasAttribute('data-atelier-hidden'),
           bloque:node.closest('[data-diseno-bloque]')?.dataset.disenoBloque, key:node.dataset.visualKey, resourceKey:node.dataset.resourceKey || node.closest('a[data-resource-key]')?.dataset.resourceKey, media:visualSelected.media, kind:node.tagName.toLowerCase(),
           src:visualSelected.getSource?.() || node.currentSrc || node.getAttribute('src') || node.querySelector('source')?.src || '',
@@ -2913,6 +2954,7 @@
             return;
           }
           if(action==='testMotion'&&selection.size===1&&!locked(visualSelected.el))return studioCommands(action);
+          if(action==='moveLayerTo'&&typeof v.anchor==='string')return studioCommands(action,v.anchor);
           if(action==='copy'&&studioCommands('canCopy'))return studioCommands(action);
           if(action==='remove'&&studioCommands('canRemove'))return studioCommands(action);
           if(action==='resetGeometry'&&[...selection].some(el=>!locked(el)))return studioCommands(action);
