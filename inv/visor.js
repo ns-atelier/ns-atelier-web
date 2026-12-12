@@ -2797,7 +2797,9 @@
         if(!keep)choose(node);
         if(!visualSelected)return;
         node=visualSelected.el;
-        activateLayer?.(visualSelected);
+        // A tool-list rendering problem must not prevent the parent inspector
+        // from receiving the current selection.
+        try{activateLayer?.(visualSelected);}catch(error){console.warn('Studio layer controls:',error);}
         const computed=getComputedStyle(node);
         const editState=visualEdits[node.dataset.visualKey] || {};
         const toHex=raw=>{
@@ -2880,6 +2882,11 @@
       window.addEventListener('message',e=>{
         if(e.source!==parent || e.origin!==panelOrigin)return;
         const v=e.data;
+        if(v?.type==='atelier-inspector-refresh'){
+          if(visualSelected?.el.isConnected)pickVisualNode(visualSelected.el,false,true);
+          else sendPanel('atelier-clear',{});
+          return;
+        }
         if(v?.type==='atelier-center'){
           showEditorSection(false,true);
           const corona=document.querySelector('.sg-footer-wreath');
