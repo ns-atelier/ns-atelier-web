@@ -2780,6 +2780,13 @@
           letterSpacing:lsPx, lineHeight:lhPct, radius:radPx, shadow:editState.shadow||'none',
           brightness:editState.brightness??100, contrast:editState.contrast??100, saturate:editState.saturate??100, sepia:editState.sepia??0,
           flipX:Boolean(editState.flipX),
+          fit:computed.objectFit,focusX:editState.focusX??(computed.objectPosition.split(' ')[0]?.endsWith('%')?parseFloat(computed.objectPosition):50),
+          focusY:editState.focusY??(computed.objectPosition.split(' ')[1]?.endsWith('%')?parseFloat(computed.objectPosition.split(' ')[1]):50),
+          frameWidth:editState.frameWidth??node.offsetWidth,frameHeight:editState.frameHeight??node.offsetHeight,
+          videoRate:node.matches('video')?node.playbackRate:1,videoLoop:node.matches('video')?node.loop:false,
+          motion:editState.motion||'none',motionRepeat:editState.motionRepeat||'once',
+          motionDuration:editState.motionDuration??1000,motionDelay:editState.motionDelay??0,
+          canAlign:studioCommands('canAlign'),canCopy:studioCommands('canCopy'),canRemove:studioCommands('canRemove'),groupTitle:studioCommands('title'),
           x:xy[0]||0,y:xy[1]||0,opacity:Math.round(Number(computed.opacity)*100),hidden:node.hasAttribute('data-atelier-hidden'),
           bloque:node.closest('[data-diseno-bloque]')?.dataset.disenoBloque, key:node.dataset.visualKey, resourceKey:node.dataset.resourceKey || node.closest('a[data-resource-key]')?.dataset.resourceKey, media:visualSelected.media, kind:node.tagName.toLowerCase(),
           src:visualSelected.getSource?.() || node.currentSrc || node.getAttribute('src') || node.querySelector('source')?.src || '',
@@ -2867,6 +2874,7 @@
           return;
         }
         if(v?.type==='atelier-pick-key' && typeof v.key==='string'){
+          if(v.revision!==undefined&&v.revision!==previewRevision)return;
           const vKey=v.key.replace(/\.part\d+$/,'');
           const node=visualNodes.get(vKey)?.el || [...visualNodes.values()].find(n=>n.el?.dataset.visualKey===vKey)?.el;
           if(!node){
@@ -2893,8 +2901,29 @@
           batch([{key:v.key,patch:{src:url}}]);
           pickVisualNode(item.el);return;
         }
+        if(v?.type==='atelier-inspector-action'){
+          if(!visualSelected||v.key!==keyOf(visualSelected.el)||v.revision!==previewRevision)return;
+          const action=v.action;
+          if(action==='toggleVideo'){
+            const el=visualSelected.el;
+            if(selection.size===1&&!locked(el)&&el.matches('video')){
+              if(el.paused)el.play().catch(()=>sendPanel('atelier-view',{status:'No se pudo reproducir este video.',ready:true}));
+              else el.pause();
+            }
+            return;
+          }
+          if(action==='testMotion'&&selection.size===1&&!locked(visualSelected.el))return studioCommands(action);
+          if(action==='copy'&&studioCommands('canCopy'))return studioCommands(action);
+          if(action==='remove'&&studioCommands('canRemove'))return studioCommands(action);
+          if(action==='resetGeometry'&&[...selection].some(el=>!locked(el)))return studioCommands(action);
+          if(action==='group'&&selection.size>1&&[...selection].every(el=>!locked(el)))return studioCommands(action);
+          if(['left','right','center-x','top','bottom','center-y','distribute-x','distribute-y'].includes(action)&&studioCommands('canAlign'))return studioCommands(action);
+          return;
+        }
         if(v?.type!=='atelier-change'||!visualSelected)return;
-        if(!v.patch||typeof v.patch!=='object')return;
+        if(v.key!==undefined&&v.key!==keyOf(visualSelected.el))return;
+        if(v.revision!==undefined&&v.revision!==previewRevision)return;
+        if(!v.patch||typeof v.patch!=='object'||Array.isArray(v.patch))return;
         if(locked(visualSelected.el)&&!('hidden' in v.patch||'locked' in v.patch))return;
         if(selection.size>1&&!('src' in v.patch||'text' in v.patch)){
           batch([...selection].filter(el=>!locked(el)||'locked' in v.patch||'hidden' in v.patch).map(el=>({key:keyOf(el),patch:v.patch})));return;
@@ -2909,6 +2938,7 @@
         }
         if(v.patch.src&&visualSelected.el.matches('video'))visualSelected.el.load();
         commit(v.patch);redraw();
+        if('locked' in v.patch||'hidden' in v.patch)pickVisualNode(visualSelected.el,false,true);
       });
       document.body.classList.remove('locked');
       return sectionControls;
