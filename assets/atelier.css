@@ -377,12 +377,11 @@ a { color: inherit; text-decoration: none; }
 .atelier-site .hero {
   position: relative;
   padding: clamp(2.6rem, 5.2vw, 5.4rem) 0 clamp(3.2rem, 6vw, 5.8rem);
-  --hero-paper: url("portada/portada-papel.webp");
-  background-color: #f6eddf;
+  background-color: #fbf7eb;
   background-image:
-    linear-gradient(110deg, #fffdf675 0%, #fffdf628 56%, transparent 100%),
-    var(--hero-paper);
-  background-position: center bottom;
+    linear-gradient(110deg, #fffcf46e, #fffcf42b 62%, #fffcf41a),
+    url("portada/portada-floral-marfil.webp");
+  background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   border-bottom: 1px solid rgba(148, 101, 52, .12);
@@ -1402,7 +1401,6 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 600px) {
   .atelier-site .hero {
-    --hero-paper: url("portada/portada-papel-movil.webp");
     padding-block: 1.8rem 2.4rem;
   }
   .atelier-site .hero-grid {
@@ -2445,13 +2443,6 @@ body.atelier-site {
 }
 
 /* N&S Atelier — portada editorial y vitrina de la invitación. */
-.atelier-site .hero-quote-link {
-  display:inline-flex; align-items:center; gap:.4rem;
-  color:#642942; font-size:.88rem; font-weight:700; text-underline-offset:.3em;
-  padding:.4rem 0; min-height:34px;
-}
-.atelier-site .hero-quote-link:hover { color:#8a3757; }
-.atelier-site .hero-quote-link:focus-visible { outline:2px solid #975373; outline-offset:4px; }
 /* Luz ambiente y sombra de contacto del celular de portada. */
 .atelier-site .hero .phone-stage {
   padding-block: clamp(12px, 2.6vw, 42px);
@@ -2490,9 +2481,5 @@ body.atelier-site {
   .atelier-site .hero h1 { font-size:clamp(3rem,4.6vw,5rem); line-height:1; }
   .atelier-site .hero-lead { max-width:44ch; }
   .atelier-site .hero-actions { gap:12px; align-items:center; }
-  .atelier-site .hero-quote-link { flex-basis:100%; }
   .atelier-site .phone-frame { width:min(62%,247px); }
-}
-@media(max-width:899px){
-  .atelier-site .hero-quote-link { font-size:.77rem; }
 }
