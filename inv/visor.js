@@ -2266,6 +2266,79 @@
         #menu button:disabled{opacity:.5}
       </style><div id="menu" hidden></div><input hidden type="file">`;
       const menu=ui.querySelector('#menu'), file=ui.querySelector('input');
+      const marquee=document.createElement('div');
+      marquee.hidden=true;
+      marquee.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:auto;touch-action:none;cursor:crosshair';
+      const marqueeBox=document.createElement('div');
+      marqueeBox.style.cssText='position:absolute;box-sizing:border-box;border:1px dashed #7b2148;background:#92295032;pointer-events:none';
+      const cancelMarquee=document.createElement('button');
+      cancelMarquee.textContent='Cancelar selección';
+      cancelMarquee.style.cssText='position:absolute;top:9px;left:9px;padding:8px;border:1px solid #b95a79;border-radius:9px';
+      const marqueeHint=document.createElement('small');
+      marqueeHint.textContent='Arrastra para encerrar las capas';
+      marqueeHint.style.cssText='position:absolute;bottom:12px;left:10px;padding:8px;background:#fff8f2;color:#591831;border-radius:8px;font:13px system-ui;pointer-events:none';
+      marquee.append(marqueeBox,cancelMarquee,marqueeHint);
+      ui.append(marquee);
+      let marqueeStart=null;
+      function stopMarquee(){
+        marqueeStart=null;
+        marquee.hidden=true;
+        redraw();
+      }
+      cancelMarquee.onclick=stopMarquee;
+      function startMarquee(){
+        menu.hidden=true;
+        marqueeBox.hidden=true;
+        marquee.hidden=false;
+        cancelMarquee.focus({preventScroll:true});
+        redraw();
+      }
+      function getMarqueeBounds(event){
+        const x=Math.max(0,Math.min(innerWidth,event.clientX)),y=Math.max(0,Math.min(innerHeight,event.clientY));
+        return {left:Math.min(marqueeStart.x,x),top:Math.min(marqueeStart.y,y),
+          right:Math.max(marqueeStart.x,x),bottom:Math.max(marqueeStart.y,y)};
+      }
+      marquee.onpointerdown=event=>{
+        if(event.target!==marquee||event.button!==0)return;
+        event.preventDefault();
+        marquee.setPointerCapture(event.pointerId);
+        marqueeStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+      };
+      marquee.onpointermove=event=>{
+        if(marqueeStart?.id!==event.pointerId)return;
+        const box=getMarqueeBounds(event);
+        marqueeBox.hidden=false;
+        Object.assign(marqueeBox.style,{left:box.left+'px',top:box.top+'px',width:(box.right-box.left)+'px',height:(box.bottom-box.top)+'px'});
+      };
+      marquee.onpointercancel=stopMarquee;
+      marquee.onpointerup=event=>{
+        if(marqueeStart?.id!==event.pointerId)return;
+        const box=getMarqueeBounds(event);
+        if(box.right-box.left<6||box.bottom-box.top<6){marqueeBox.hidden=true;marqueeStart=null;return;}
+        const cover=$('weiOverlay');
+        const showingCover=cover.getClientRects().length&&Number(getComputedStyle(cover).opacity)>0;
+        const matches=[];
+        for(const {el} of visualNodes.values()){
+          if(Boolean(cover.contains(el))!==Boolean(showingCover)||
+            el.closest('[hidden],[data-atelier-hidden],[data-atelier-section-hidden]')||
+            locked(el)||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')continue;
+          const bounds=el.getBoundingClientRect();
+          if(bounds.width>0&&bounds.height>0&&bounds.left>=box.left&&bounds.right<=box.right&&
+            bounds.top>=box.top&&bounds.bottom<=box.bottom)matches.push(el);
+        }
+        resetSelection();
+        marquee.hidden=true;
+        marqueeStart=null;
+        // Prefer the inner layer when both a wrapper and its content are enclosed.
+        const distinct=matches.filter(el=>!matches.some(other=>other!==el&&el.contains(other)));
+        for(const el of distinct)if(!selection.has(el))choose(el,true);
+        if(visualSelected)pickVisualNode(visualSelected.el,false,true);
+        else studioCommands('clear');
+        redraw();
+      };
+      marquee.onkeydown=event=>{
+        if(event.key==='Escape'){event.preventDefault();event.stopPropagation();stopMarquee();}
+      };
       let drag=null,suppressPickedClick=false,paintId=0;
       const corners=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy],i)=>{
         const b=document.createElement('button');
@@ -2294,7 +2367,7 @@
       }
       function paint(){
         paintId=0;const box=bounds();
-        const listOpen=!!document.querySelector('[data-atelier-layers][data-list-open]');
+        const listOpen=!marquee.hidden||!!document.querySelector('[data-atelier-layers][data-list-open]');
         selectionBox.hidden=listOpen||!box||selection.size<2;
         if(!selectionBox.hidden)Object.assign(selectionBox.style,{left:box.l+'px',top:box.t+'px',width:(box.r-box.l)+'px',height:(box.b-box.t)+'px'});
         rotateHandle.hidden=listOpen||!box||box.b<0||box.t>innerHeight||box.r<0||box.l>innerWidth;
@@ -2304,7 +2377,7 @@
         }
         for(const {b,sx,sy} of corners){
           const x=box&&(sx<0?box.l:box.r),y=box&&(sy<0?box.t:box.b);
-          b.hidden=!!document.querySelector('[data-atelier-layers][data-list-open]')||!box||y<0||y>innerHeight||x< -15||x>innerWidth+15;
+          b.hidden=listOpen||!box||y<0||y>innerHeight||x< -15||x>innerWidth+15;
           if(!b.hidden){b.style.left=Math.max(12,Math.min(innerWidth-12,x))+'px';b.style.top=Math.max(12,Math.min(innerHeight-12,y))+'px';}
         }
       }
@@ -2521,6 +2594,7 @@
         return true;
       }
       function studioCommands(action,arg){
+        if(action==='marquee'){startMarquee();return;}
         if(action==='moveLayerDestinations')return movableLayerDestinations();
         if(action==='moveLayerTo')return moveFreeLayers(arg);
         if(action==='catalogLibrary')return studioLibrary;
@@ -3731,6 +3805,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   <button id="insert" style="float:right;margin-left:4px;background:#fff7ed;color:#61162a;padding:8px 11px" aria-label="Añadir elemento">＋ Añadir</button><button id="toggle" aria-expanded="false">▱ Capas</button>
   <section hidden>
     <div id="create" style="display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap"><button data-type="text">＋ Texto</button><button data-type="photo">Imagen</button><button data-type="video">Video</button><button id="reuse" type="button">Biblioteca</button></div>
+    <div id="selection-tools" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px"><button id="marquee-select" type="button">Seleccionar por área</button><button id="multi-select" type="button" aria-pressed="false">Selección múltiple</button></div>
     <div id="library-tools" hidden><select id="library-scope" aria-label="Origen de recursos"><option value="current">Diseño actual</option><option value="all">Colecciones locales</option><option value="external">Decoraciones externas del catálogo</option></select><select id="library-category" aria-label="Colección" hidden><option value="">Todas las colecciones</option></select><input id="library-search" type="search" placeholder="Buscar marco, flor, video…" aria-label="Buscar recurso"><small id="library-status" role="status"></small></div>
     <div id="library" hidden></div>
     <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button><button id="manage-pages" type="button" title="Gestionar secciones">Secciones</button></div>
@@ -3753,7 +3828,15 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   const order=el=>Number.isFinite(state(el).layerOrder)?state(el).layerOrder:(parseInt(getComputedStyle(el).zIndex,10)||0);
   const entries=()=>[...nodes.values()].filter(item=>item.el.isConnected);
   for(const title of new Set(entries().map(item=>group(item.el)))) get('#group').append(make('option',title));
-  let selected=null,draggedLayer=null;
+  let selected=null,draggedLayer=null,multiSelect=false;
+  const multiButton=get('#multi-select');
+  multiButton.onclick=()=>{
+    multiSelect=!multiSelect;
+    multiButton.setAttribute('aria-pressed',String(multiSelect));
+    multiButton.textContent=multiSelect?'Terminar selección':'Selección múltiple';
+    if(!multiSelect)open(false);
+  };
+  get('#marquee-select').onclick=()=>{open(false);command('marquee');};
   let pageItems=[],activePage=null,dragPage=null;
   function refreshPages(area=activePage){
     pageItems=command('sections')||[];
@@ -3956,11 +4039,11 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       if(el.tagName==='IMG'&&el.currentSrc){
         const img=make('img','');img.alt='';img.loading='lazy';img.src=el.currentSrc;row.append(img);
       }
-      pick.className='pick';pick.title=label;
+      pick.className='pick';pick.title=label;pick.setAttribute('aria-pressed',String(selection.has(el)));
       pick.append(make('small',group(el)+' · '+kind(item)+(state(el).studioGroup?' · Grupo':'')+(state(el).locked?' · Bloqueada':'')),label);
       pick.oncontextmenu=e=>{open(false);select(el);context(e,el);};
       pick.onclick=e=>{
-        if(e.ctrlKey||e.metaKey||e.shiftKey){
+        if(multiSelect||e.ctrlKey||e.metaKey||e.shiftKey){
           choose(el,true);const last=[...selection].pop();if(last)select(last,false,true);
           draw();return;
         }
