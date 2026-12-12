@@ -3301,7 +3301,9 @@
       let missingDemo=null;
       async function fetchDemo(id, route) {
         const response = await window.consultarPanel({tipo:query.tipo,id,preview:query.preview});
-        if(response?.codigo==='DEMO_NO_EXISTE'){missingDemo=response;return null;}
+        if(response?.codigo==='DEMO_NO_EXISTE'||response?.error==='Plantilla no encontrada'){
+          missingDemo={ok:false,error:'Esta demo no está disponible.'};return null;
+        }
         if (response?.codigo === 'DEMO_OCULTA') return response;
         if (!response?.ok) return null;
         const modelId = response.demoId || response.plantilla?.id || id;
