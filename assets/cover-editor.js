@@ -39,7 +39,7 @@
       dialog.showModal();
       return;
     }
-    image.src = source.currentSrc || source.src;
+    image.src = source.currentSrc || source.getAttribute('src') || source.dataset.coverSrc;
     const aspectRatio = getComputedStyle(source.closest('.design-media')).aspectRatio;
     if (aspectRatio !== 'auto') stage.style.aspectRatio = aspectRatio;
     const style = getComputedStyle(document.body);

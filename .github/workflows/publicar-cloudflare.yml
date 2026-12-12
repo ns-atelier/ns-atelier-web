@@ -22,8 +22,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Instalar compresor PNG sin pérdida
-        run: sudo apt-get install -y optipng
+      - name: Instalar compresores de imagen sin pérdida
+        run: sudo apt-get install -y optipng libjpeg-turbo-progs
       - name: Preparar archivos públicos
         run: python3 tools/build_cloudflare_site.py "${RUNNER_TEMP}/nysatelier-public"
       - name: Publicar en nysatelier.pages.dev

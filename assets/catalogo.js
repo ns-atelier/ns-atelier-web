@@ -246,7 +246,7 @@
       const cover = replacement || ((!sharedEnvelope && !isOriginalCover(item.id, sheetCover)) && sheetCover) || localCover;
       image.alt = cover ? 'Portada de ' + item.nombre : '';
       if (cover) {
-        image.src = cover;
+        image.dataset.coverSrc = cover;
       } else {
         image.remove();
       }
@@ -384,6 +384,14 @@
     catalog3dDots.replaceChildren(...dots);
   }
 
+  function loadCover(card, loading, priority) {
+    const image = card.querySelector('img[data-cover-src]');
+    if (!image) return;
+    image.loading = loading;
+    image.setAttribute('fetchpriority', priority);
+    if (!image.hasAttribute('src')) image.src = image.dataset.coverSrc;
+  }
+
   function update3dLayout() {
     const total = filteredCards.length;
     if (!total) return;
@@ -403,10 +411,7 @@
       if (isOffscreen) card.setAttribute('aria-hidden', 'true');
       else card.removeAttribute('aria-hidden');
       setInteractiveState(card, isCenter);
-      if (Math.abs(delta) <= 1) {
-        const img = card.querySelector('img');
-        if (img && img.loading === 'lazy') img.loading = 'eager';
-      }
+      if (!isOffscreen) loadCover(card, 'eager', isCenter ? 'high' : 'auto');
     });
 
     rebuildDots();
@@ -559,6 +564,9 @@
         card.hidden = !visibleSet.has(card);
         card.classList.add('visible');
       });
+      filteredCards.forEach((card, index) => {
+        loadCover(card, index === 0 ? 'eager' : 'lazy', index === 0 ? 'high' : 'auto');
+      });
       catalogGrid.replaceChildren(...allCards);
     }
   }
@@ -655,12 +663,6 @@
     allCards = cards.map((card, index) => {
       card.classList.add('visible');
       card.style.setProperty('--card-order', String(Math.min(index, 7)));
-      const image = card.querySelector('img');
-      if (image) {
-        image.loading = index < 3 ? 'eager' : 'lazy';
-        image.decoding = 'async';
-        image.setAttribute('fetchpriority', index === 0 ? 'high' : index < 3 ? 'auto' : 'low');
-      }
       const link = card.querySelector('.btn-primary');
       if (link) {
         link.removeAttribute('target');

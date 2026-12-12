@@ -12,22 +12,19 @@ STATIC_DIRECTORIES = ("assets", "demos", "images", "inv")
 MAX_ASSET_SIZE = 25 * 1024 * 1024
 
 
-def optimize_png(asset: Path) -> int:
-    """Recompress a staged PNG without altering its pixel values or metadata."""
+def optimize_image(asset: Path, command: list[str]) -> int:
+    """Keep a lossless encoding only if it reduces the staged file size."""
     original_size = asset.stat().st_size
     if original_size < 32 * 1024:
-        return 0
-    # Preserve animated PNGs in their original container.
-    if b"acTL" in asset.read_bytes():
         return 0
     candidate = asset.with_name(asset.name + ".optimized")
     try:
         result = subprocess.run(
-            ["optipng", "-quiet", "-o2", "-nb", "-nc", "-np", "-preserve", "-out", str(candidate), str(asset)],
+            [*command, str(candidate), str(asset)],
             capture_output=True, text=True, check=False,
         )
         if result.returncode or not candidate.is_file():
-            print(f"PNG sin cambios: {asset.name} {result.stderr.strip()}")
+            print(f"Imagen sin cambios: {asset.name} {result.stderr.strip()}")
             return 0
         saved = original_size - candidate.stat().st_size
         if saved <= 0:
@@ -61,12 +58,21 @@ def build(source: Path, output: Path) -> None:
         encoding="utf-8",
     )
 
-    saved = 0
-    if shutil.which("optipng"):
-        for asset in output.rglob("*"):
-            if asset.is_file() and asset.suffix.lower() == ".png":
-                saved += optimize_png(asset)
-    print(f"Bytes ahorrados sin pérdida en PNG: {saved:,}")
+    png_saved = jpeg_saved = 0
+    png_command = ["optipng", "-quiet", "-o2", "-nb", "-nc", "-np", "-preserve", "-out"]
+    jpeg_command = ["jpegtran", "-copy", "all", "-optimize", "-progressive", "-outfile"]
+    has_png = shutil.which(png_command[0])
+    has_jpeg = shutil.which(jpeg_command[0])
+    for asset in output.rglob("*"):
+        if not asset.is_file():
+            continue
+        suffix = asset.suffix.lower()
+        if has_png and suffix == ".png" and b"acTL" not in asset.read_bytes():
+            png_saved += optimize_image(asset, png_command)
+        elif has_jpeg and suffix in {".jpg", ".jpeg"}:
+            jpeg_saved += optimize_image(asset, jpeg_command)
+    print(f"Bytes ahorrados sin pérdida en PNG: {png_saved:,}")
+    print(f"Bytes ahorrados sin pérdida en JPEG: {jpeg_saved:,}")
 
     for asset in output.rglob("*"):
         if asset.is_file() and asset.stat().st_size > MAX_ASSET_SIZE:
