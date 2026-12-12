@@ -3,7 +3,7 @@
   'use strict';
   const scriptSrc = document.currentScript?.src || new URL('assets/web-content.js', location.href).href;
   const assets = new URL('./', scriptSrc);
-  const page = /\/catalogo\.html$/i.test(location.pathname) ? 'catalogo' : 'inicio';
+  const page = /\/catalogo(?:\.html)?\/?$/i.test(location.pathname) ? 'catalogo' : 'inicio';
   const preview = window.parent !== window && new URLSearchParams(location.search).get('atelierweb') === '1';
   const original = new Map(), applied = new Map();
   let fields = [], published = {}, lastHighlight;
@@ -124,9 +124,110 @@
     el.textContent = unset ? previous : value;
   }
 
+  const layouts = new Map(), originalGeometry = new WeakMap();
+  let canvasEnabled=false, selected, outline, gesture;
+  const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+  const parseLayout = value => {
+    const parts = /^(-?\d{1,2}) (-?\d{1,2}) (\d{2,3}) (none|fade|rise|pulse)$/.exec(value || '');
+    return parts ? [clamp(+parts[1],-45,45),clamp(+parts[2],-45,45),clamp(+parts[3],60,140),parts[4]] : [0,0,100,'none'];
+  };
+  function geometry(item) {
+    const {node,value:[x,y,size]}=item;
+    if(!originalGeometry.has(node))originalGeometry.set(node,[node.style.translate,node.style.scale]);
+    const [translate,scale]=originalGeometry.get(node);
+    const small=matchMedia('(max-width: 600px)').matches;
+    node.style.translate=x||y ? (small?x/2:x)+'% '+y+'%' : translate;
+    node.style.scale=size===100 ? scale : (small?Math.min(112,size):size)/100;
+  }
+  function animate(node,effect){
+    if(effect==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const frames=effect==='pulse'?[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}]:
+      effect==='rise'?[{transform:'translateY(14px)'},{transform:'translateY(0)'}]:
+      [{opacity:.15},{opacity:Number(getComputedStyle(node).opacity)||1}];
+    node.animate?.(frames,{duration:650,easing:'ease-out',composite:effect==='fade'?'replace':'add'});
+  }
+  const observed=new WeakSet();
+  let observer;
+  function applyLayout(field,value){
+    const node=targets(field)[0];
+    if(!node)return;
+    const previous=layouts.get(node);
+    const item={node,field,value:parseLayout(value)};
+    layouts.set(node,item);
+    geometry(item);
+    if(selected?.node===node&&!gesture){selected=item;drawOutline();}
+    if(item.value[3]==='none')return;
+    if(preview){
+      if(previous&&previous.value[3]!==item.value[3])animate(node,item.value[3]);
+      return;
+    }
+    if(observed.has(node))return;
+    observed.add(node);
+    if(!('IntersectionObserver' in window)){animate(node,item.value[3]);return;}
+    observer??=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        observer.unobserve(entry.target);
+        animate(entry.target,layouts.get(entry.target)?.value[3]||'none');
+      }
+    },{threshold:.15});
+    observer.observe(node);
+  }
+  function drawOutline(){
+    if(!outline||!selected)return;
+    const box=selected.node.getBoundingClientRect();
+    Object.assign(outline.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
+  }
+  function notify(type,detail){parent.postMessage({type,...detail},panelOrigin==='null'?'*':panelOrigin);}
+  function clearSelection(){selected=null;if(outline)outline.hidden=true;}
+  function pick(item){
+    selected=item;
+    if(!outline){
+      outline=document.createElement('div');
+      outline.className='atelier-web-selection';
+      for(const [label,glyph,resize] of [['Mover elemento','↔',false],['Cambiar tamaño','↘',true]]){
+        const button=document.createElement('button');
+        button.type='button';button.textContent=glyph;button.setAttribute('aria-label',label);button.title=label;
+        button.onpointerdown=event=>{
+          if(!selected||event.button!==0)return;
+          event.preventDefault();button.setPointerCapture(event.pointerId);
+          const rect=selected.node.getBoundingClientRect();
+          gesture={item:selected,start:selected.value.slice(),x:event.clientX,y:event.clientY,w:Math.max(1,rect.width),h:Math.max(1,rect.height)};
+        };
+        button.onpointermove=event=>{
+          if(!gesture||!button.hasPointerCapture(event.pointerId))return;
+          const {item,start,x,y,w,h}=gesture;
+          const next=start.slice();
+          if(resize)next[2]=clamp(Math.round(start[2]*(1+(event.clientX-x)/w)),60,140);
+          else {next[0]=clamp(start[0]+Math.round(100*(event.clientX-x)/w),-45,45);next[1]=clamp(start[1]+Math.round(100*(event.clientY-y)/h),-45,45);}
+          item.value=next;geometry(item);drawOutline();
+        };
+        button.onpointerup=()=>{
+          if(!gesture)return;
+          notify('atelier-web-layout',{key:gesture.item.field.id,value:gesture.item.value.join(' ')});
+          gesture=null;
+        };
+        button.onpointercancel=()=>{
+          if(!gesture)return;
+          gesture.item.value=gesture.start;geometry(gesture.item);gesture=null;drawOutline();
+        };
+        outline.append(button);
+      }
+      document.body.append(outline);
+    }
+    outline.hidden=false;drawOutline();
+    notify('atelier-web-select',{key:item.field.source,layout:item.field.id});
+  }
+  addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
+  addEventListener('scroll',drawOutline,{passive:true,capture:true});
+
   function apply(values) {
     const visualLayouts = [];
     for (const field of fields) {
+      if (field.mode === 'siteLayout') {
+        if(preview || values[field.id])applyLayout(field,values[field.id]);
+        continue;
+      }
       if (field.mode === 'coverVisual') {
         visualLayouts.push(field);
         continue;
@@ -195,13 +296,14 @@
   // La vista previa solo acepta mensajes del panel autorizado (Apps Script o mismo origen).
   let panelOrigin;
   window.addEventListener('message', async event => {
-    if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus'].includes(event.data?.type)) return;
+    if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus', 'atelier-web-canvas'].includes(event.data?.type)) return;
     if (!isAllowedPanelOrigin(event.origin)) return;
     if (panelOrigin !== undefined && panelOrigin !== event.origin) return;
     panelOrigin = event.origin;
     const targetOrigin = panelOrigin === 'null' ? '*' : panelOrigin;
     try {
       await initialized;
+      if(event.data.type==='atelier-web-canvas'){canvasEnabled=event.data.enabled===true;if(!canvasEnabled)clearSelection();return;}
       if (event.data.type === 'atelier-web-preview' && event.data.values && typeof event.data.values === 'object' && !Array.isArray(event.data.values)) {
         apply(event.data.values);
         parent.postMessage({ type: 'atelier-web-ready' }, targetOrigin);
@@ -227,6 +329,14 @@
   });
 
   document.addEventListener('click', event => {
+    if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
+      for(let node=event.target;node&&node!==document.body;node=node.parentElement){
+        const item=layouts.get(node);
+        if(!item)continue;
+        event.preventDefault();event.stopPropagation();pick(item);return;
+      }
+      clearSelection();
+    }
     // Mantener la vista previa en la misma página y evitar abrir contactos reales.
     if (event.target.closest('a')) event.preventDefault();
   }, true);

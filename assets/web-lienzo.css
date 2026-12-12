@@ -1,0 +1,5 @@
+.atelier-web-selection{position:fixed;z-index:2147483000;border:2px solid #75458d;border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px #fff9}
+.atelier-web-selection[hidden]{display:none}
+.atelier-web-selection button{position:absolute;border:1px solid #fff;background:#75458d;color:white;font:700 13px system-ui;min-width:32px;min-height:30px;border-radius:6px;pointer-events:auto;touch-action:none}
+.atelier-web-selection button:first-child{left:0;top:0;cursor:move}
+.atelier-web-selection button:last-child{right:0;bottom:0;cursor:nwse-resize}
