@@ -443,6 +443,25 @@
       tick(); setInterval(tick, 1000);
     }
 
+    // Los videos decorativos conservan su archivo y se reproducen al entrar en el encuadre.
+    let decorativeVideoObserver;
+    function watchDecorativeVideo(video) {
+      function play(element) {
+        if (element.paused) element.play().catch(() => {});
+      }
+      if (canEditPreview() || !('IntersectionObserver' in window)) {
+        play(video);
+        return;
+      }
+      decorativeVideoObserver ??= new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) play(entry.target);
+          else entry.target.pause();
+        }
+      }, { threshold: .05 });
+      decorativeVideoObserver.observe(video);
+    }
+
     function renderSacredGarden(d, t, m) {
       const tx = d.textos || {}; const n1 = d.nombre1 || 'Zohan', n2 = d.nombre2 || '';
       const fullNames = n1 + (n2 ? ' and ' + n2 : '');
@@ -490,15 +509,15 @@
         </section>
 
         <section class="sg-artboard sg-schedule" id="sg-sched">
-          <div class="sg-sched-bg1"><img src="${SG_ASSETS.schedTop}" alt=""></div>
-          <div class="sg-sched-bg2"><img src="${SG_ASSETS.schedBot}" alt=""></div>
+          <div class="sg-sched-bg1"><img loading="lazy" decoding="async" src="${SG_ASSETS.schedTop}" alt=""></div>
+          <div class="sg-sched-bg2"><img loading="lazy" decoding="async" src="${SG_ASSETS.schedBot}" alt=""></div>
           <div class="sg-sched-head">
             <img src="${SG_ASSETS.leftOrn}" alt="">
             <h2 class="sg-title">${esc(tx.tituloPrograma || "Schedule of Events")}</h2>
             <img src="${SG_ASSETS.rightOrn}" alt="">
           </div>
           <div class="sg-timeline">
-            <img id="sgRose" class="sg-rose" src="${esc(safeUrl(m.rosaLinea) || SG_ASSETS.rose)}" alt="">
+            <img id="sgRose" loading="lazy" decoding="async" class="sg-rose" src="${esc(safeUrl(m.rosaLinea) || SG_ASSETS.rose)}" alt="">
             ${sched.map(item => `
               <div class="sg-row anim-fadein">
                 <div class="sg-row-time">${esc(item.hora)}</div>
@@ -510,12 +529,12 @@
 
         <section class="sg-artboard sg-location" id="sg-loc">
           <h2 class="sg-title">${esc(tx.tituloUbicacion || "Location")}</h2>
-          <img class="sg-loc-decor anim-zoomin" src="${SG_ASSETS.locDecor}" alt="">
+          <img loading="lazy" decoding="async" class="sg-loc-decor anim-zoomin" src="${SG_ASSETS.locDecor}" alt="">
           <div class="sg-venue anim-fadeinup">${esc(d.lugar || '')}</div>
           <div class="sg-addr anim-fadeinup">${esc(d.direccion || '')}</div>
           <img loading="lazy" decoding="async" class="sg-venue-art anim-zoomin" src="${esc(safeUrl(m.lugar) || SG_ASSETS.lugar)}" alt="">
-          ${safeUrl(m.videoPetalos) ? `<video class="sg-petal-film" autoplay muted loop playsinline src="${esc(safeUrl(m.videoPetalos))}"></video>` : ''}
-          ${SG_ASSETS.petals.map((p, idx) => `<img class="sg-petal p${idx + 1}" src="${esc(safeUrl(m.petalo) || p)}" alt="">`).join('')}
+          ${safeUrl(m.videoPetalos) ? `<video class="sg-petal-film" muted loop playsinline preload="none" src="${esc(safeUrl(m.videoPetalos))}"></video>` : ''}
+          ${SG_ASSETS.petals.map((p, idx) => `<img loading="lazy" decoding="async" class="sg-petal p${idx + 1}" src="${esc(safeUrl(m.petalo) || p)}" alt="">`).join('')}
         </section>
 
         ${(mapEmbed || mapUrl) ? `
@@ -591,7 +610,10 @@
 
       // Petals observer
       const petalFilm = document.querySelector('.sg-petal-film');
-      if (petalFilm) petalFilm.addEventListener('playing', () => petalFilm.classList.add('playing'));
+      if (petalFilm) {
+        petalFilm.addEventListener('playing', () => petalFilm.classList.add('playing'));
+        watchDecorativeVideo(petalFilm);
+      }
       const locSec = $('sg-loc');
       if ('IntersectionObserver' in window) {
         const po = new IntersectionObserver(es => { if (es[0].isIntersecting) { locSec.classList.add('petals-on'); po.disconnect(); } }, { threshold: .2 });
@@ -2278,10 +2300,10 @@
         el.style.width=Math.max(2,percent(p.widthPct,media?48:72))+'%';
         if(media){
           if(p.freeType==='video'){
-            el.muted=true;el.playsInline=true;el.preload='metadata';
-            el.autoplay=!canEditPreview();el.loop=true;
+            el.muted=true;el.playsInline=true;el.preload=canEditPreview()?'metadata':'none';
+            el.loop=true;
             el.style.aspectRatio=Number.isFinite(p.ratio)&&p.ratio>0?String(p.ratio):'auto 16 / 9';
-          }else{el.alt='';el.decoding='async';}
+          }else{el.alt='';el.decoding='async';if(!canEditPreview())el.loading='lazy';}
           el.src=src;
           el.addEventListener('loadedmetadata',redrawFree);
           el.addEventListener('load',redrawFree);
@@ -2289,6 +2311,7 @@
         function redrawFree(){if(canEditPreview())window.dispatchEvent(new Event('studio-repaint'));}
         area.append(el);
         applyGeometry(el,p);
+        if(p.freeType==='video'&&!canEditPreview())watchDecorativeVideo(el);
         if(canEditPreview()){
           el.style.pointerEvents='auto';el.dataset.visualKey=key;
           visualEdits[key]={...p};
