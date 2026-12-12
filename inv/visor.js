@@ -1013,6 +1013,11 @@
     const visualMedia = new WeakSet();
     let vistaInvitado=false, inlineNacarEditor=false;
     const canEditPreview=()=>editingView && !vistaInvitado;
+    function trustedPanelOrigin(origin){
+      return origin===location.origin||origin==='https://script.google.com'||
+        /^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(origin)||
+        /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(origin);
+    }
     let visualSelected, visualEdits = {}, panelOrigin, previewRevision, supportsGestures=false;
     function sendPanel(type, extra = {}) {
       if (editingView && panelOrigin) parent.postMessage({type, revision:previewRevision, ...extra}, panelOrigin === "null" ? "*" : panelOrigin);
@@ -2144,6 +2149,8 @@
         // Do not reorder shared wrappers, nested pages, footer or the root.
         return candidates.filter(p=>p.added||(
           p.area.matches('section')&&p.area!==$('root')&&
+          !['absolute','fixed'].includes(getComputedStyle(p.wrapper).position)&&
+          !p.area.matches('.rv-atmosphere,.ele-atmosphere,[data-rv-particle]')&&
           (p.wrapper===p.area||p.wrapper.querySelectorAll('section').length===1)&&
           !candidates.some(q=>q!==p&&(q.wrapper===p.wrapper||p.wrapper.contains(q.wrapper)||q.wrapper.contains(p.wrapper)))
         ));
@@ -2178,7 +2185,7 @@
           const p=pageMeta.get(area);
           return {area,label:area===$('weiOverlay')?'Sobre':String(p?.patch.pageTitle||area.dataset.atelierSection||p?.label||'Interior'),
             editable:!!p,added:!!p?.added,hidden:!!p?.wrapper.hasAttribute('data-atelier-section-hidden'),
-            height:p?.patch.pageHeight||0,bg:p?.patch.pageBg||'',canMove:pageSiblings(p).length>1};
+            height:p?.patch.pageHeight||0,bg:p?.patch.pageBg||'',canMove:pageSiblings(p).includes(p)&&pageSiblings(p).length>1};
         });
       }
       const hostFor=el=>el?.closest('#weiOverlay')||el?.closest('[data-studio-anchor]')||sections[0];
@@ -2223,7 +2230,7 @@
       root.classList.add('visual-editor');
       const selection=new Set();
       let activateLayer;
-      if (/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(panelOrigin) || /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(panelOrigin) || panelOrigin==='https://script.google.com' || panelOrigin===location.origin) {
+      if (trustedPanelOrigin(panelOrigin)) {
         activateLayer=atelierLayers(visualNodes,pickVisualNode,commit,showEditorSection,visualEdits,CANVA_FONT_MAP,panelOrigin,context,supportsGestures?replaceMedia:null,choose,selection,redraw,studioCommands);
       }
       document.addEventListener('keydown', e=>{
@@ -3503,7 +3510,8 @@
       const button=document.createElement('button');
       button.className='ns-trial-launch';button.type='button';button.textContent=trial?'Editar mi prueba':'Probar mis datos';
       const dialog=document.createElement('dialog');dialog.className='ns-trial-dialog';dialog.setAttribute('aria-labelledby','ns-trial-title');
-      dialog.innerHTML='<form class="ns-trial-form"><header><div><small>NY S ATELIER · DEMOSTRACIÓN</small><h2 id="ns-trial-title">Imagínala con tus datos</h2></div><button type="button" data-close aria-label="Cerrar">×</button></header><p>Prueba nombres, fecha y una fotografía. No se modifica el diseño original ni se publica una invitación.</p><label>Nombre principal<input name="name1" maxlength="60" required autocomplete="off"></label><label>Segundo nombre (opcional)<input name="name2" maxlength="60" autocomplete="off"></label><label>Fecha del evento<input name="date" type="date" min="1900-01-01" max="2100-12-31" required></label><label>Fotografía de prueba (opcional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="ns-trial-remove" hidden><input name="removePhoto" type="checkbox"> Quitar la fotografía anterior</label><small>Tu prueba se guarda únicamente en esta pestaña. Los archivos no se suben a nuestro servidor.</small><p role="status" class="ns-trial-status" aria-live="polite"></p><button class="ns-trial-primary" type="submit">Ver mi demostración</button><button class="ns-trial-reset" type="button" data-reset>Restaurar demo original</button></form>';
+      dialog.innerHTML='<form class="ns-trial-form"><header><div><small>NYS ATELIER · DEMOSTRACIÓN</small><h2 id="ns-trial-title">Imagínala con tus datos</h2></div><button type="button" data-close aria-label="Cerrar">×</button></header><p>Prueba nombres, fecha y una fotografía. No se modifica el diseño original ni se publica una invitación.</p><label>Nombre principal<input name="name1" maxlength="60" required autocomplete="off"></label><label>Segundo nombre (opcional)<input name="name2" maxlength="60" autocomplete="off"></label><label>Fecha del evento<input name="date" type="date" min="1900-01-01" max="2100-12-31" required></label><label>Fotografía de prueba (opcional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="ns-trial-remove" hidden><input name="removePhoto" type="checkbox"> Quitar la fotografía anterior</label><small>Tu prueba se guarda únicamente en esta pestaña. Los archivos no se suben a nuestro servidor.</small><p role="status" class="ns-trial-status" aria-live="polite"></p><button class="ns-trial-primary" type="submit">Ver mi demostración</button><button class="ns-trial-reset" type="button" data-reset>Restaurar demo original</button></form>';
+      if(typeof dialog.showModal!=='function')return;
       const form=dialog.querySelector('form'),status=dialog.querySelector('[role=status]'),d=payload.datos||{};
       const field=name=>form.elements.namedItem(name);
       field('name1').value=trial?.name1||String(d.nombre1||'').slice(0,60);
@@ -3543,7 +3551,7 @@
     (async () => {
       if(editingView){
         window.addEventListener('message',async function init(e){
-          if(e.source!==parent || e.data?.type!=='atelier-init' || !e.data.payload)return;
+          if(e.source!==parent || !trustedPanelOrigin(e.origin) || e.data?.type!=='atelier-init' || !e.data.payload)return;
           window.removeEventListener('message',init);panelOrigin=e.origin;
           vistaInvitado=Boolean(e.data.prueba);
           inlineNacarEditor = e.data.inlineNacarEditor === true;
@@ -3577,7 +3585,9 @@
         const key=demoTrialEnabled?trialKey(data):'';
         const trial=demoTrialEnabled?readTrial(key):null;
         await renderAll(trial?applyDemoTrial(data,trial):data);
-        if(demoTrialEnabled){mountTrialPhoto(trial);mountDemoTrial(data,key,trial);}
+        if(demoTrialEnabled){
+          try{mountTrialPhoto(trial);mountDemoTrial(data,key,trial);}catch(error){console.warn('No se pudo activar la personalización temporal.',error);}
+        }
         if (q?.tipo === 'evento') mountAttendance(data.confirmacion);
       } catch (err) {
         showError(err.message, q?.tipo === 'evento');
@@ -3648,7 +3658,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     <nav><select id="group" aria-label="Sección"><option value="">Todas las secciones</option></select>
     <select id="kind" aria-label="Tipo"><option value="">Todo</option><option>Textos</option><option>Imágenes</option><option>Videos</option><option>Iconos</option><option>Ocultas</option><option>Bloqueadas</option></select></nav>
     <input id="search" type="search" placeholder="Buscar una capa" aria-label="Buscar una capa">
-    <small role="status"></small><main></main>
+    <small id="layer-status" role="status"></small><main></main>
   </section>
   <aside hidden><header><strong></strong><button id="close" aria-label="Cerrar herramientas">×</button></header>
   <footer></footer><div id="fields" hidden></div></aside>`;
@@ -3689,7 +3699,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     };
     action('＋ Nueva sección',()=>{
       const area=command('pageCreate');
-      if(area){refreshPages(area);draw();}else get('[role=status]').textContent='Límite de 24 secciones nuevas.';
+      if(area){refreshPages(area);draw();}else get('#layer-status').textContent='Límite de 24 secciones nuevas.';
     });
     const listBox=make('div','');listBox.id='page-order-list';
     for(const item of pageItems){
@@ -3706,7 +3716,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
         if(!dragPage||dragPage===item.area)return;
         const area=dragPage,bounds=row.getBoundingClientRect();dragPage=null;
         if(command('pageMove',{area,target:item.area,before:e.clientY<bounds.top+bounds.height/2}))refreshPages(area);
-        else get('[role=status]').textContent='Solo se pueden ordenar secciones del mismo contenedor.';
+        else get('#layer-status').textContent='Solo se pueden ordenar secciones del mismo contenedor.';
       };
       listBox.append(row);
     }
@@ -3828,7 +3838,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
               .sort((a,b)=>order(b)-order(a)||((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?1:-1));
             const target=siblings[siblings.indexOf(el)+(before?-1:1)];
             if(target&&command('reorder',{source:el,target,before}))draw();
-            else get('[role=status]').textContent='No hay una capa editable en esa dirección.';
+            else get('#layer-status').textContent='No hay una capa editable en esa dirección.';
           };
           row.append(move);
         }
@@ -3846,7 +3856,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
         const r=row.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;
         const ok=command('reorder',{source:draggedLayer,target:el,before});
         draggedLayer=null;draw();
-        if(!ok)get('[role=status]').textContent='No se puede cambiar ese orden sin afectar capas bloqueadas o agrupadas.';
+        if(!ok)get('#layer-status').textContent='No se puede cambiar ese orden sin afectar capas bloqueadas o agrupadas.';
       };
       if(el.tagName==='IMG'&&el.currentSrc){
         const img=make('img','');img.alt='';img.loading='lazy';img.src=el.currentSrc;row.append(img);
@@ -3875,7 +3885,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       }
       row.append(eye);list.append(row);
     }
-    get('[role=status]').textContent=matches.length?matches.length+(matches.length===1?' capa':' capas')+' · Arrastra ⠿ para ordenar dentro del mismo grupo visual':'Sin coincidencias';
+    get('#layer-status').textContent=matches.length?matches.length+(matches.length===1?' capa':' capas')+' · Arrastra ⠿ para ordenar dentro del mismo grupo visual':'Sin coincidencias';
     list.scrollTop=y;
   }
   function activate(item){
