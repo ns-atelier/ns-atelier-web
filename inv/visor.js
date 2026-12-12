@@ -2549,7 +2549,8 @@
         const measuredWidth=el.offsetWidth?el.offsetWidth*scale/designWidth*box.width:r.width;
         const measuredHeight=el.offsetHeight?el.offsetHeight*scale/designWidth*box.width:r.height;
         const freeType=item.media?(el.matches('video')?'video':'photo'):'text';
-        const text=previous.text??item.words.map(node=>node.textContent).join(' ').trim();
+        const text=previous.text??(item.editable?item.words.map(node=>node.textContent).join('').trim():(el.innerText||el.textContent||'').trim());
+        if(!item.media&&!item.editable&&!item.words.length)return null;
         const src=item.media?safeUrl(item.getSource?.()||el.currentSrc||el.src||el.querySelector('source')?.src):'';
         if((item.media&&!src)||(!item.media&&!text)||!box.width||!box.height||!r.width||!r.height)return null;
         const patch={...previous,anchor:area.dataset.studioAnchor,freeType,studioGroup:'',locked:false,hidden:false,removed:false,
