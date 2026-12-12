@@ -254,6 +254,13 @@
       const demoHref = 'inv/?demo=' + encodeURIComponent(rutaDemo);
       const primaryBtn = card.querySelector('.btn-primary');
       if (primaryBtn) primaryBtn.href = demoHref;
+      const actions=card.querySelector('.design-actions');
+      if(actions){
+        const tryBtn=document.createElement('a');tryBtn.className='btn btn-outline';
+        tryBtn.href=demoHref+'&personalizar=1';tryBtn.textContent='Probar mis datos';
+        tryBtn.setAttribute('aria-label','Probar '+item.nombre+' con mis datos');
+        actions.append(tryBtn);
+      }
 
       if (cover && image.parentElement) {
         const coverLink = document.createElement('a');

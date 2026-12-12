@@ -101,6 +101,22 @@
     .errBox { max-width: 420px; background: #fffaf3; border: 1px solid #e5d5c1; border-radius: 14px; padding: 26px; font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
     .errBox h2 { font-family: Georgia, serif; margin-bottom: 10px; color: var(--accent); }
     .errBox a { display: inline-block; margin-top: 14px; color: var(--btn-bg); font-weight: 600; }
+    .ns-trial-launch{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:199990;border:1px solid #d9c1aa;border-radius:999px;padding:10px 15px;background:#fffaf0;color:#651a35;box-shadow:0 4px 20px #301b2533;font:650 12px system-ui,sans-serif;touch-action:manipulation}
+    .ns-trial-dialog{border:1px solid #e5d3c2;border-radius:20px;background:#fffaf3;color:#352626;padding:22px;width:min(92vw,430px);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 80px #26121c55;font:14px/1.5 system-ui,sans-serif}
+    .ns-trial-dialog::backdrop{background:#22172299;backdrop-filter:blur(5px)}
+    .ns-trial-form{display:grid;gap:12px}
+    .ns-trial-form header{display:flex;align-items:start;justify-content:space-between;gap:8px}
+    .ns-trial-form h2{font:600 26px Georgia,serif;line-height:1.15;margin:5px 0;color:#581b32}
+    .ns-trial-form small{font-size:11px;color:#80675c}
+    .ns-trial-form label{display:grid;gap:4px;font-size:12px;font-weight:600}
+    .ns-trial-form input:not([type=checkbox]){min-width:0;max-width:100%;width:100%;min-height:44px;border:1px solid #dccdc0;border-radius:9px;padding:9px 11px;font:16px system-ui,sans-serif;background:white;color:#392c28}
+    .ns-trial-form button{min-height:42px;border:1px solid #dac4b5;background:white;color:#67223c;border-radius:10px;padding:9px 12px;font:600 13px system-ui,sans-serif}
+    .ns-trial-form .ns-trial-primary{background:#6e1a36;color:white;border-color:#6e1a36}
+    .ns-trial-form .ns-trial-reset{background:transparent}
+    .ns-trial-form .ns-trial-remove{display:flex;align-items:center;gap:8px}
+    .ns-trial-status{font-size:12px;color:#8e2341}
+    .ns-trial-status:empty{display:none}
+    .ns-trial-form [hidden]{display:none!important}
 
     /* =====================================================================
        ENVELOPE OVERLAY & VIDEO (SHARED)
@@ -858,6 +874,6 @@
 
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
-  <script src="visor.js?v=studio-multimedia-13"></script>
+  <script src="visor.js?v=studio-demoprueba-15"></script>
 </body>
 </html>
