@@ -1290,7 +1290,7 @@
       }
       function describe(root, area) {
         for (const el of [root, ...root.querySelectorAll('*')]) {
-          if (el.hasAttribute('data-rv-particle') || el.closest('.ele-atmosphere')) continue;
+          if (el.hasAttribute('data-rv-particle') || el.closest('.ele-atmosphere,[data-studio-page]')) continue;
           const add = (part, kind, value, set, field) => {
             if (!value) return;
             const key = 'resource.' + design + '.' + area + '.' + resourcePath(el, root) + '.' + part;
@@ -1512,7 +1512,7 @@
           el.src = visualSource;
         }
         const editable = !el.hasAttribute('data-atelier-variable') && words.length === 1;
-        if (!media && patch.text !== undefined && editable) words[0].textContent = patch.text;
+        if (!media && patch.text !== undefined && editable) words[0].textContent = studioText(patch.text);
         if (textGroup && !media && !el.hasAttribute('data-atelier-variable') && el.id !== 'iban-value') {
           const labelSources = words.map(word=>word.textContent.trim());
           if (editable) labelSources[0] = original;
@@ -1527,7 +1527,7 @@
             const value = saved.text ?? word.textContent;
             const hidden = saved.hidden === true;
             function apply(next) {
-              word.textContent = next.hidden && !(editable && canEditPreview()) ? '' : next.text;
+              word.textContent = next.hidden && !(editable && canEditPreview()) ? '' : studioText(next.text);
               if (editable && canEditPreview()) el.toggleAttribute('data-atelier-hidden',!!next.hidden);
               if (next.text.trim().includes('\n')) el.style.whiteSpace = 'pre-line';
               if (el.parentElement?.id === 'scratch-container') el.dispatchEvent(new Event('atelier-text-update'));
@@ -1687,6 +1687,23 @@
 
     // Optional Studio effects: existing invitation animations are untouched
     // unless an administrator explicitly assigns an effect to a layer.
+    // Curated, already published design resources only. Never index uploads or client folders.
+    const studioLibrary=[{"path":"/inv/assets/apertura-original.mp4","category":"Colección general","name":"apertura original","video":true},{"path":"/inv/assets/blossom-oud/beldi.webp","category":"Blossom Oud","name":"beldi","video":false},{"path":"/inv/assets/eleganza/adorno-celebracion.webp","category":"Jardín de Como","name":"adorno celebracion","video":false},{"path":"/inv/assets/eleganza/apertura-lavanda.mp4","category":"Jardín de Como","name":"apertura lavanda","video":true},{"path":"/inv/assets/eleganza/marco-cierre.webp","category":"Jardín de Como","name":"marco cierre","video":false},{"path":"/inv/assets/eleganza/marco-confirmacion.webp","category":"Jardín de Como","name":"marco confirmacion","video":false},{"path":"/inv/assets/eleganza/marco-cuenta-regresiva.webp","category":"Jardín de Como","name":"marco cuenta regresiva","video":false},{"path":"/inv/assets/eleganza/marco-interior.webp","category":"Jardín de Como","name":"marco interior","video":false},{"path":"/inv/assets/eleganza/marco-regalos.webp","category":"Jardín de Como","name":"marco regalos","video":false},{"path":"/inv/assets/eleganza/marco-ubicacion.webp","category":"Jardín de Como","name":"marco ubicacion","video":false},{"path":"/inv/assets/eleganza/petalos-lila.webp","category":"Jardín de Como","name":"petalos lila","video":false},{"path":"/inv/assets/eleganza/petalos-perla.webp","category":"Jardín de Como","name":"petalos perla","video":false},{"path":"/inv/assets/eleganza/programa-lavanda.webp","category":"Jardín de Como","name":"programa lavanda","video":false},{"path":"/inv/assets/eleganza/sobre-lavanda.webp","category":"Jardín de Como","name":"sobre lavanda","video":false},{"path":"/inv/assets/eleganza/vestimenta-lavanda.webp","category":"Jardín de Como","name":"vestimenta lavanda","video":false},{"path":"/inv/assets/eleganza/villa-celebracion.webp","category":"Jardín de Como","name":"villa celebracion","video":false},{"path":"/inv/assets/eleganza/villa-lavanda.webp","category":"Jardín de Como","name":"villa lavanda","video":false},{"path":"/inv/assets/jardin-venue.svg","category":"Colección general","name":"jardin venue","video":false},{"path":"/inv/assets/odette/sobre-abierto.webp","category":"Clair de Lune","name":"sobre abierto","video":false},{"path":"/inv/assets/odette/sobre-cerrado.webp","category":"Clair de Lune","name":"sobre cerrado","video":false},{"path":"/inv/assets/ornamento.svg","category":"Colección general","name":"ornamento","video":false},{"path":"/inv/assets/peonia-flor-marfil.webp","category":"Peonía Carmesí","name":"peonia flor marfil","video":false},{"path":"/inv/assets/peonia/destello-corazon.svg","category":"Peonía Carmesí","name":"destello corazon","video":false},{"path":"/inv/assets/peonia/galeria-acantilado.webp","category":"Peonía Carmesí","name":"galeria acantilado","video":false},{"path":"/inv/assets/peonia/galeria-playa.webp","category":"Peonía Carmesí","name":"galeria playa","video":false},{"path":"/inv/assets/peonia/petalo-marfil.webp","category":"Peonía Carmesí","name":"petalo marfil","video":false},{"path":"/inv/assets/peonia/petalo-rojo.webp","category":"Peonía Carmesí","name":"petalo rojo","video":false},{"path":"/inv/assets/peonia/placa-agendar.webp","category":"Peonía Carmesí","name":"placa agendar","video":false},{"path":"/inv/assets/perla-nacar/apertura-nacar-poster.webp","category":"Nácar","name":"apertura nacar poster","video":false},{"path":"/inv/assets/perla-nacar/countdown-frame.webp","category":"Nácar","name":"countdown frame","video":false},{"path":"/inv/assets/perla-nacar/hero-frame.webp","category":"Nácar","name":"hero frame","video":false},{"path":"/inv/assets/perla-nacar/intro-bridge-poster.webp","category":"Nácar","name":"intro bridge poster","video":false},{"path":"/inv/assets/perla-nacar/intro-bridge.mp4","category":"Nácar","name":"intro bridge","video":true},{"path":"/inv/assets/perla-nacar/transport-nacre-bg.webp","category":"Nácar","name":"transport nacre bg","video":false},{"path":"/inv/assets/perla-nacar/welcome-families.webp","category":"Nácar","name":"welcome families","video":false},{"path":"/inv/assets/sobre-portada.webp","category":"Colección general","name":"sobre portada","video":false}];
+    let studioEventData={};
+    const studioVariables=['nombre_1','nombre_2','nombres','fecha','dia','mes','hora','lugar','direccion'];
+    function studioText(value){
+      const text=String(value??'');
+      if(canEditPreview())return text;
+      const d=studioEventData||{},date=String(d.fecha||'');
+      const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+      const parsed=m?new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]))):null;
+      const valid=parsed&&Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===m[0];
+      const formatted=valid?new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(parsed):'';
+      const values={nombre_1:d.nombre1||'',nombre_2:d.nombre2||'',nombres:[d.nombre1,d.nombre2].filter(Boolean).join(' y '),
+        fecha:formatted||d.fechaCorta||'',dia:valid?String(Number(m[3])):'',mes:valid?new Intl.DateTimeFormat('es-PE',{month:'long',timeZone:'UTC'}).format(parsed):'',
+        hora:/T(\d{2}:\d{2})/.exec(date)?.[1]||d.hora||'',lugar:d.lugar||'',direccion:d.direccion||''};
+      return text.replace(/\{\{([a-z0-9_]+)\}\}/g,(all,key)=>studioVariables.includes(key)?String(values[key]??''):all);
+    }
     const studioMotionStates=new Map();
     let studioMotionReady=false,studioMotionFrame=0;
     const studioEffects=['fade','typing','pulse','wind','glow','rise'];
@@ -1870,7 +1887,7 @@
         else wrapper.style.setProperty('display',display,priority);
       }
       apply(hidden);
-      return {key,group,hidden,apply,wrapper};
+      return {key,group,hidden,apply,wrapper,area:section};
     }
     function mountInvitationCalendar(data) {
       const root = $('root');
@@ -2069,6 +2086,101 @@
         if(canEditPreview())el.dataset.atelierSection='Cierre';
       });
       const freeHosts=[...new Set([...sections,...closingHosts,$('weiOverlay')])];
+      // Section metadata uses the existing section keys; newly inserted pages
+      // have their own namespace, so original layer keys never change.
+      const pageMeta=new Map();
+      const originalPages=sectionControls.map((control,index)=>{
+        const {area,wrapper,key,group}=control;
+        const page={area,wrapper,key,label:group,index,control,added:false,patch:{...base[key],...custom[key]},
+          minHeight:wrapper.style.minHeight,background:wrapper.style.backgroundColor};
+        pageMeta.set(area,page);return page;
+      });
+      function applyPage(page,patch){
+        Object.assign(page.patch,patch);
+        const p=page.patch,area=page.area,wrapper=page.wrapper;
+        if('pageTitle' in patch&&canEditPreview())area.dataset.atelierSection=String(p.pageTitle||page.label);
+        if('pageHeight' in patch)wrapper.style.minHeight=Number(p.pageHeight)>0?Math.max(180,Math.min(1800,p.pageHeight))+'px':page.minHeight;
+        if('pageBg' in patch)wrapper.style.backgroundColor=/^#[a-f0-9]{6}$/i.test(p.pageBg||'')?p.pageBg:page.background;
+        if(page.added){
+          wrapper.hidden=Boolean(p.hidden||p.removed);
+          wrapper.toggleAttribute('data-atelier-section-hidden',Boolean(p.hidden||p.removed));
+        }else if('hidden' in patch)page.control.apply(Boolean(p.hidden));
+      }
+      for(const page of originalPages){
+        const appearance={};
+        for(const key of ['pageTitle','pageHeight','pageBg'])if(Object.hasOwn(page.patch,key))appearance[key]=page.patch[key];
+        applyPage(page,appearance);
+      }
+      let pageBand;
+      function ensurePageBand(){
+        if(pageBand)return pageBand;
+        const root=$('root'),modelRoot=sections.find(s=>s!==root)?.closest('.odette-root,.nacar-root,.eleganza-root,.rv-root,.sg-root')||root;
+        pageBand=document.createElement('div');
+        pageBand.dataset.studioPageBand='';
+        pageBand.style.cssText='width:100%;max-width:540px;margin:0 auto;position:relative;';
+        // Append after all original content, preserving resource paths.
+        modelRoot.append(pageBand);
+        return pageBand;
+      }
+      function mountPage(key,patch){
+        if(!/^studioSection\.[a-f0-9]{32}$/.test(key)||patch.removed)return null;
+        const area=document.createElement('section');
+        area.dataset.studioPage='';
+        area.dataset.studioAnchor='studio-page-'+key.split('.')[1];
+        area.dataset.atelierSection=String(patch.pageTitle||'Nueva sección');
+        area.style.cssText='position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:500px;overflow:hidden;margin:0;padding:0;background:var(--bg,#fff9ef);color:var(--ink,#4b3030);';
+        ensurePageBand().append(area);
+        const page={area,wrapper:area,key,label:'Nueva sección',added:true,index:pageMeta.size,patch:{},
+          minHeight:'500px',background:'var(--bg,#fff9ef)'};
+        pageMeta.set(area,page);freeHosts.push(area);
+        applyPage(page,patch);return page;
+      }
+      for(const key of new Set([...Object.keys(base),...Object.keys(custom)])){
+        if(key.startsWith('studioSection.'))mountPage(key,{...base[key],...custom[key]});
+      }
+      function pageSiblings(page){
+        if(!page)return [];
+        const candidates=[...pageMeta.values()].filter(p=>!p.patch.removed&&p.added===page.added&&p.wrapper.parentElement===page.wrapper.parentElement);
+        // Do not reorder shared wrappers, nested pages, footer or the root.
+        return candidates.filter(p=>p.added||(
+          p.area.matches('section')&&p.area!==$('root')&&
+          (p.wrapper===p.area||p.wrapper.querySelectorAll('section').length===1)&&
+          !candidates.some(q=>q!==p&&(q.wrapper===p.wrapper||p.wrapper.contains(q.wrapper)||q.wrapper.contains(p.wrapper)))
+        ));
+      }
+      const byDocument=(a,b)=>a.wrapper===b.wrapper?0:((a.wrapper.compareDocumentPosition(b.wrapper)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);
+      function orderPageGroup(group){
+        if(group.length<2||!group.some(p=>Number.isFinite(p.patch.pageOrder)))return;
+        const current=[...group].sort(byDocument);
+        const desired=[...group].sort((a,b)=>(a.patch.pageOrder??a.index)-(b.patch.pageOrder??b.index)||a.index-b.index);
+        if(current.every((p,i)=>p===desired[i]))return;
+        const markers=current.map(p=>{
+          const marker=document.createComment('studio-page-slot');
+          p.wrapper.before(marker);return marker;
+        });
+        current.forEach(p=>p.wrapper.remove());
+        markers.forEach((marker,i)=>marker.replaceWith(desired[i].wrapper));
+      }
+      function applyPageOrders(){
+        const handled=new Set();
+        for(const page of pageMeta.values()){
+          if(handled.has(page))continue;
+          const group=pageSiblings(page);
+          group.forEach(p=>handled.add(p));
+          orderPageGroup(group);
+        }
+      }
+      // The normal resource inventory is registered against the original DOM
+      // before optional page reordering. This keeps saved resource paths stable.
+      if([...pageMeta.values()].some(p=>Number.isFinite(p.patch.pageOrder)))requestAnimationFrame(applyPageOrders);
+      function pageList(){
+        return [$('weiOverlay'),...freeHosts.filter(area=>area!==$('weiOverlay')&&!pageMeta.get(area)?.patch.removed).sort((a,b)=>a===b?0:(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1))].map(area=>{
+          const p=pageMeta.get(area);
+          return {area,label:area===$('weiOverlay')?'Sobre':String(p?.patch.pageTitle||area.dataset.atelierSection||p?.label||'Interior'),
+            editable:!!p,added:!!p?.added,hidden:!!p?.wrapper.hasAttribute('data-atelier-section-hidden'),
+            height:p?.patch.pageHeight||0,bg:p?.patch.pageBg||'',canMove:pageSiblings(p).length>1};
+        });
+      }
       const hostFor=el=>el?.closest('#weiOverlay')||el?.closest('[data-studio-anchor]')||sections[0];
       function mountFree(key,p){
         const area=freeHosts.find(s=>s.dataset.studioAnchor===p.anchor);
@@ -2091,7 +2203,7 @@
           el.src=src;
           el.addEventListener('loadedmetadata',redrawFree);
           el.addEventListener('load',redrawFree);
-        }else el.append(document.createTextNode(String(p.text??'Texto nuevo')));
+        }else el.append(document.createTextNode(studioText(p.text??'Texto nuevo')));
         function redrawFree(){if(canEditPreview())window.dispatchEvent(new Event('studio-repaint'));}
         area.append(el);
         applyGeometry(el,p);
@@ -2358,7 +2470,71 @@
         pickVisualNode(visualSelected.el,false,true);
       }
       const motionPreview=new WeakMap();
+      function savePageChanges(changes){
+        if(!changes.length)return;
+        if(supportsGestures)sendPanel('atelier-gesture',{changes,revision:previewRevision});
+        else for(const change of changes)sendPanel('atelier-edit',change);
+      }
       function studioCommands(action,arg){
+        if(action==='catalogLibrary')return studioLibrary;
+        if(action==='reuseCatalog'){
+          const item=studioLibrary.find(x=>x.path===arg);
+          if(!item)return false;
+          const area=currentArea(),box=area.getBoundingClientRect();
+          if(!box.height||!box.width)return false;
+          const cy=(Math.max(0,box.top)+Math.min(innerHeight,box.bottom))/2;
+          addFree('studioFree.'+uid(),{anchor:area.dataset.studioAnchor,freeType:item.video?'video':'photo',
+            leftPct:50,topPct:Math.max(0,Math.min(100,100*(cy-box.top)/box.height)),widthPct:48,layerOrder:30,src:item.path});
+          return true;
+        }
+        if(action==='variables')return studioVariables;
+        if(action==='pageCreate'||action==='pageDuplicate'){
+          const source=action==='pageDuplicate'?pageMeta.get(arg):null;
+          if(action==='pageDuplicate'&&!source?.added)return null;
+          if([...pageMeta.values()].filter(p=>p.added&&!p.patch.removed).length>=24)return null;
+          const key='studioSection.'+uid();
+          const order=Math.max(-1,...[...pageMeta.values()].filter(p=>p.added).map(p=>p.patch.pageOrder??p.index))+1;
+          const patch={...(source?.patch||{}),pageTitle:source?String(source.patch.pageTitle||source.label).slice(0,70)+' · copia':'Nueva sección',
+            pageHeight:source?.patch.pageHeight||500,pageOrder:order,hidden:false,removed:false};
+          const page=mountPage(key,patch);
+          if(!page)return null;
+          const changes=[{key,patch}],groupIds=new Map();
+          if(source){
+            for(const [old,p] of Object.entries({...base,...custom,...visualEdits})){
+              if(!old.startsWith('studioFree.')||p.anchor!==source.area.dataset.studioAnchor||p.removed)continue;
+              const copy={...p,anchor:page.area.dataset.studioAnchor};
+              if(copy.studioGroup){
+                if(!groupIds.has(copy.studioGroup))groupIds.set(copy.studioGroup,uid());
+                copy.studioGroup=groupIds.get(copy.studioGroup);
+              }
+              const copyKey='studioFree.'+uid();
+              if(mountFree(copyKey,copy))changes.push({key:copyKey,patch:copy});
+            }
+          }
+          savePageChanges(changes);
+          resetSelection();activateLayer?.(null);sendPanel('atelier-clear',{});
+          orderPageGroup(pageSiblings(page));showEditorSection(false,false);
+          page.area.scrollIntoView({block:'start',behavior:'instant'});
+          return page.area;
+        }
+        if(action==='pagePatch'){
+          const page=pageMeta.get(arg?.area),patch=arg?.patch;
+          if(!page||!patch||typeof patch!=='object'||page.patch.removed)return false;
+          if(patch.removed&&!page.added)return false;
+          applyPage(page,patch);savePageChanges([{key:page.key,patch}]);
+          if(patch.hidden||patch.removed){resetSelection();activateLayer?.(null);sendPanel('atelier-clear',{});}
+          redraw();return true;
+        }
+        if(action==='pageMove'){
+          const page=pageMeta.get(arg?.area);
+          const group=pageSiblings(page).sort(byDocument);
+          const index=group.indexOf(page),target=arg?.target?pageMeta.get(arg.target):group[index+(arg?.direction||0)];
+          if(index<0||!target||target===page||!group.includes(target))return false;
+          const desired=group.filter(p=>p!==page);
+          desired.splice(desired.indexOf(target)+(arg?.target?(arg.before?0:1):(arg.direction<0?0:1)),0,page);
+          const changes=desired.map((p,i)=>{const patch={pageOrder:i};Object.assign(p.patch,patch);return {key:p.key,patch};});
+          orderPageGroup(group);savePageChanges(changes);redraw();return true;
+        }
         if(action==='testMotion'){
           if(!visualSelected||locked(visualSelected.el))return;
           const el=visualSelected.el;
@@ -2408,7 +2584,7 @@
           if(r.width&&r.height)patch.ratio=r.width/r.height;
           addFree('studioFree.'+uid(),patch);return true;
         }
-        if(action==='sections')return [$('weiOverlay'),...freeHosts.filter(area=>area!==$('weiOverlay'))].map(area=>({area,label:area=== $('weiOverlay')?'Sobre':area.dataset.atelierSection||'Interior'}));
+        if(action==='sections')return pageList();
         if(action==='jump'){
           const area=arg;
           if(!freeHosts.includes(area))return;
@@ -2782,6 +2958,7 @@
 
     async function renderAll(payload) {
       const d = datosParaConfirmacion(payload), t = payload.plantilla || {};
+      studioEventData=d;
       explicitMedia=d.medios||{};
       const m = Object.assign({}, t.media || {});
       Object.entries(d.medios || {}).forEach(([k, v]) => { if (v) m[k] = v; });
@@ -3298,6 +3475,16 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     #library button{display:grid;gap:5px;text-align:left;min-width:0}
     #library img{width:100%;height:85px;object-fit:contain;background:#f6eee5;border-radius:6px}
     #library small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #library-tools{display:grid;gap:5px;margin:6px 0}
+    #library-tools input,#library-tools select{width:100%}
+    #page-tools{display:grid;gap:7px;background:#f7efe8;border:1px solid #e9d7cb;border-radius:10px;padding:8px;margin:6px 0}
+    #page-tools label{display:grid;gap:4px}
+    #page-tools button{font-size:12px}
+    #page-order-list{display:grid;gap:3px;max-height:160px;overflow:auto}
+    .page-entry{display:flex;align-items:center;gap:3px;padding:3px;border-radius:6px;background:white;cursor:grab}
+    .page-entry button{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .page-entry[data-current]{outline:1px solid #a05b6d}
+    .page-entry[data-drop]{box-shadow:inset 0 2px #a62b63}
     #pages{display:flex;align-items:center;gap:5px;margin:6px 0}
     #pages select{flex:1}
     .row button{border:0;background:transparent}
@@ -3316,8 +3503,10 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   <button id="insert" style="float:right;margin-left:4px;background:#fff7ed;color:#61162a;padding:8px 11px" aria-label="Añadir elemento">＋ Añadir</button><button id="toggle" aria-expanded="false">▱ Capas</button>
   <section hidden>
     <div id="create" style="display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap"><button data-type="text">＋ Texto</button><button data-type="photo">Imagen</button><button data-type="video">Video</button><button id="reuse" type="button">Biblioteca</button></div>
+    <div id="library-tools" hidden><select id="library-scope" aria-label="Origen de recursos"><option value="current">Diseño actual</option><option value="all">Colecciones del atelier</option></select><input id="library-search" type="search" placeholder="Buscar marco, flor, video…" aria-label="Buscar recurso"><small id="library-status" role="status"></small></div>
     <div id="library" hidden></div>
-    <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button></div>
+    <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button><button id="manage-pages" type="button" title="Gestionar secciones">Secciones</button></div>
+    <div id="page-tools" hidden></div>
     <div style="display:flex;gap:5px;margin:0 0 7px"><button id="undo" title="Deshacer último cambio">↶ Deshacer</button><button id="redo" title="Rehacer">↷ Rehacer</button></div>
     <small style="margin:0 0 7px">Ctrl o ⌘ + clic selecciona varias capas. Arrastra ↻ para girar; Shift ajusta a 15°. Alt desactiva guías.</small>
     <nav><select id="group" aria-label="Sección"><option value="">Todas las secciones</option></select>
@@ -3337,30 +3526,112 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   const entries=()=>[...nodes.values()].filter(item=>item.el.isConnected);
   for(const title of new Set(entries().map(item=>group(item.el)))) get('#group').append(make('option',title));
   let selected=null,draggedLayer=null;
-  const pageItems=command('sections')||[];
-  pageItems.forEach(({label},i)=>{
-    const opt=make('option',(i+1)+' · '+label);opt.value=String(i);get('#jump').append(opt);
-  });
+  let pageItems=[],activePage=null,dragPage=null;
+  function refreshPages(area=activePage){
+    pageItems=command('sections')||[];
+    const index=Math.max(0,pageItems.findIndex(p=>p.area===area));
+    activePage=pageItems[index]?.area||null;
+    const selectBox=get('#jump');selectBox.replaceChildren();
+    pageItems.forEach((p,i)=>{
+      const opt=make('option',(i+1)+' · '+p.label+(p.hidden?' (oculta)':''));opt.value=String(i);selectBox.append(opt);
+    });
+    selectBox.value=String(index);
+    get('#prev-section').disabled=index===0;get('#next-section').disabled=index>=pageItems.length-1;
+    if(!get('#page-tools').hidden)drawPageTools();
+  }
   function jump(index){
     if(!pageItems.length)return;
-    const i=Math.max(0,Math.min(pageItems.length-1,index));
-    get('#jump').value=String(i);
-    get('#prev-section').disabled=i===0;get('#next-section').disabled=i===pageItems.length-1;
-    open(false);command('jump',pageItems[i].area);
+    const i=Math.max(0,Math.min(pageItems.length-1,index)),p=pageItems[i];
+    refreshPages(p.area);
+    if(!p.hidden){if(get('#page-tools').hidden)open(false);command('jump',p.area);}
+  }
+  function drawPageTools(){
+    const box=get('#page-tools'),p=pageItems.find(x=>x.area===activePage);
+    box.replaceChildren();
+    const action=(label,fn,disabled=false)=>{
+      const b=make('button',label);b.type='button';b.disabled=disabled;b.onclick=fn;box.append(b);return b;
+    };
+    action('＋ Nueva sección',()=>{
+      const area=command('pageCreate');
+      if(area){refreshPages(area);draw();}else get('[role=status]').textContent='Límite de 24 secciones nuevas.';
+    });
+    const listBox=make('div','');listBox.id='page-order-list';
+    for(const item of pageItems){
+      const row=make('div','');row.className='page-entry';row.toggleAttribute('data-current',item.area===activePage);
+      row.draggable=item.canMove;
+      const label=make('button',(item.canMove?'⠿ ':'')+item.label+(item.hidden?' · oculta':''));label.type='button';
+      label.onclick=()=>jump(pageItems.indexOf(item));row.append(label);
+      row.ondragstart=e=>{dragPage=item.area;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','section');};
+      row.ondragend=()=>{dragPage=null;listBox.querySelectorAll('[data-drop]').forEach(n=>n.removeAttribute('data-drop'));};
+      row.ondragover=e=>{if(dragPage&&dragPage!==item.area&&item.canMove){e.preventDefault();row.setAttribute('data-drop','');}};
+      row.ondragleave=()=>row.removeAttribute('data-drop');
+      row.ondrop=e=>{
+        e.preventDefault();row.removeAttribute('data-drop');
+        if(!dragPage||dragPage===item.area)return;
+        const area=dragPage,bounds=row.getBoundingClientRect();dragPage=null;
+        if(command('pageMove',{area,target:item.area,before:e.clientY<bounds.top+bounds.height/2}))refreshPages(area);
+        else get('[role=status]').textContent='Solo se pueden ordenar secciones del mismo contenedor.';
+      };
+      listBox.append(row);
+    }
+    box.append(listBox);
+    if(!p?.editable){box.append(make('small','La apertura y los contenedores especiales conservan su estructura original.'));return;}
+    function patch(value){
+      if(command('pagePatch',{area:p.area,patch:value})){refreshPages(p.area);draw();}
+    }
+    const field=(title,type,value,onChange)=>{
+      const label=make('label',title),input=make('input','');input.type=type;input.value=String(value);
+      input.onchange=()=>onChange(input);label.append(input);box.append(label);return input;
+    };
+    const title=field('Nombre de sección','text',p.label,input=>patch({pageTitle:input.value.trim().slice(0,90)}));title.maxLength=90;
+    const height=field('Altura mínima (px; 0 = original)','number',p.height,input=>{
+      if(input.value!==''&&input.checkValidity())patch({pageHeight:Number(input.value)===0?0:Math.max(180,Number(input.value))});
+    });height.min=0;height.max=1800;height.step=1;
+    field('Color de fondo','color',/^#[a-f0-9]{6}$/i.test(p.bg)?p.bg:'#fff9ef',input=>patch({pageBg:input.value}));
+    action('Restaurar altura y fondo',()=>patch({pageHeight:0,pageBg:'none'}));
+    action(p.hidden?'Mostrar sección':'Ocultar sección',()=>patch({hidden:!p.hidden}));
+    action('↑ Subir sección',()=>{if(command('pageMove',{area:p.area,direction:-1}))refreshPages(p.area);},!p.canMove);
+    action('↓ Bajar sección',()=>{if(command('pageMove',{area:p.area,direction:1}))refreshPages(p.area);},!p.canMove);
+    if(p.added){
+      action('Duplicar sección añadida',()=>{
+        const area=command('pageDuplicate',p.area);
+        if(area){refreshPages(area);draw();}
+      });
+      action('Eliminar sección añadida',()=>{
+        if(!window.confirm('¿Quitar esta sección? Puedes recuperar el cambio con Deshacer.'))return;
+        if(command('pagePatch',{area:p.area,patch:{removed:true}})){refreshPages();draw();}
+      });
+    }
+    box.append(make('small','El orden solo cambia entre secciones hermanas. Los cambios se conservan al guardar con Código.gs v5.8.'));
   }
   get('#jump').onchange=()=>jump(Number(get('#jump').value));
   get('#prev-section').onclick=()=>jump(Number(get('#jump').value)-1);
   get('#next-section').onclick=()=>jump(Number(get('#jump').value)+1);
-  get('#prev-section').disabled=true;get('#next-section').disabled=pageItems.length<2;
+  get('#manage-pages').onclick=()=>{const box=get('#page-tools');box.hidden=!box.hidden;refreshPages();};
+  refreshPages();
   function drawLibrary(){
     const library=get('#library');library.replaceChildren();
     const seen=new Set();
+    const query=get('#library-search').value.trim().toLocaleLowerCase('es');
+    if(get('#library-scope').value==='all'){
+      const matches=(command('catalogLibrary')||[]).filter(item=>[item.name,item.category,item.video?'video':'imagen'].join(' ').toLocaleLowerCase('es').includes(query));
+      get('#library-status').textContent=matches.length+' recursos publicados · sin archivos de clientes';
+      for(const item of matches){
+        const b=make('button','');b.type='button';
+        if(!item.video){const img=make('img','');img.alt='';img.loading='lazy';img.src=window.nsSiteUrl(item.path);b.append(img);}
+        else b.append(make('span','▷ Video'));
+        b.append(make('small',item.name),make('small',item.category));b.title='Añadir '+item.name;
+        b.onclick=()=>{open(false);command('reuseCatalog',item.path);};library.append(b);
+      }
+      return;
+    }
+    let count=0;
     for(const item of entries()){
       const el=item.el;
       if(!item.media||!el.matches('img,video'))continue;
       const src=item.getSource?.()||el.currentSrc||el.getAttribute('src');
-      if(!src||seen.has(src))continue;
-      seen.add(src);
+      if(!src||seen.has(src)||![name(item),src,group(el)].join(' ').toLocaleLowerCase('es').includes(query))continue;
+      seen.add(src);count++;
       const b=make('button','');
       if(el.matches('img')){
         const img=make('img','');img.src=src;img.alt='';img.loading='lazy';b.append(img);
@@ -3368,22 +3639,30 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
       const label=make('small',name(item));b.append(label);b.title='Añadir copia · '+name(item);
       b.onclick=()=>{open(false);command('reuse',el.dataset.visualKey);};library.append(b);
     }
-    if(!library.children.length)library.append(make('small','No hay imágenes o videos reutilizables en este diseño.'));
+    get('#library-status').textContent=count+' recursos del diseño';
+    if(!library.children.length)library.append(make('small','No hay imágenes o videos que coincidan.'));
   }
   get('#reuse').onclick=()=>{
     const library=get('#library');library.hidden=!library.hidden;
+    get('#library-tools').hidden=library.hidden;
     if(!library.hidden)drawLibrary();
   };
+  get('#library-search').oninput=drawLibrary;
+  get('#library-scope').onchange=drawLibrary;
   function open(value){
     host.toggleAttribute('data-list-open',value);
     redraw();
     panel.hidden=!value;bar.hidden=value||!selected;
     get('#toggle').textContent=value?'Cerrar capas':'▱ Capas';
     get('#toggle').setAttribute('aria-expanded',String(value));
-    if(value){draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
+    if(value){refreshPages();draw();if(!get('#library').hidden)drawLibrary();}else if(selected)activate(selected);
   }
   function draw(){
-    const query=get('#search').value.trim().toLocaleLowerCase('es'), filter=get('#kind').value, section=get('#group').value;
+    const groupBox=get('#group'),previous=groupBox.value;
+    groupBox.replaceChildren(make('option','Todas las secciones'));groupBox.firstChild.value='';
+    for(const title of new Set(entries().map(item=>group(item.el))))groupBox.append(make('option',title));
+    groupBox.value=[...groupBox.options].some(o=>o.value===previous)?previous:'';
+    const query=get('#search').value.trim().toLocaleLowerCase('es'), filter=get('#kind').value, section=groupBox.value;
     const y=list.scrollTop;
     list.replaceChildren();
     const matches=entries().filter(item=>{
@@ -3510,6 +3789,14 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
           const input=make('textarea','');input.setAttribute('aria-label','Texto');input.value=item.words[0].textContent;
           input.oninput=()=>{item.words[0].textContent=input.value;commit({text:input.value});get('strong').textContent=name(item);};
           fields.append(input);
+          const variables=make('select','');variables.className='wide';variables.setAttribute('aria-label','Insertar variable');
+          const first=make('option','＋ Insertar variable del evento');first.value='';variables.append(first);
+          for(const key of command('variables')||[]){const opt=make('option','{{'+key+'}}');opt.value='{{'+key+'}}';variables.append(opt);}
+          variables.onchange=()=>{
+            if(!variables.value)return;
+            const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+            input.setRangeText(variables.value,start,end,'end');input.dispatchEvent(new Event('input'));variables.value='';input.focus();
+          };fields.append(variables);
         }
         const font=make('select','');font.className='wide';font.setAttribute('aria-label','Tipo de letra');
         const current=style.fontFamily.split(',')[0].replace(/["']/g,'').trim();
