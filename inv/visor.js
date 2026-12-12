@@ -2255,6 +2255,10 @@
       ui.innerHTML=`<style>
         button{border:0;background:white;color:#48192a;cursor:pointer;font:600 14px system-ui;pointer-events:auto}
         .corner{position:absolute;padding:0;width:23px;height:23px;border-radius:50%;border:1px solid #8a294a;box-shadow:0 1px 4px #0003;transform:translate(-50%,-50%);touch-action:none}
+        @media(pointer:coarse){
+          .corner{width:34px;height:34px}
+          .rotate{width:38px;height:38px}
+        }
         .corner:hover{background:#631732;color:white}
         [hidden]{display:none!important}
         .rotate{position:absolute;width:29px;height:29px;border:1px solid #8a294a;border-radius:50%;box-shadow:0 1px 5px #0003;transform:translate(-50%,-50%);touch-action:none;cursor:grab;font-size:20px;padding:0}
@@ -2593,7 +2597,79 @@
         if(visualSelected)pickVisualNode(visualSelected.el,false,true);
         return true;
       }
+      const appearanceKeys=['opacity','color','bgColor','font','px','bold','italic','align','letterSpacing','lineHeight','radius','shadow','brightness','contrast','saturate','sepia','motion','motionDuration','motionDelay','motionRepeat'];
+      let copiedAppearance=null;
+      const reusableKey='nys-studio-section-library-v1';
+      const quickBlock=(title,lines)=>({
+        title,page:{pageTitle:title,pageHeight:330, pageBg:'#faf5ee'},
+        layers:[title,...lines].map((text,index)=>({freeType:'text',text,widthPct:84,leftPct:50,topPct:23+index*21,
+          font:'Cormorant Garamond',px:index===0?34:21,color:'#5b1e36',align:'center',layerOrder:30,motion:'fade'}))
+      });
+      const builtInBlocks=[
+        quickBlock('Programa',['{{fecha}}','{{hora}} · Inicio del evento','Edita aquí las actividades']),
+        quickBlock('Transporte',['Punto de encuentro','{{direccion}}','Añade el horario y las indicaciones']),
+        quickBlock('Confirma tu asistencia',['{{nombres}}','Comunícate con los anfitriones','Edita aquí el plazo de confirmación'])
+      ];
+      function savedBlocks(){
+        try{
+          const items=JSON.parse(localStorage.getItem(reusableKey)||'[]');
+          return Array.isArray(items)?items.filter(item=>item&&item.page&&Array.isArray(item.layers)&&typeof item.title==='string'): [];
+        }catch(_){return [];}
+      }
+      function saveReusableSection(area){
+        const page=pageMeta.get(area);
+        if(!page?.added)return false;
+        const layers=Object.entries({...base,...custom,...visualEdits})
+          .filter(([key,patch])=>key.startsWith('studioFree.')&&patch.anchor===area.dataset.studioAnchor&&!patch.removed)
+          .map(([,patch])=>({...patch}));
+        if(!layers.length)return false;
+        const items=savedBlocks();
+        const title=String(page.patch.pageTitle||page.label).slice(0,70);
+        const entry={id:uid(),title,page:{pageTitle:title,pageHeight:page.patch.pageHeight,pageBg:page.patch.pageBg},layers};
+        try{
+          localStorage.setItem(reusableKey,JSON.stringify([entry,...items].slice(0,20)));
+          return true;
+        }catch(_){return false;}
+      }
+      function colorHex(color){
+        const parts=color.match(/\d+/g)||[];
+        return Number(parts[3])===0?'none':'#'+parts.slice(0,3).map(n=>Math.min(255,Number(n)).toString(16).padStart(2,'0')).join('');
+      }
+      function copyAppearance(){
+        if(selection.size!==1||!visualSelected)return;
+        const el=visualSelected.el, style=getComputedStyle(el), current=visualEdits[keyOf(el)]||{};
+        const computed={opacity:Math.round(Number(style.opacity)*100),color:colorHex(style.color),bgColor:colorHex(style.backgroundColor),
+          font:style.fontFamily.split(',')[0].replace(/["']/g,''),px:Math.round(parseFloat(style.fontSize)),bold:Number(style.fontWeight)>=600,
+          italic:style.fontStyle==='italic',align:style.textAlign,letterSpacing:parseFloat(style.letterSpacing)||0,
+          radius:Math.round(parseFloat(style.borderRadius)||0),motion:'none'};
+        copiedAppearance={media:visualSelected.media,patch:Object.fromEntries(appearanceKeys
+          .map(key=>[key,current[key]??computed[key]]).filter(([,value])=>value!==undefined))};
+        try{sessionStorage.setItem('nys-studio-appearance',JSON.stringify(copiedAppearance));}catch(_){}
+        announceStudio('Estilo copiado. Selecciona la capa de destino y pulsa Pegar estilo.');
+      }
+      function getAppearance(){
+        if(copiedAppearance)return copiedAppearance;
+        try{return JSON.parse(sessionStorage.getItem('nys-studio-appearance'));}catch(_){return null;}
+      }
+      function announceStudio(message){sendPanel('atelier-studio-notice',{message,revision:previewRevision});}
+      function pasteAppearance(){
+        const appearance=getAppearance();
+        if(!appearance?.patch){announceStudio('Copia el estilo de una capa primero.');return;}
+        const targets=[...selection].filter(el=>!locked(el)&&Boolean(visualNodes.get(keyOf(el))?.media)===Boolean(appearance.media));
+        if(!targets.length){announceStudio('Selecciona una capa del mismo tipo que esté desbloqueada.');return;}
+        const patch=Object.fromEntries(appearanceKeys.filter(key=>Object.hasOwn(appearance.patch,key)).map(key=>[key,appearance.patch[key]]));
+        batch(targets.map(el=>({key:keyOf(el),patch})));
+        if(visualSelected)pickVisualNode(visualSelected.el,false,true);
+        announceStudio(targets.length===1?'Estilo aplicado.':'Estilo aplicado a '+targets.length+' capas.');
+      }
       function studioCommands(action,arg){
+        if(action==='appearanceCopy')return copyAppearance();
+        if(action==='appearancePaste')return pasteAppearance();
+        if(action==='reusableList')return [...builtInBlocks,...savedBlocks()];
+        if(action==='reusableSave')return saveReusableSection(arg);
+        if(action==='reusableRemove'){
+          try{localStorage.setItem(reusableKey,JSON.stringify(savedBlocks().filter(item=>item.id!==arg)));return true;}catch(_){return false;}
+        }
         if(action==='marquee'){startMarquee();return;}
         if(action==='moveLayerDestinations')return movableLayerDestinations();
         if(action==='moveLayerTo')return moveFreeLayers(arg);
@@ -2609,14 +2685,17 @@
           return true;
         }
         if(action==='variables')return studioVariables;
-        if(action==='pageCreate'||action==='pageDuplicate'){
+        if(['pageCreate','pageDuplicate','pageFromBlock'].includes(action)){
           const source=action==='pageDuplicate'?pageMeta.get(arg):null;
+          const block=action==='pageFromBlock'?studioCommands('reusableList')[arg]:null;
+          if(action==='pageFromBlock'&&!block)return null;
           if(action==='pageDuplicate'&&!source?.added)return null;
           if([...pageMeta.values()].filter(p=>p.added&&!p.patch.removed).length>=24)return null;
           const key='studioSection.'+uid();
           const order=Math.max(-1,...[...pageMeta.values()].filter(p=>p.added).map(p=>p.patch.pageOrder??p.index))+1;
           const patch={...(source?.patch||{}),pageTitle:source?String(source.patch.pageTitle||source.label).slice(0,70)+' · copia':'Nueva sección',
             pageHeight:source?.patch.pageHeight||500,pageOrder:order,hidden:false,removed:false};
+          if(block)Object.assign(patch,block.page,{pageOrder:order,hidden:false,removed:false});
           const page=mountPage(key,patch);
           if(!page)return null;
           const changes=[{key,patch}],groupIds=new Map();
@@ -2624,6 +2703,17 @@
             for(const [old,p] of Object.entries({...base,...custom,...visualEdits})){
               if(!old.startsWith('studioFree.')||p.anchor!==source.area.dataset.studioAnchor||p.removed)continue;
               const copy={...p,anchor:page.area.dataset.studioAnchor};
+              if(copy.studioGroup){
+                if(!groupIds.has(copy.studioGroup))groupIds.set(copy.studioGroup,uid());
+                copy.studioGroup=groupIds.get(copy.studioGroup);
+              }
+              const copyKey='studioFree.'+uid();
+              if(mountFree(copyKey,copy))changes.push({key:copyKey,patch:copy});
+            }
+          }
+          if(block){
+            for(const layer of block.layers){
+              const copy={...layer,anchor:page.area.dataset.studioAnchor};
               if(copy.studioGroup){
                 if(!groupIds.has(copy.studioGroup))groupIds.set(copy.studioGroup,uid());
                 copy.studioGroup=groupIds.get(copy.studioGroup);
@@ -2829,6 +2919,8 @@
           option('Alinear al centro horizontal',()=>alignSelection('center-x'));
           option('Alinear al centro vertical',()=>alignSelection('center-y'));
         }
+        if(selection.size===1)option('Copiar estilo',copyAppearance);
+        if(getAppearance())option('Pegar estilo',pasteAppearance);
         if(selection.size>1)option(studioCommands('title'),groupAction);
         if(studioCommands('canCopy'))option('Duplicar',duplicate);
         if(studioCommands('canRemove'))option('Eliminar capa añadida',removeFree);
@@ -3026,6 +3118,7 @@
         if(v?.type==='atelier-inspector-action'){
           if(!visualSelected||v.key!==keyOf(visualSelected.el)||v.revision!==previewRevision)return;
           const action=v.action;
+          if(action==='appearanceCopy'||action==='appearancePaste')return studioCommands(action);
           if(action==='toggleVideo'){
             const el=visualSelected.el;
             if(selection.size===1&&!locked(el)&&el.matches('video')){
@@ -3815,6 +3908,8 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     <div id="library" hidden></div>
     <div id="pages"><button id="prev-section" aria-label="Sección anterior">‹</button><select id="jump" aria-label="Ir a sección"></select><button id="next-section" aria-label="Siguiente sección">›</button><button id="manage-pages" type="button" title="Gestionar secciones">Secciones</button></div>
     <div id="page-tools" hidden></div>
+    <button id="blocks-toggle" type="button" aria-expanded="false">Bloques reutilizables</button>
+    <div id="blocks-tools" hidden></div>
     <div style="display:flex;gap:5px;margin:0 0 7px"><button id="undo" title="Deshacer último cambio">↶ Deshacer</button><button id="redo" title="Rehacer">↷ Rehacer</button></div>
     <small style="margin:0 0 7px">Ctrl o ⌘ + clic selecciona varias capas. Arrastra ↻ para girar; Shift ajusta a 15°. Alt desactiva guías.</small>
     <nav><select id="group" aria-label="Sección"><option value="">Todas las secciones</option></select>
@@ -3843,6 +3938,42 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
   };
   get('#marquee-select').onclick=()=>{open(false);command('marquee');};
   let pageItems=[],activePage=null,dragPage=null;
+  function drawBlocks(){
+    const container=get('#blocks-tools');
+    container.replaceChildren();
+    for(const [index,block] of command('reusableList').entries()){
+      const row=make('div','');row.className='row';
+      const apply=make('button','Agregar '+block.title);
+      apply.onclick=()=>{
+        const area=command('pageFromBlock',index);
+        if(area){refreshPages(area);open(false);}
+        else get('#layer-status').textContent='No se pudo añadir el bloque. Revisa el límite de secciones.';
+      };
+      row.append(apply);
+      if(block.id){
+        const remove=make('button','Quitar');remove.setAttribute('aria-label','Quitar bloque '+block.title+' de mi biblioteca');
+        remove.onclick=()=>{if(command('reusableRemove',block.id))drawBlocks();};
+        row.append(remove);
+      }
+      container.append(row);
+    }
+    const active=pageItems.find(page=>page.area===activePage);
+    if(active?.added){
+      const save=make('button','Guardar sección como bloque');
+      save.onclick=()=>{
+        const saved=command('reusableSave',active.area);
+        if(saved)drawBlocks();
+        get('#layer-status').textContent=saved?'Sección guardada en este navegador.':'Añade capas a la sección y revisa el almacenamiento de tu navegador.';
+      };
+      container.append(save);
+    }
+  }
+  get('#blocks-toggle').onclick=()=>{
+    const box=get('#blocks-tools');
+    box.hidden=!box.hidden;
+    get('#blocks-toggle').setAttribute('aria-expanded',String(!box.hidden));
+    if(!box.hidden)drawBlocks();
+  };
   function refreshPages(area=activePage){
     pageItems=command('sections')||[];
     const index=Math.max(0,pageItems.findIndex(p=>p.area===area));
@@ -3854,6 +3985,7 @@ function atelierLayers(nodes,select,commit,showSection,edits,fonts,panelOrigin,c
     selectBox.value=String(index);
     get('#prev-section').disabled=index===0;get('#next-section').disabled=index>=pageItems.length-1;
     if(!get('#page-tools').hidden)drawPageTools();
+    if(!get('#blocks-tools').hidden)drawBlocks();
   }
   function jump(index){
     if(!pageItems.length)return;
