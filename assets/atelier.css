@@ -2445,6 +2445,34 @@ body.atelier-site {
 }
 .atelier-site .hero-quote-link:hover { color:#8a3757; }
 .atelier-site .hero-quote-link:focus-visible { outline:2px solid #975373; outline-offset:4px; }
+/* Arco iluminado detrás de la demostración de portada. */
+.atelier-site .hero .phone-stage {
+  --arch-inset: clamp(5px, 1.2vw, 16px);
+  padding: clamp(12px, 2.6vw, 42px) 0;
+  border-radius: 50% 50% 16px 16px / 38% 38% 16px 16px;
+  background:
+    radial-gradient(ellipse at 49% 17%, #e4d6acb3, #9fb19a50 31%, transparent 61%),
+    radial-gradient(ellipse at 50% 100%, #d7bd8355, transparent 53%),
+    repeating-linear-gradient(90deg, #f3e1b00b 0 1px, transparent 1px 16px),
+    linear-gradient(153deg, #446f66, #214845 54%, #102f31);
+  box-shadow: 0 20px 38px -19px #142f2f90, inset 0 0 0 1px #183e3a5c;
+}
+.atelier-site .hero .phone-stage::before {
+  z-index: -1;
+  inset: var(--arch-inset);
+  border: 1px solid #eedcaf7d;
+  border-radius: inherit;
+  background: none;
+}
+.atelier-site .hero .phone-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 13% calc(var(--arch-inset) + 4px);
+  height: 6%;
+  background: radial-gradient(ellipse, #071f22a0, transparent 72%);
+  pointer-events: none;
+}
 @media(min-width:900px){
   .atelier-site .hero {
     background:
@@ -2461,21 +2489,6 @@ body.atelier-site {
   .atelier-site .hero-lead { max-width:44ch; }
   .atelier-site .hero-actions { gap:12px; align-items:center; }
   .atelier-site .hero-quote-link { flex-basis:100%; }
-  .atelier-site .phone-stage {
-    padding:clamp(21px,3.1vw,45px) 13px;
-    border:1px solid #8b5360;
-    border-radius:18px 18px 88px 18px;
-    background:
-      radial-gradient(ellipse at 22% 21%, #9c637078, transparent 53%),
-      radial-gradient(ellipse at 82% 84%, #b7856761, transparent 55%),
-      linear-gradient(141deg,#432030 5%,#69374c 58%,#2b1724);
-    box-shadow:0 22px 42px #521f3622,inset 0 0 35px #3e142b40;
-  }
-  .atelier-site .phone-stage::before {
-    z-index:0;inset:14px;
-    border:1px solid #ebd2aa61;border-radius:10px 10px 76px 10px;
-    background:none;
-  }
   .atelier-site .phone-frame { width:min(62%,247px); }
 }
 @media(max-width:899px){
