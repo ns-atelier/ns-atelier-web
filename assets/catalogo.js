@@ -257,7 +257,7 @@
       const actions=card.querySelector('.design-actions');
       if(actions){
         const tryBtn=document.createElement('a');tryBtn.className='btn btn-outline';
-        tryBtn.href=demoHref+'&personalizar=1';tryBtn.textContent='Probar mis datos';
+        tryBtn.href=demoHref+'&personalizar=1';tryBtn.textContent='Personalizar';
         tryBtn.setAttribute('aria-label','Probar '+item.nombre+' con mis datos');
         actions.append(tryBtn);
       }
@@ -292,7 +292,10 @@
     }
 
     const quote = card.querySelector('[data-quote-design]');
-    if (quote) quote.href = 'index.html?modelo=' + encodeURIComponent(item.id) + '#cotizador';
+    if (quote) {
+      quote.href = 'index.html?modelo=' + encodeURIComponent(item.id) + '#cotizador';
+      quote.setAttribute('aria-label', 'Cotizar el diseño ' + item.nombre);
+    }
     return card;
   }
 
@@ -323,7 +326,7 @@
   let lastFilteredKey = '';
   let suppressCardClickUntil = 0;
 
-  let viewMode = '3d';
+  let viewMode = 'grid';
   try {
     const savedView = sessionStorage.getItem(VIEW_KEY);
     if (savedView === 'grid' || savedView === '3d') viewMode = savedView;
