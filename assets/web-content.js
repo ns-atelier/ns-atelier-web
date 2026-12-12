@@ -128,8 +128,8 @@
   let canvasEnabled=false, selected, outline, gesture;
   const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
   const parseLayout = value => {
-    const parts = /^(-?\d{1,2}) (-?\d{1,2}) (\d{2,3}) (none|fade|rise|pulse)$/.exec(value || '');
-    return parts ? [clamp(+parts[1],-45,45),clamp(+parts[2],-45,45),clamp(+parts[3],60,140),parts[4]] : [0,0,100,'none'];
+    const parts = /^(-?\d{1,2}) (-?\d{1,2}) (\d{2,3}) (none|fade|rise|pulse|slide|zoom|sway)(?: (\d{3,4}) (\d{1,4}))?$/.exec(value || '');
+    return parts ? [clamp(+parts[1],-45,45),clamp(+parts[2],-45,45),clamp(+parts[3],60,140),parts[4],clamp(Number(parts[5])||650,200,3000),clamp(Number(parts[6])||0,0,2000)] : [0,0,100,'none',650,0];
   };
   function geometry(item) {
     const {node,value:[x,y,size]}=item;
@@ -139,12 +139,18 @@
     node.style.translate=x||y ? (small?x/2:x)+'% '+y+'%' : translate;
     node.style.scale=size===100 ? scale : (small?Math.min(112,size):size)/100;
   }
-  function animate(node,effect){
+  const activeAnimations=new WeakMap();
+  function animate(node,effect,duration,delay){
     if(effect==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const frames=effect==='pulse'?[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}]:
       effect==='rise'?[{transform:'translateY(14px)'},{transform:'translateY(0)'}]:
+      effect==='slide'?[{transform:'translateX(-20px)'},{transform:'translateX(0)'}]:
+      effect==='zoom'?[{transform:'scale(.92)'},{transform:'scale(1)'}]:
+      effect==='sway'?[{transform:'rotate(0deg)'},{transform:'rotate(-2deg)'},{transform:'rotate(2deg)'},{transform:'rotate(0deg)'}]:
       [{opacity:.15},{opacity:Number(getComputedStyle(node).opacity)||1}];
-    node.animate?.(frames,{duration:650,easing:'ease-out',composite:effect==='fade'?'replace':'add'});
+    activeAnimations.get(node)?.cancel();
+    const animation=node.animate?.(frames,{duration,delay,easing:'ease-out',composite:effect==='fade'?'replace':'add'});
+    if(animation)activeAnimations.set(node,animation);
   }
   const observed=new WeakSet();
   let observer;
@@ -158,17 +164,18 @@
     if(selected?.node===node&&!gesture){selected=item;drawOutline();}
     if(item.value[3]==='none')return;
     if(preview){
-      if(previous&&previous.value[3]!==item.value[3])animate(node,item.value[3]);
+      if(previous&&previous.value.slice(3).join(' ')!==item.value.slice(3).join(' '))animate(node,...item.value.slice(3));
       return;
     }
     if(observed.has(node))return;
     observed.add(node);
-    if(!('IntersectionObserver' in window)){animate(node,item.value[3]);return;}
+    if(!('IntersectionObserver' in window)){animate(node,...item.value.slice(3));return;}
     observer??=new IntersectionObserver(entries=>{
       for(const entry of entries){
         if(!entry.isIntersecting)continue;
         observer.unobserve(entry.target);
-        animate(entry.target,layouts.get(entry.target)?.value[3]||'none');
+        const item=layouts.get(entry.target);
+        if(item)animate(entry.target,...item.value.slice(3));
       }
     },{threshold:.15});
     observer.observe(node);
@@ -296,13 +303,18 @@
   // La vista previa solo acepta mensajes del panel autorizado (Apps Script o mismo origen).
   let panelOrigin;
   window.addEventListener('message', async event => {
-    if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus', 'atelier-web-canvas'].includes(event.data?.type)) return;
+    if (event.source !== window.parent || !['atelier-web-preview', 'atelier-web-focus', 'atelier-web-canvas', 'atelier-web-play'].includes(event.data?.type)) return;
     if (!isAllowedPanelOrigin(event.origin)) return;
     if (panelOrigin !== undefined && panelOrigin !== event.origin) return;
     panelOrigin = event.origin;
     const targetOrigin = panelOrigin === 'null' ? '*' : panelOrigin;
     try {
       await initialized;
+      if(event.data.type==='atelier-web-play'){
+        const item=[...layouts.values()].find(entry=>entry.field.id===event.data.key);
+        if(item)animate(item.node,...item.value.slice(3));
+        return;
+      }
       if(event.data.type==='atelier-web-canvas'){canvasEnabled=event.data.enabled===true;if(!canvasEnabled)clearSelection();return;}
       if (event.data.type === 'atelier-web-preview' && event.data.values && typeof event.data.values === 'object' && !Array.isArray(event.data.values)) {
         apply(event.data.values);
@@ -335,7 +347,17 @@
         if(!item)continue;
         event.preventDefault();event.stopPropagation();pick(item);return;
       }
+      const card=event.target.closest('.design-card[data-model-id]');
+      if(card){
+        const field=fields.find(f=>f.mode==='coverVisual'&&f.id.split('.')[2]===card.dataset.modelId);
+        if(field){
+          event.preventDefault();event.stopPropagation();clearSelection();
+          notify('atelier-web-cover',{key:field.id});
+          return;
+        }
+      }
       clearSelection();
+      notify('atelier-web-unavailable',{});
     }
     // Mantener la vista previa en la misma página y evitar abrir contactos reales.
     if (event.target.closest('a')) event.preventDefault();

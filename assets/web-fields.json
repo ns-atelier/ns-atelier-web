@@ -126,7 +126,7 @@
     "label": "Título principal",
     "kind": "text",
     "mode": "lead",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > h1",
+    "selector": "#inicio h1",
     "default": "Invitaciones digitales y videohistorias 3D"
   },
   {
@@ -136,7 +136,7 @@
     "label": "Primera frase animada",
     "kind": "text",
     "mode": "typing",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > h1 > span > span",
+    "selector": "#inicio h1 .typed-original",
     "default": "para recuerdos eternos."
   },
   {
@@ -146,7 +146,7 @@
     "label": "Descripción",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > p",
+    "selector": "#inicio .hero-lead",
     "default": "Abre un sobre animado y descubre una invitación con música, mapa y confirmación de asistencia. Personalizamos cada diseño con tu historia."
   },
   {
@@ -156,7 +156,7 @@
     "label": "Botón Explorar invitaciones",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > div > a:nth-of-type(1)",
+    "selector": "#inicio .hero-actions a:first-child",
     "default": "Explorar invitaciones"
   },
   {
@@ -176,7 +176,7 @@
     "label": "Botón Ver videohistorias",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > div > a:nth-of-type(2)",
+    "selector": "#inicio .hero-actions a:nth-child(2)",
     "default": "Ver videohistoria 3D"
   },
   {
@@ -1684,7 +1684,7 @@
     "label": "Diseño · Título principal",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > h1",
+    "selector": "#inicio h1",
     "default": "0 0 100 none",
     "source": "inicio.titulo"
   },
@@ -1695,7 +1695,7 @@
     "label": "Diseño · Primera frase animada",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > h1 > span > span",
+    "selector": "#inicio h1 .typed-original",
     "default": "0 0 100 none",
     "source": "inicio.tituloDestacado"
   },
@@ -1706,7 +1706,7 @@
     "label": "Diseño · Descripción",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > p",
+    "selector": "#inicio .hero-lead",
     "default": "0 0 100 none",
     "source": "inicio.introduccion"
   },
@@ -1717,7 +1717,7 @@
     "label": "Diseño · Botón Explorar invitaciones",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > div > a:nth-of-type(1)",
+    "selector": "#inicio .hero-actions a:first-child",
     "default": "0 0 100 none",
     "source": "inicio.explorar"
   },
@@ -1728,7 +1728,7 @@
     "label": "Diseño · Botón Ver videohistorias",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > div:nth-of-type(2) > main > section:nth-of-type(1) > div > div:nth-of-type(1) > div > a:nth-of-type(2)",
+    "selector": "#inicio .hero-actions a:nth-child(2)",
     "default": "0 0 100 none",
     "source": "inicio.historiasBoton"
   },
@@ -1783,7 +1783,7 @@
     "label": "Diseño · Video del celular (MP4 o WebM vertical 9:20)",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#heroPreviewVideo",
+    "selector": "#inicio .phone-frame",
     "default": "0 0 100 none",
     "source": "inicio.videoCelularPortada"
   },
@@ -2699,5 +2699,47 @@
     "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > p",
     "default": "0 0 100 none",
     "source": "inicio.pieTexto"
+  },
+  {
+    "id": "inicio.cotizadorEncabezado",
+    "selector": "#cotizador h3",
+    "label": "Cuéntanos sobre tu invitación",
+    "default": "Cuéntanos sobre tu invitación",
+    "group": "Cotizador de invitaciones",
+    "page": "inicio",
+    "mode": "text",
+    "kind": "text"
+  },
+  {
+    "id": "inicio.cotizadorEncabezado.visual",
+    "selector": "#cotizador h3",
+    "label": "Cuéntanos sobre tu invitación",
+    "default": "0 0 100 none",
+    "group": "Cotizador de invitaciones",
+    "page": "inicio",
+    "mode": "siteLayout",
+    "kind": "text",
+    "source": "inicio.cotizadorEncabezado"
+  },
+  {
+    "id": "inicio.cotizadorVideoEncabezado",
+    "selector": "#video3d .quote-card h3",
+    "label": "Solicita tu videohistoria personalizada",
+    "default": "Solicita tu videohistoria personalizada",
+    "group": "Videohistorias 3D",
+    "page": "inicio",
+    "mode": "text",
+    "kind": "text"
+  },
+  {
+    "id": "inicio.cotizadorVideoEncabezado.visual",
+    "selector": "#video3d .quote-card h3",
+    "label": "Solicita tu videohistoria personalizada",
+    "default": "0 0 100 none",
+    "group": "Videohistorias 3D",
+    "page": "inicio",
+    "mode": "siteLayout",
+    "kind": "text",
+    "source": "inicio.cotizadorVideoEncabezado"
   }
 ]
