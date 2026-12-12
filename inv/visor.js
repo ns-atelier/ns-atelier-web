@@ -123,11 +123,11 @@
     }
 
     async function updateDemoAddress(payload) {
-      if (!payload.demoSourceId) return;
-      const current = new URLSearchParams(location.search);
-      if (current.has('preview')) return;
+      if (!payload.demoSourceId || new URLSearchParams(location.search).has('preview')) return;
       const route = payload.rutaDemo || (await publishedDemoRoutes()).get(payload.demoSourceId)?.rutaDemo;
       if (!DEMO_REGISTRY.validDemoRoute(route)) return;
+      const current = new URLSearchParams(location.search);
+      if (current.has('preview')) return;
       current.set('demo',route);
       current.delete('modelo');
       const search = '?' + current.toString();
@@ -3408,6 +3408,138 @@
         });
       }
     }
+    // A public demo may be tried with local data only. Nothing is submitted to
+    // Apps Script, written to a template, or included in the invitation URL.
+    function demoTrialName(value){
+      const text=String(value??'').normalize('NFC').trim().replace(/\s+/g,' ');
+      return text.length<=60&&/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u.test(text)?text:'';
+    }
+    function demoTrialDate(value){
+      const date=String(value||'');
+      if(!/^(19\d{2}|20\d{2}|2100)-\d{2}-\d{2}$/.test(date))return '';
+      const d=new Date(date+'T00:00:00Z');
+      return Number.isFinite(+d)&&d.toISOString().slice(0,10)===date?date:'';
+    }
+    function demoTrialPhoto(value){
+      return typeof value==='string'&&value.length<650000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:'';
+    }
+    function trialKey(payload){
+      return 'nys-demo-local-v1:'+String(payload.demoSourceId||payload.demoId||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100);
+    }
+    function readTrial(key){
+      try{
+        const input=JSON.parse(sessionStorage.getItem(key)||'null');
+        if(!input||typeof input!=='object')return null;
+        const name1=demoTrialName(input.name1),date=demoTrialDate(input.date);
+        if(!name1||!date)return null;
+        return {name1,name2:demoTrialName(input.name2),date,photo:demoTrialPhoto(input.photo)};
+      }catch{return null;}
+    }
+    function applyDemoTrial(payload,trial){
+      if(!trial)return payload;
+      const original=payload.datos||{},d={...original};
+      d.nombre1=trial.name1;d.nombre2=trial.name2;
+      const suffix=/T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/.exec(String(original.fecha||''))?.[0]||'T16:00:00-05:00';
+      d.fecha=trial.date+suffix;
+      const [year,month,day]=trial.date.split('-');
+      const short=/^\d{1,2}([./-])\d{1,2}\1(\d{2}|\d{4})$/.exec(String(original.fechaCorta||''));
+      d.fechaCorta=short?[day,month,short[2].length===2?year.slice(-2):year].join(short[1]):
+        new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(trial.date+'T00:00:00Z'));
+      for(const joiner of [' & ',' y ',' + ']){
+        if(original.nombre2&&original.despedida===original.nombre1+joiner+original.nombre2)d.despedida=[d.nombre1,d.nombre2].filter(Boolean).join(joiner);
+      }
+      return {...payload,datos:d};
+    }
+    async function prepareLocalPhoto(file){
+      if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Selecciona JPG, PNG o WebP de hasta 12 MB.');
+      const url=URL.createObjectURL(file);
+      try{
+        const image=await new Promise((resolve,reject)=>{
+          const img=new Image();
+          img.onload=()=>resolve(img);img.onerror=()=>reject(Error('No se pudo leer la fotografía.'));
+          img.src=url;
+        });
+        if(!image.naturalWidth||!image.naturalHeight)throw Error('Fotografía inválida.');
+        const canvas=document.createElement('canvas');
+        let scale=Math.min(1,1200/Math.max(image.naturalWidth,image.naturalHeight));
+        for(let attempt=0;attempt<5;attempt++){
+          canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+          canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+          const ctx=canvas.getContext('2d');
+          if(!ctx)throw Error('El navegador no puede preparar la fotografía.');
+          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          const result=canvas.toDataURL('image/jpeg',.78-attempt*.08);
+          if(demoTrialPhoto(result))return result;
+          scale*=.8;
+        }
+        throw Error('La fotografía es demasiado grande para la vista temporal.');
+      }finally{URL.revokeObjectURL(url);}
+    }
+    function mountTrialPhoto(trial){
+      const photo=demoTrialPhoto(trial?.photo);
+      if(!photo)return;
+      const root=$('root');
+      const existing=[...root.querySelectorAll('img[data-odette-gallery-photo],img[data-rv-gallery-photo]')].find(el=>!el.hidden&&!el.closest('[hidden]')&&el.style.display!=='none');
+      if(existing){
+        existing.removeAttribute('srcset');existing.removeAttribute('data-fallback');existing.src=photo;
+        existing.alt='Tu fotografía de prueba';return;
+      }
+      // Do not replace arbitrary foto1/foto2 slots: some are dress-code
+      // artwork or other illustrations. Use a dedicated local photo instead.
+      const section=document.createElement('section');section.className='ns-demo-trial-photo';
+      section.style.cssText='margin:0 auto;padding:30px 24px 56px;width:100%;max-width:540px;text-align:center;background:var(--bg);color:var(--ink);';
+      const heading=document.createElement('h2');heading.textContent='Nuestros recuerdos';
+      heading.style.cssText='font:600 25px var(--font-display,Georgia,serif);margin:0 0 16px;';
+      const img=document.createElement('img');img.src=photo;img.alt='Tu fotografía de prueba';img.draggable=false;
+      img.style.cssText='width:min(100%,320px);max-height:420px;object-fit:contain;margin:auto;border-radius:16px;';
+      const hint=document.createElement('p');hint.textContent='Fotografía temporal de la demostración';
+      hint.style.cssText='font:12px system-ui,sans-serif;margin-top:12px;opacity:.8;';
+      section.append(heading,img,hint);
+      const modelRoot=root.querySelector('.odette-root,.nacar-root,.eleganza-root,.rv-root,.sg-root')||root;
+      modelRoot.append(section);
+    }
+    function mountDemoTrial(payload,key,trial){
+      if(editingView||payload.tipo!=='plantilla'||!payload.demoId)return;
+      const button=document.createElement('button');
+      button.className='ns-trial-launch';button.type='button';button.textContent=trial?'Editar mi prueba':'Probar mis datos';
+      const dialog=document.createElement('dialog');dialog.className='ns-trial-dialog';dialog.setAttribute('aria-labelledby','ns-trial-title');
+      dialog.innerHTML='<form class="ns-trial-form"><header><div><small>NY S ATELIER · DEMOSTRACIÓN</small><h2 id="ns-trial-title">Imagínala con tus datos</h2></div><button type="button" data-close aria-label="Cerrar">×</button></header><p>Prueba nombres, fecha y una fotografía. No se modifica el diseño original ni se publica una invitación.</p><label>Nombre principal<input name="name1" maxlength="60" required autocomplete="off"></label><label>Segundo nombre (opcional)<input name="name2" maxlength="60" autocomplete="off"></label><label>Fecha del evento<input name="date" type="date" min="1900-01-01" max="2100-12-31" required></label><label>Fotografía de prueba (opcional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="ns-trial-remove" hidden><input name="removePhoto" type="checkbox"> Quitar la fotografía anterior</label><small>Tu prueba se guarda únicamente en esta pestaña. Los archivos no se suben a nuestro servidor.</small><p role="status" class="ns-trial-status" aria-live="polite"></p><button class="ns-trial-primary" type="submit">Ver mi demostración</button><button class="ns-trial-reset" type="button" data-reset>Restaurar demo original</button></form>';
+      const form=dialog.querySelector('form'),status=dialog.querySelector('[role=status]'),d=payload.datos||{};
+      const field=name=>form.elements.namedItem(name);
+      field('name1').value=trial?.name1||String(d.nombre1||'').slice(0,60);
+      field('name2').value=trial?.name2??String(d.nombre2||'').slice(0,60);
+      field('date').value=trial?.date||demoTrialDate(String(d.fecha||'').slice(0,10));
+      dialog.querySelector('.ns-trial-remove').hidden=!trial?.photo;
+      dialog.querySelector('[data-reset]').hidden=!trial;
+      function clearOpenFlag(){
+        const params=new URLSearchParams(location.search);params.delete('personalizar');
+        history.replaceState(history.state,'',location.pathname+(params.size?'?'+params.toString():'')+location.hash);
+      }
+      function close(){dialog.close();}
+      button.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+      dialog.querySelector('[data-close]').onclick=close;
+      dialog.querySelector('[data-reset]').onclick=()=>{
+        try{sessionStorage.removeItem(key);clearOpenFlag();location.reload();}
+        catch{status.textContent='No se pudo borrar la prueba local.';}
+      };
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const submit=form.querySelector('[type=submit]'),name1=demoTrialName(field('name1').value),raw2=field('name2').value.trim(),name2=demoTrialName(raw2),date=demoTrialDate(field('date').value);
+        if(!name1||(raw2&&!name2)||!date){status.textContent='Revisa los nombres y la fecha. Usa letras, espacios, puntos, guiones o apóstrofes.';return;}
+        submit.disabled=true;status.textContent='Preparando tu vista de prueba…';
+        try{
+          let photo=field('removePhoto').checked?'':trial?.photo||'';
+          if(field('photo').files[0])photo=await prepareLocalPhoto(field('photo').files[0]);
+          sessionStorage.setItem(key,JSON.stringify({name1,name2,date,photo}));
+          clearOpenFlag();location.reload();
+        }catch(error){status.textContent=error.name==='QuotaExceededError'?'No hay espacio para esta fotografía en la pestaña. Prueba otra más pequeña.':error.message||'No se pudo preparar la prueba.';submit.disabled=false;}
+      });
+      dialog.addEventListener('close',clearOpenFlag);
+      document.body.append(button,dialog);
+      if(new URLSearchParams(location.search).get('personalizar')==='1'){
+        clearOpenFlag();dialog.showModal();
+      }
+    }
     (async () => {
       if(editingView){
         window.addEventListener('message',async function init(e){
@@ -3441,7 +3573,11 @@
           data.demoId ||= q.id;
           void updateDemoAddress(data);
         }
-        await renderAll(data);
+        const demoTrialEnabled=q?.tipo==='plantilla'&&!q.preview&&data.tipo==='plantilla'&&Boolean(data.demoId);
+        const key=demoTrialEnabled?trialKey(data):'';
+        const trial=demoTrialEnabled?readTrial(key):null;
+        await renderAll(trial?applyDemoTrial(data,trial):data);
+        if(demoTrialEnabled){mountTrialPhoto(trial);mountDemoTrial(data,key,trial);}
         if (q?.tipo === 'evento') mountAttendance(data.confirmacion);
       } catch (err) {
         showError(err.message, q?.tipo === 'evento');
