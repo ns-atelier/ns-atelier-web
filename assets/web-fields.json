@@ -3105,7 +3105,7 @@
     "label": "Enlace del mapa",
     "kind": "link",
     "mode": "href",
-    "selector": "#celebracion a[href*='maps.app.goo.gl']",
+    "selector": "#celebracion a.btn.wide",
     "default": "https://maps.app.goo.gl/HayiPhhKji4VRAU29"
   },
   {
@@ -3167,7 +3167,7 @@
     "label": "Foto grupal 1",
     "kind": "image",
     "mode": "src",
-    "selector": ".slide-photo[src*='grupo-6a.jpg']",
+    "selector": ".slide-photo:nth-of-type(1)",
     "default": "demos/graduacion-primaria-original/assets/grupo-6a.jpg"
   },
   {
@@ -3187,7 +3187,7 @@
     "label": "Foto grupal 2",
     "kind": "image",
     "mode": "src",
-    "selector": ".slide-photo[src*='grupo-6b.jpg']",
+    "selector": ".slide-photo:nth-of-type(2)",
     "default": "demos/graduacion-primaria-original/assets/grupo-6b.jpg"
   }
 ]
