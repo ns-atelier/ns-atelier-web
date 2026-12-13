@@ -222,6 +222,16 @@
       }
     }
 
+    const celeste = rutaDemo === 'horizonte-celeste-graduacion';
+    if (celeste) {
+      item = {
+        ...item,
+        nombre: 'Promo Cielo Escolar',
+        descripcion: 'Graduación de primaria con birrete animado, música, fotos y programa de la promoción.',
+        portadaPersonalizada: true,
+        portadaWeb: 'https://nysatelier.pages.dev/demos/graduacion-primaria-celeste/catalogo.webp'
+      };
+    }
     const card = layout.cloneNode(true);
     card.classList.remove('reveal');
     card.dataset.modelId = item.id;
@@ -251,13 +261,13 @@
         image.remove();
       }
 
-      const demoHref = rutaDemo==='graduacion-primaria-azul-y-oro'
-        ? 'demos/graduacion-primaria-original/index.html'
-        : 'inv/?demo=' + encodeURIComponent(rutaDemo);
+      const original = celeste ? 'demos/graduacion-primaria-celeste/'
+        : rutaDemo === 'graduacion-primaria-azul-y-oro' ? 'demos/graduacion-primaria-original/index.html' : '';
+      const demoHref = original || 'inv/?demo=' + encodeURIComponent(rutaDemo);
       const primaryBtn = card.querySelector('.btn-primary');
       if (primaryBtn) primaryBtn.href = demoHref;
       const actions=card.querySelector('.design-actions');
-      if(actions && rutaDemo!=='graduacion-primaria-azul-y-oro'){
+      if(actions && !original){
         const tryBtn=document.createElement('a');tryBtn.className='btn btn-outline';
         tryBtn.href=demoHref+'&personalizar=1';tryBtn.textContent='Personalizar';
         tryBtn.setAttribute('aria-label','Probar '+item.nombre+' con mis datos');
