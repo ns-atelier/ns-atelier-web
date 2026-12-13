@@ -3,7 +3,11 @@
   'use strict';
   const scriptSrc = document.currentScript?.src || new URL('assets/web-content.js', location.href).href;
   const assets = new URL('./', scriptSrc);
-  const page = /\/catalogo(?:\.html)?\/?$/i.test(location.pathname) ? 'catalogo' : 'inicio';
+  const path = location.pathname;
+  const importedGraduation = /\/demos\/graduacion-primaria-original(?:\/|$)/i.test(path);
+  const page = importedGraduation
+    ? (/\/invitacion(?:\.html)?\/?$/i.test(path) ? 'graduacion-interior' : 'graduacion-portada')
+    : (/\/catalogo(?:\.html)?\/?$/i.test(path) ? 'catalogo' : 'inicio');
   const preview = window.parent !== window && new URLSearchParams(location.search).get('atelierweb') === '1';
   const original = new Map(), applied = new Map();
   let fields = [], published = {}, lastHighlight;

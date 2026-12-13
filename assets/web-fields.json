@@ -2782,5 +2782,412 @@
     "default": "cover",
     "mode": "backgroundSize",
     "kind": "text"
+  },
+  {
+    "id": "graduacion-portada.titulo",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Título de portada",
+    "kind": "text",
+    "mode": "text",
+    "selector": "h1.cover-title",
+    "default": "Graduación"
+  },
+  {
+    "id": "graduacion-portada.titulo.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Título de portada",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "h1.cover-title",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.titulo"
+  },
+  {
+    "id": "graduacion-portada.anio",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Año visible",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-content .year",
+    "default": "2026"
+  },
+  {
+    "id": "graduacion-portada.anio.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Año visible",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content .year",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.anio"
+  },
+  {
+    "id": "graduacion-portada.colegio",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Nombre del colegio",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-content p.eyebrow:first-of-type",
+    "default": "I.E. PNP TÚPAC AMARU"
+  },
+  {
+    "id": "graduacion-portada.colegio.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Nombre del colegio",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content p.eyebrow:first-of-type",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.colegio"
+  },
+  {
+    "id": "graduacion-portada.grado",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Grado y promoción",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-content p.eyebrow:nth-of-type(2)",
+    "default": "6.º de primaria · Promoción"
+  },
+  {
+    "id": "graduacion-portada.grado.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Grado y promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content p.eyebrow:nth-of-type(2)",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.grado"
+  },
+  {
+    "id": "graduacion-portada.promocion",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Nombre de la promoción",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-content .promo",
+    "default": "“S2 PNP PATRICK HIROSHI OSPINA ORIHUELA”"
+  },
+  {
+    "id": "graduacion-portada.promocion.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Nombre de la promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content .promo",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.promocion"
+  },
+  {
+    "id": "graduacion-portada.frase",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Frase principal (segunda línea)",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-content h2 .gold",
+    "default": "Mil sueños comienzan."
+  },
+  {
+    "id": "graduacion-portada.frase.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Frase principal (segunda línea)",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content h2 .gold",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.frase"
+  },
+  {
+    "id": "graduacion-portada.cita",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Cita de portada",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".cover-quote",
+    "default": "“Cada final es un nuevo comienzo, y cada sueño merece unas alas para volar.”"
+  },
+  {
+    "id": "graduacion-portada.cita.visual",
+    "page": "graduacion-portada",
+    "group": "Portada",
+    "label": "Diseño · Cita de portada",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-quote",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.cita"
+  },
+  {
+    "id": "graduacion-interior.titulo",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Título del interior",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".details-hero h1",
+    "default": "Graduación"
+  },
+  {
+    "id": "graduacion-interior.titulo.visual",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Diseño · Título del interior",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".details-hero h1",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.titulo"
+  },
+  {
+    "id": "graduacion-interior.anio",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Año visible",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".details-hero h2",
+    "default": "2026"
+  },
+  {
+    "id": "graduacion-interior.anio.visual",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Diseño · Año visible",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".details-hero h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.anio"
+  },
+  {
+    "id": "graduacion-interior.promocion",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Nombre de la promoción",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".details-hero .promo",
+    "default": "“S2 PNP PATRICK HIROSHI OSPINA ORIHUELA”"
+  },
+  {
+    "id": "graduacion-interior.promocion.visual",
+    "page": "graduacion-interior",
+    "group": "Bienvenida",
+    "label": "Diseño · Nombre de la promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".details-hero .promo",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.promocion"
+  },
+  {
+    "id": "graduacion-interior.celebracion",
+    "page": "graduacion-interior",
+    "group": "Celebración",
+    "label": "Título de la celebración",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#celebracion h2",
+    "default": "La gran celebración"
+  },
+  {
+    "id": "graduacion-interior.celebracion.visual",
+    "page": "graduacion-interior",
+    "group": "Celebración",
+    "label": "Diseño · Título de la celebración",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#celebracion h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.celebracion"
+  },
+  {
+    "id": "graduacion-interior.galeria",
+    "page": "graduacion-interior",
+    "group": "Galería",
+    "label": "Título de la galería",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#galeria h2",
+    "default": "Galería de la promoción"
+  },
+  {
+    "id": "graduacion-interior.galeria.visual",
+    "page": "graduacion-interior",
+    "group": "Galería",
+    "label": "Diseño · Título de la galería",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#galeria h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.galeria"
+  },
+  {
+    "id": "graduacion-interior.estudiantes",
+    "page": "graduacion-interior",
+    "group": "Promoción",
+    "label": "Título de los grupos",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#graduados h2",
+    "default": "Nuestra promoción"
+  },
+  {
+    "id": "graduacion-interior.estudiantes.visual",
+    "page": "graduacion-interior",
+    "group": "Promoción",
+    "label": "Diseño · Título de los grupos",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#graduados h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.estudiantes"
+  },
+  {
+    "id": "graduacion-interior.musica",
+    "page": "graduacion-interior",
+    "group": "Música",
+    "label": "Título de la sección de música",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#canciones h2",
+    "default": "Nuestras canciones"
+  },
+  {
+    "id": "graduacion-interior.musica.visual",
+    "page": "graduacion-interior",
+    "group": "Música",
+    "label": "Diseño · Título de la sección de música",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#canciones h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.musica"
+  },
+  {
+    "id": "graduacion-interior.cierre",
+    "page": "graduacion-interior",
+    "group": "Cierre",
+    "label": "Título de cierre",
+    "kind": "text",
+    "mode": "text",
+    "selector": "footer.footer h2",
+    "default": "¡El futuro los espera!"
+  },
+  {
+    "id": "graduacion-interior.cierre.visual",
+    "page": "graduacion-interior",
+    "group": "Cierre",
+    "label": "Diseño · Título de cierre",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "footer.footer h2",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.cierre"
+  },
+  {
+    "id": "graduacion-interior.mapa",
+    "page": "graduacion-interior",
+    "group": "Celebración",
+    "label": "Enlace del mapa",
+    "kind": "link",
+    "mode": "href",
+    "selector": "#celebracion a[href*='maps.app.goo.gl']",
+    "default": "https://maps.app.goo.gl/HayiPhhKji4VRAU29"
+  },
+  {
+    "id": "graduacion-portada.escudo",
+    "page": "graduacion-portada",
+    "group": "Fotos y escudo",
+    "label": "Escudo de portada",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".cover-content .crest",
+    "default": "demos/graduacion-primaria-original/assets/escudo-dorado.png"
+  },
+  {
+    "id": "graduacion-portada.escudo.visual",
+    "page": "graduacion-portada",
+    "group": "Fotos y escudo",
+    "label": "Diseño · Escudo de portada",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".cover-content .crest",
+    "default": "0 0 100 none",
+    "source": "graduacion-portada.escudo"
+  },
+  {
+    "id": "graduacion-interior.escudo",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Escudo del interior y cierre",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".details-hero .crest,footer.footer .crest",
+    "default": "demos/graduacion-primaria-original/assets/escudo-dorado.png"
+  },
+  {
+    "id": "graduacion-interior.escudo.visual",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Diseño · Escudo del interior y cierre",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".details-hero .crest",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.escudo"
+  },
+  {
+    "id": "graduacion-portada.foto1",
+    "page": "graduacion-portada",
+    "group": "Fotos y escudo",
+    "label": "Foto grupal 1",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".cover-bg-slider img.bg-slide:nth-child(1)",
+    "default": "demos/graduacion-primaria-original/assets/grupo-6a.jpg"
+  },
+  {
+    "id": "graduacion-interior.foto1",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Foto grupal 1",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".slide-photo[src*='grupo-6a.jpg']",
+    "default": "demos/graduacion-primaria-original/assets/grupo-6a.jpg"
+  },
+  {
+    "id": "graduacion-portada.foto2",
+    "page": "graduacion-portada",
+    "group": "Fotos y escudo",
+    "label": "Foto grupal 2",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".cover-bg-slider img.bg-slide:nth-child(2)",
+    "default": "demos/graduacion-primaria-original/assets/grupo-6b.jpg"
+  },
+  {
+    "id": "graduacion-interior.foto2",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Foto grupal 2",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".slide-photo[src*='grupo-6b.jpg']",
+    "default": "demos/graduacion-primaria-original/assets/grupo-6b.jpg"
   }
 ]
