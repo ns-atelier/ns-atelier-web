@@ -958,13 +958,7 @@
     </div>
   </div>
 
-  <script>
-    (() => {
-      const params = new URLSearchParams(location.search);
-      if (params.get('demo') !== 'graduacion-primaria-azul-y-oro' || params.has('preview') || params.has('modelo')) return;
-      location.replace(new URL('../demos/graduacion-primaria-original/index.html', location.href));
-    })();
-  </script>
+  <script src="../assets/abrir-demo-original.js?v=1"></script>
   <script src="../assets/demo-ids.js?v=3"></script>
   <script src="../assets/panel-api.js?v=enlaces-privados"></script>
   <script src="visor.js?v=multimedia-visible-15"></script>

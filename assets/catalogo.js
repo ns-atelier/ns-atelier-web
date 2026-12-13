@@ -251,7 +251,9 @@
         image.remove();
       }
 
-      const demoHref = 'inv/?demo=' + encodeURIComponent(rutaDemo);
+      const demoHref = rutaDemo==='graduacion-primaria-azul-y-oro'
+        ? 'demos/graduacion-primaria-original/index.html'
+        : 'inv/?demo=' + encodeURIComponent(rutaDemo);
       const primaryBtn = card.querySelector('.btn-primary');
       if (primaryBtn) primaryBtn.href = demoHref;
       const actions=card.querySelector('.design-actions');
