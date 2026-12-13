@@ -223,6 +223,15 @@
     }
 
     const celeste = rutaDemo === 'horizonte-celeste-graduacion';
+    const olive = rutaDemo === 'promo-olivo-y-beige';
+    if (olive) {
+      item = {
+        ...item,
+        descripcion: 'Sobre verde olivo con sello dorado, apertura en video, música, galería y programa de graduación.',
+        portadaPersonalizada: true,
+        portadaWeb: 'https://nysatelier.pages.dev/demos/graduacion-olivo-beige/catalogo.webp'
+      };
+    }
     if (celeste) {
       item = {
         ...item,
@@ -261,7 +270,8 @@
         image.remove();
       }
 
-      const original = celeste ? 'demos/graduacion-primaria-celeste/'
+      const original = olive ? 'demos/graduacion-olivo-beige/'
+        : celeste ? 'demos/graduacion-primaria-celeste/'
         : rutaDemo === 'graduacion-primaria-azul-y-oro' ? 'demos/graduacion-primaria-original/index.html' : '';
       const demoHref = original || 'inv/?demo=' + encodeURIComponent(rutaDemo);
       const primaryBtn = card.querySelector('.btn-primary');

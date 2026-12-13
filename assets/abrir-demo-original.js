@@ -4,6 +4,7 @@
   if (params.has('preview') || params.has('modelo')) return;
   const pages = new Map([
     ['graduacion-primaria-azul-y-oro', 'graduacion-primaria-original'],
+    ['promo-olivo-y-beige', 'graduacion-olivo-beige'],
     ['horizonte-celeste-graduacion', 'graduacion-primaria-celeste']
   ]);
   const page = pages.get(params.get('demo'));
