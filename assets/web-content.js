@@ -288,7 +288,9 @@
       document.body.append(outline);
     }
     outline.hidden=false;drawOutline();
-    notify('atelier-web-select',{key:item.field.source,layout:item.field.id});
+    const source = importedGraduation && fields.find(field=>field.id===item.field.source);
+    const view = source && ['image', 'link'].includes(source.kind) ? 'content' : undefined;
+    notify('atelier-web-select',{key:item.field.source,layout:item.field.id,view});
   }
   addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
   addEventListener('scroll',()=>{drawOutline();closeContextMenu();},{passive:true,capture:true});
@@ -413,10 +415,6 @@
       if(layouts.has(node))return layouts.get(node);
     }
   }
-  function graduationField(target) {
-    if (!importedGraduation) return;
-    return fields.find(field => ['src', 'href'].includes(field.mode) && target.closest(field.selector));
-  }
   document.addEventListener('contextmenu',event=>{
     if(!canvasEnabled||panelOrigin===undefined||contextMenu?.contains(event.target))return;
     const item=locateItem(event.target)|| (outline?.contains(event.target)?selected:null);
@@ -438,14 +436,6 @@
     if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
       const item=locateItem(event.target);
       if(item){event.preventDefault();event.stopPropagation();pick(item);return;}
-      const field = graduationField(event.target);
-      if (field) {
-        event.preventDefault();
-        event.stopPropagation();
-        clearSelection();
-        notify('atelier-web-select', {key: field.id});
-        return;
-      }
       const card=event.target.closest('.design-card[data-model-id]');
       if(card){
         const field=fields.find(f=>f.mode==='coverVisual'&&f.id.split('.')[2]===card.dataset.modelId);

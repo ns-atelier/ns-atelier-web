@@ -3109,6 +3109,17 @@
     "default": "https://maps.app.goo.gl/HayiPhhKji4VRAU29"
   },
   {
+    "id": "graduacion-interior.mapa.visual",
+    "page": "graduacion-interior",
+    "group": "Celebración",
+    "label": "Diseño · Enlace del mapa",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#celebracion a.btn.wide",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.mapa"
+  },
+  {
     "id": "graduacion-portada.escudo",
     "page": "graduacion-portada",
     "group": "Fotos y escudo",
@@ -3171,6 +3182,17 @@
     "default": "demos/graduacion-primaria-original/assets/grupo-6a.jpg"
   },
   {
+    "id": "graduacion-interior.foto1.visual",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Diseño · Foto grupal 1",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".slide-photo:nth-of-type(1)",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.foto1"
+  },
+  {
     "id": "graduacion-portada.foto2",
     "page": "graduacion-portada",
     "group": "Fotos y escudo",
@@ -3189,5 +3211,16 @@
     "mode": "src",
     "selector": ".slide-photo:nth-of-type(2)",
     "default": "demos/graduacion-primaria-original/assets/grupo-6b.jpg"
+  },
+  {
+    "id": "graduacion-interior.foto2.visual",
+    "page": "graduacion-interior",
+    "group": "Fotos y escudo",
+    "label": "Diseño · Foto grupal 2",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".slide-photo:nth-of-type(2)",
+    "default": "0 0 100 none",
+    "source": "graduacion-interior.foto2"
   }
 ]
