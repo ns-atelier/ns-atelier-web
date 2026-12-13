@@ -288,7 +288,9 @@
       document.body.append(outline);
     }
     outline.hidden=false;drawOutline();
-    notify('atelier-web-select',{key:item.field.source,layout:item.field.id});
+    const source = importedGraduation && fields.find(field=>field.id===item.field.source);
+    const view = source && ['image', 'link'].includes(source.kind) ? 'content' : undefined;
+    notify('atelier-web-select',{key:item.field.source,layout:item.field.id,view});
   }
   addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
   addEventListener('scroll',()=>{drawOutline();closeContextMenu();},{passive:true,capture:true});
