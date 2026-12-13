@@ -255,7 +255,7 @@
       const primaryBtn = card.querySelector('.btn-primary');
       if (primaryBtn) primaryBtn.href = demoHref;
       const actions=card.querySelector('.design-actions');
-      if(actions){
+      if(actions && rutaDemo!=='graduacion-primaria-azul-y-oro'){
         const tryBtn=document.createElement('a');tryBtn.className='btn btn-outline';
         tryBtn.href=demoHref+'&personalizar=1';tryBtn.textContent='Personalizar';
         tryBtn.setAttribute('aria-label','Probar '+item.nombre+' con mis datos');

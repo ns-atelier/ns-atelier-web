@@ -1,0 +1,40 @@
+INVITACIÓN DE GRADUACIÓN 2026 · I.E. PNP TÚPAC AMARU
+EDICIÓN DORADA · DISEÑO PARA CELULARES
+
+Archivos principales:
+- index.html: portada adaptada a una sola pantalla móvil.
+- invitacion.html: invitación con secciones del tamaño de la pantalla, listas y fotografías.
+- styles.css + mobile-premium.css: estilos visuales.
+- assets/escudo-dorado.png: ESCUDO DORADO NUEVO proporcionado por el usuario.
+- assets/grupo-6a.jpg y assets/grupo-6b.jpg: dos fotografías grupales diferentes: Imagen01 original e Imagen02 actualizada con la nueva imagen adjunta.
+
+INSTALACIÓN EN HOSTING
+1. Descomprimir el ZIP.
+2. Subir TODOS los archivos y carpetas de esta carpeta a public_html o raíz del sitio web.
+3. Entrar por index.html. El botón abre invitacion.html.
+4. Para actualizar un hosting previo, reemplazar todos los archivos y actualizar la caché del navegador.
+
+FUNCIONES: portadas ajustadas a 100dvh, borde dorado ornamental, escudo nuevo, transiciones automáticas cada 3.6 segundos, audio opcional, cuenta regresiva, enlaces a Google Maps, listas de estudiantes y botón compartir.
+
+NOTA: Por la gran cantidad de información, la invitación está organizada en paneles que ocupan una pantalla vertical cada uno; la lista de estudiantes puede desplazarse dentro de su panel. En celulares muy pequeños, algún panel puede desplazarse internamente para no ocultar contenido.
+
+REPRODUCTOR DE CANCIONES (3 MP3)
+- El final de invitacion.html incorpora un reproductor independiente con controles y descargas.
+- Los archivos se encuentran en assets/musica. Mantener esa carpeta al subir a hosting.
+- El boton ♫ original sigue siendo la musica ambiental; la lista MP3 es independiente.
+- Al reproducir una cancion se pausa la musica ambiental si estuviera activa, para evitar sonidos superpuestos.
+
+MÚSICA AMBIENTAL MP3 PARA HOSTING
+- assets/musica/ambiental-graduacion-2026.mp3 (melodía instrumental original, 41 segundos en bucle).
+- ambient.js controla el botón flotante ♫ en la portada y la invitación.
+- El archivo se encuentra incluido dentro del ZIP y no necesita servicios externos.
+- Los navegadores móviles requieren tocar el botón ♫ para comenzar a reproducir audio.
+- Es diferente de las tres canciones del reproductor final; al activar una, se pausa la otra.
+
+ACTUALIZACIÓN 29/11/2026 — CORRECCIÓN DE PORTADA EN CELULAR
+Se reorganizó la portada para mantener los textos, escudo y el botón de acceso visibles en pantallas móviles. El bloque principal se adapta a la altura visible y se reduce proporcionalmente cuando es necesario; el marco dorado permanece fijo por encima del contenido. Se mantienen las dos fotos, el MP3 ambiental y las tres canciones al final de la invitación.
+Para publicar, subir el CONTENIDO de esta carpeta junto a index.html a la raíz del hosting; reemplazar también styles.css y cover.js y limpiar la caché del navegador.
+
+Actualización: escudo final ampliado, botón de pantalla completa en portada e invitación.
+Para evitar contenido antiguo: nuevas versiones de recursos, URL única al navegar y recarga de página al volver desde historial BFCache.
+En GitHub Pages no es posible imponer cabeceras HTTP no-store desde archivos estáticos; el navegador puede mantener caché interna.

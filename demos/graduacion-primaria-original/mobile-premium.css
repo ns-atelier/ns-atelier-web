@@ -1,0 +1,5 @@
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0}
+img{max-width:100%;display:block}
+.cover-page, .cover-page .site{height:100dvh;overflow:hidden}
+.invitation-page .site{max-width:540px;margin:0 auto}
