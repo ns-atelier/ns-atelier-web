@@ -224,6 +224,15 @@
 
     const celeste = rutaDemo === 'horizonte-celeste-graduacion';
     const olive = rutaDemo === 'promo-olivo-y-beige';
+    const abc = rutaDemo === 'mi-cuaderno-abc';
+    if (abc) {
+      item = {
+        ...item,
+        descripcion: 'Graduación de inicial con portada de cuaderno, birrete animado, música, galería y programa.',
+        portadaPersonalizada: true,
+        portadaWeb: 'https://nysatelier.pages.dev/demos/graduacion-inicial-abc/catalogo.webp'
+      };
+    }
     if (olive) {
       item = {
         ...item,
@@ -270,7 +279,8 @@
         image.remove();
       }
 
-      const original = olive ? 'demos/graduacion-olivo-beige/'
+      const original = abc ? 'demos/graduacion-inicial-abc/'
+        : olive ? 'demos/graduacion-olivo-beige/'
         : celeste ? 'demos/graduacion-primaria-celeste/'
         : rutaDemo === 'graduacion-primaria-azul-y-oro' ? 'demos/graduacion-primaria-original/index.html' : '';
       const demoHref = original || 'inv/?demo=' + encodeURIComponent(rutaDemo);
