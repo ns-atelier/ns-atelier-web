@@ -26,6 +26,14 @@ body { padding-bottom: 72px; }
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/web-lienzo.css?v=3">
+  <style>
+    #apertura, #inicio, .frase-sec {
+      background-image: var(--atelier-cover-image, var(--fondo-original));
+    }
+    #apertura, #inicio { --fondo-original: url("./recursos/img/fondo-cielo.jpg"); }
+    .frase-sec { --fondo-original: url("./recursos/img/fondo-cuaderno.jpg"); }
+  </style>
 </head>
 <body>
 
@@ -206,6 +214,7 @@ Joaquín Rojas Medina</p>
 </main>
 <button class="musica-flotante" type="button" aria-label="Música" hidden><span class="icono-play"></span></button>
 <script src="./web.js?v=tp62jh"></script>
+<script src="../../assets/web-content.js?v=celeste-editor-1"></script>
 <div class="vlf-barra" role="complementary" aria-label="Pedir esta invitación">
   <p>¿Te gusta este diseño?<small><a href="/catalogo">Ver más diseños</a></small></p>
   <a class="vlf-barra-btn" href="https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Cielo%20Escolar." target="_blank" rel="noopener">💬 Lo quiero</a>

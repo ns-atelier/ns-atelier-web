@@ -4,11 +4,18 @@
   const scriptSrc = document.currentScript?.src || new URL('assets/web-content.js', location.href).href;
   const assets = new URL('./', scriptSrc);
   const path = location.pathname;
-  const importedGraduation = /\/demos\/graduacion-primaria-original(?:\/|$)/i.test(path);
-  const page = importedGraduation
+  const celeste = /\/demos\/graduacion-primaria-celeste(?:\/|$)/i.test(path);
+  const params = new URLSearchParams(location.search);
+  const preview = window.parent !== window && params.get('atelierweb') === '1';
+  const celesteCover = celeste && preview && params.get('seccion') === 'apertura';
+  const importedGraduation = celeste || /\/demos\/graduacion-primaria-original(?:\/|$)/i.test(path);
+  const page = celeste ? (celesteCover ? 'celeste-apertura' : 'celeste-interior') : importedGraduation
     ? (/\/invitacion(?:\.html)?\/?$/i.test(path) ? 'graduacion-interior' : 'graduacion-portada')
     : (/\/catalogo(?:\.html)?\/?$/i.test(path) ? 'catalogo' : 'inicio');
-  const preview = window.parent !== window && new URLSearchParams(location.search).get('atelierweb') === '1';
+  if (celeste && preview && !celesteCover) {
+    document.getElementById('apertura')?.remove();
+    document.documentElement.classList.remove('bloqueado');
+  }
   const original = new Map(), applied = new Map();
   let fields = [], published = {}, lastHighlight;
 
@@ -358,7 +365,7 @@
     read('web-fields.json'),
   ]).then(([values, allFields]) => {
     published = values && typeof values === 'object' && !Array.isArray(values) ? values : {};
-    fields = Array.isArray(allFields) ? allFields.filter(field => field && field.page === page) : [];
+    fields = Array.isArray(allFields) ? allFields.filter(field => field && (field.page === page || (celeste && !preview && field.page === 'celeste-apertura'))) : [];
     apply(published);
   }).catch(error => {
     initialMedia();
@@ -420,7 +427,7 @@
     const item=locateItem(event.target)|| (outline?.contains(event.target)?selected:null);
     const card=event.target.closest('.design-card[data-model-id]');
     const cover=!item&&card&&fields.find(field=>field.mode==='coverVisual'&&field.id.split('.')[2]===card.dataset.modelId);
-    const background=!item&&!cover&&event.target.closest('#inicio')&&fields.find(field=>field.mode==='background');
+    const background=!item&&!cover&&fields.find(field=>field.mode==='background'&&event.target.closest(field.selector));
     if(!item&&!cover&&!background)return;
     event.preventDefault();event.stopPropagation();
     if(item)pick(item);
@@ -433,6 +440,8 @@
   document.addEventListener('click', event => {
     if(contextMenu?.contains(event.target))return;
     closeContextMenu();
+    if(celesteCover && event.target.closest('.ap-boton') &&
+        !event.target.closest('.ap-textos, .ap-girasoles, .ap-nubes')) return;
     if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
       const item=locateItem(event.target);
       if(item){event.preventDefault();event.stopPropagation();pick(item);return;}
@@ -445,7 +454,7 @@
           return;
         }
       }
-      const background=event.target.closest('#inicio')&&fields.find(field=>field.mode==='background');
+      const background=fields.find(field=>field.mode==='background'&&event.target.closest(field.selector));
       clearSelection();
       if(background){notify('atelier-web-background',{key:background.id});return;}
       notify('atelier-web-unavailable',{});

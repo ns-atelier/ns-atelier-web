@@ -1966,6 +1966,15 @@
       overlay.style.pointerEvents=cover?'auto':'none';
       $('weiVideoWrap').style.display='none';
       document.body.classList.remove('locked');
+      const hero = document.querySelector('.rv-root #bgVideo');
+      if (hero) {
+        if (cover) hero.pause();
+        else if (hero.getClientRects().length && !hero.closest('[data-atelier-hidden],[data-atelier-section-hidden]')) {
+          hero.defaultMuted = hero.muted = true;
+          hero.playsInline = true;
+          if (hero.paused) hero.play().catch(() => {});
+        }
+      }
       let status=cover?'Mostrando el sobre':'Mostrando el interior';
       if(end){
         const last=document.querySelector('.sg-footer,.rv-root .footer-section,.eleganza-root footer,.nacar-root footer') || [...$('root').querySelectorAll('section')].pop() || $('root');

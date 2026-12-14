@@ -3222,5 +3222,401 @@
     "selector": ".slide-photo:nth-of-type(2)",
     "default": "0 0 100 none",
     "source": "graduacion-interior.foto2"
+  },
+  {
+    "id": "celeste-apertura.invitado",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Texto de invitación",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".ap-invitado",
+    "default": "¡Estás invitado a celebrar!"
+  },
+  {
+    "id": "celeste-apertura.invitado.visual",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Diseño · Texto de invitación",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".ap-invitado",
+    "default": "0 0 100 none",
+    "source": "celeste-apertura.invitado"
+  },
+  {
+    "id": "celeste-apertura.titulo",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Nombre de la promoción",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".ap-nombre",
+    "default": "Promoción Primaria"
+  },
+  {
+    "id": "celeste-apertura.titulo.visual",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Diseño · Nombre de la promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".ap-nombre",
+    "default": "0 0 100 none",
+    "source": "celeste-apertura.titulo"
+  },
+  {
+    "id": "celeste-apertura.abrir",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Texto para abrir",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".ap-ayuda",
+    "default": "Toca el birrete 🎓"
+  },
+  {
+    "id": "celeste-apertura.escudo",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Escudo de apertura",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".ap-logo",
+    "default": "demos/graduacion-primaria-celeste/fotos/logo.webp"
+  },
+  {
+    "id": "celeste-apertura.escudo.visual",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Diseño · Escudo de apertura",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".ap-logo",
+    "default": "0 0 100 none",
+    "source": "celeste-apertura.escudo"
+  },
+  {
+    "id": "celeste-apertura.birrete",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Birrete de apertura",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".ap-birrete",
+    "default": "demos/graduacion-primaria-celeste/recursos/img/birrete.webp"
+  },
+  {
+    "id": "celeste-apertura.fondo",
+    "page": "celeste-apertura",
+    "group": "Portada",
+    "label": "Fondo de apertura",
+    "kind": "image",
+    "mode": "background",
+    "selector": "#apertura",
+    "default": "demos/graduacion-primaria-celeste/recursos/img/fondo-cielo.jpg"
+  },
+  {
+    "id": "celeste-interior.colegio",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Nombre del colegio",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#inicio .etiqueta",
+    "default": "IEP Arcoíris del Saber · Lima"
+  },
+  {
+    "id": "celeste-interior.colegio.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Nombre del colegio",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio .etiqueta",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.colegio"
+  },
+  {
+    "id": "celeste-interior.promocion",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Nombre en la cinta",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#inicio textPath",
+    "default": "Promoción Primaria"
+  },
+  {
+    "id": "celeste-interior.promocion.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Nombre en la cinta",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio textPath",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.promocion"
+  },
+  {
+    "id": "celeste-interior.lema",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Lema de la promoción",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#inicio .lema",
+    "default": "Promoción «Pequeños Gigantes»"
+  },
+  {
+    "id": "celeste-interior.lema.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Lema de la promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio .lema",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.lema"
+  },
+  {
+    "id": "celeste-interior.fecha",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Fecha en portada",
+    "kind": "text",
+    "mode": "text",
+    "selector": "#inicio .portada-fecha",
+    "default": "18 · 12 · 2026 · 5:00 p. m."
+  },
+  {
+    "id": "celeste-interior.fecha.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Fecha en portada",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio .portada-fecha",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.fecha"
+  },
+  {
+    "id": "celeste-interior.fondo",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Fondo de portada",
+    "kind": "image",
+    "mode": "background",
+    "selector": "#inicio",
+    "default": "demos/graduacion-primaria-celeste/recursos/img/fondo-cielo.jpg"
+  },
+  {
+    "id": "celeste-interior.escudo",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Escudo del colegio",
+    "kind": "image",
+    "mode": "src",
+    "selector": "#inicio .logo",
+    "default": "demos/graduacion-primaria-celeste/fotos/logo.webp"
+  },
+  {
+    "id": "celeste-interior.escudo.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Escudo del colegio",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio .logo",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.escudo"
+  },
+  {
+    "id": "celeste-interior.foto",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Foto de la promoción",
+    "kind": "image",
+    "mode": "src",
+    "selector": "#inicio .marco-p .foto",
+    "default": "demos/graduacion-primaria-celeste/fotos/portada.jpg"
+  },
+  {
+    "id": "celeste-interior.foto.visual",
+    "page": "celeste-interior",
+    "group": "Portada",
+    "label": "Diseño · Foto de la promoción",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": "#inicio .marco-p .foto",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.foto"
+  },
+  {
+    "id": "celeste-interior.titulo",
+    "page": "celeste-interior",
+    "group": "Bienvenida",
+    "label": "Título de bienvenida",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".frase-sec .titulo",
+    "default": "¡Lo logramos!"
+  },
+  {
+    "id": "celeste-interior.titulo.visual",
+    "page": "celeste-interior",
+    "group": "Bienvenida",
+    "label": "Diseño · Título de bienvenida",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".frase-sec .titulo",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.titulo"
+  },
+  {
+    "id": "celeste-interior.fondoBienvenida",
+    "page": "celeste-interior",
+    "group": "Bienvenida",
+    "label": "Fondo de bienvenida",
+    "kind": "image",
+    "mode": "background",
+    "selector": ".frase-sec",
+    "default": "demos/graduacion-primaria-celeste/recursos/img/fondo-cuaderno.jpg"
+  },
+  {
+    "id": "celeste-interior.lugar",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Nombre del local",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".lugar-nombre",
+    "default": "Centro de Eventos Los Jardines"
+  },
+  {
+    "id": "celeste-interior.lugar.visual",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Diseño · Nombre del local",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".lugar-nombre",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.lugar"
+  },
+  {
+    "id": "celeste-interior.direccion",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Dirección",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".lugares-sec .tarjeta .texto",
+    "default": "Av. Los Próceres 820, Santiago de Surco, Lima"
+  },
+  {
+    "id": "celeste-interior.direccion.visual",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Diseño · Dirección",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".lugares-sec .tarjeta .texto",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.direccion"
+  },
+  {
+    "id": "celeste-interior.mapa",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Enlace de Google Maps",
+    "kind": "link",
+    "mode": "href",
+    "selector": ".lugares-sec .boton",
+    "default": "https://maps.google.com/?q=Santiago+de+Surco,+Lima"
+  },
+  {
+    "id": "celeste-interior.mapa.visual",
+    "page": "celeste-interior",
+    "group": "Ubicación",
+    "label": "Diseño · Enlace de Google Maps",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".lugares-sec .boton",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.mapa"
+  },
+  {
+    "id": "celeste-interior.foto1",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Foto 1 de galería",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".galeria figure:nth-of-type(1) img",
+    "default": "demos/graduacion-primaria-celeste/fotos/galeria-1.jpg"
+  },
+  {
+    "id": "celeste-interior.foto1.visual",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Diseño · Foto 1 de galería",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".galeria figure:nth-of-type(1) img",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.foto1"
+  },
+  {
+    "id": "celeste-interior.foto2",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Foto 2 de galería",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".galeria figure:nth-of-type(2) img",
+    "default": "demos/graduacion-primaria-celeste/fotos/galeria-2.jpg"
+  },
+  {
+    "id": "celeste-interior.foto2.visual",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Diseño · Foto 2 de galería",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".galeria figure:nth-of-type(2) img",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.foto2"
+  },
+  {
+    "id": "celeste-interior.foto3",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Foto 3 de galería",
+    "kind": "image",
+    "mode": "src",
+    "selector": ".galeria figure:nth-of-type(3) img",
+    "default": "demos/graduacion-primaria-celeste/fotos/galeria-3.jpg"
+  },
+  {
+    "id": "celeste-interior.foto3.visual",
+    "page": "celeste-interior",
+    "group": "Galería",
+    "label": "Diseño · Foto 3 de galería",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".galeria figure:nth-of-type(3) img",
+    "default": "0 0 100 none",
+    "source": "celeste-interior.foto3"
+  },
+  {
+    "id": "celeste-interior.pista",
+    "page": "celeste-interior",
+    "group": "Música",
+    "label": "Archivo de música",
+    "kind": "audio",
+    "mode": "src",
+    "selector": "audio",
+    "default": "demos/graduacion-primaria-celeste/musica/musica.mp3"
   }
 ]
