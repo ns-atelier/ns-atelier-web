@@ -9,20 +9,38 @@
   // El toque también permite iniciar la música (los celulares bloquean el audio sin un toque previo).
   // Si la página la controla el generador de video (window.__modoVideo), él decide cuándo quitarla.
   const apertura = document.getElementById('apertura');
+  const params = new URLSearchParams(location.search);
+  const editingOpening = window.parent !== window && params.get('atelierweb') === '1' && params.get('seccion') === 'apertura';
   if (apertura) {
+    const originalButton = apertura.querySelector('.ap-boton');
+    const replay = editingOpening ? document.createElement('button') : null;
     root.classList.add('bloqueado');
     window.scrollTo(0, 0);
     const abrir = () => {
       if (apertura.classList.contains('abriendo')) return;
       apertura.classList.add('abriendo');
-      if (audio) audio.play().catch(() => {});
+      if (replay) replay.hidden = true;
+      if (audio && !replay) audio.play().catch(() => {});
       if (window.__modoVideo) return;
       setTimeout(() => {
+        if (replay) {
+          apertura.classList.remove('abriendo');
+          replay.hidden = false;
+          return;
+        }
         root.classList.remove('bloqueado');
         apertura.remove();
       }, 3700);
     };
-    apertura.querySelector('button').addEventListener('click', abrir);
+    if (replay) {
+      replay.type = 'button';
+      replay.dataset.celestePlay = '';
+      replay.textContent = 'Reproducir apertura';
+      apertura.append(replay);
+      replay.addEventListener('click', abrir);
+    } else {
+      originalButton.addEventListener('click', abrir);
+    }
   }
 
   // Señal para bajar: fija al pie de la pantalla mientras se ve la portada; se esconde al empezar a bajar.
@@ -52,10 +70,11 @@
   // Cuenta regresiva.
   const countdown = document.querySelector('.cuenta');
   if (countdown) {
-    const target = new Date(countdown.dataset.fecha).getTime();
     const cells = ['d', 'h', 'm', 's'].map((u) => countdown.querySelector(`[data-u="${u}"]`));
     const pad = (n) => String(n).padStart(2, '0');
     const tick = () => {
+      const target = new Date(countdown.dataset.fecha).getTime();
+      if (!Number.isFinite(target)) return;
       const s = Math.floor(Math.max(0, target - Date.now()) / 1000);
       [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60]
         .forEach((value, i) => { cells[i].textContent = pad(value); });

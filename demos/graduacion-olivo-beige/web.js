@@ -9,17 +9,35 @@
   // Apertura. El toque también permite iniciar la música (los celulares bloquean el audio sin un toque previo).
   // Si la página la controla el generador de video (window.__modoVideo), él decide cuándo quitarla.
   const apertura = document.getElementById('apertura');
+  const params = new URLSearchParams(location.search);
+  const editingOpening = window.parent !== window && params.get('atelierweb') === '1' && params.get('seccion') === 'apertura';
   if (apertura) {
+    const originalButton = apertura.querySelector('.ap-boton');
+    const replay = editingOpening ? document.createElement('button') : null;
     root.classList.add('bloqueado');
     window.scrollTo(0, 0);
     const video = apertura.querySelector('.ap-video');
     let mostrada = false, cerrada = false;
+    let intento = 0;
     const cerrar = () => {
       if (cerrada) return;
       cerrada = true;
       apertura.classList.add('saliendo');
       if (hojas) hojas.classList.add('cayendo');
-      setTimeout(() => { root.classList.remove('bloqueado'); apertura.remove(); }, 850);
+      setTimeout(() => {
+        if (replay) {
+          intento++;
+          video?.pause();
+          if (video?.readyState) video.currentTime = 0;
+          apertura.classList.remove('abriendo', 'saliendo', 'con-tarjeta', 'acercando');
+          hojas?.classList.remove('cayendo');
+          mostrada = cerrada = false;
+          replay.hidden = false;
+          return;
+        }
+        root.classList.remove('bloqueado');
+        apertura.remove();
+      }, 850);
     };
     // El servidor manda el video entero (sin partes) y algunos iPhone no lo reproducen así: se descarga completo
     // y se usa desde la memoria. Si alguien toca antes de que termine, se queda con el enlace normal.
@@ -44,18 +62,28 @@
     const abrir = () => {
       if (apertura.classList.contains('abriendo')) return;
       apertura.classList.add('abriendo');
-      if (audio) audio.play().catch(() => {});
+      const actual = ++intento;
+      if (replay) replay.hidden = true;
+      if (audio && !replay) audio.play().catch(() => {});
       if (window.__modoVideo) return;
       if (!video) { setTimeout(cerrar, 900); return; }
-      video.addEventListener('ended', mostrarTarjeta);
-      video.addEventListener('error', cerrar);
+      video.addEventListener('ended', mostrarTarjeta, {once:true});
+      video.addEventListener('error', cerrar, {once:true});
       // Se reproduce en el mismo toque (el video trae 0,45 s quietos al inicio, mientras se levanta el sello).
       // Respaldo: si no llega a moverse o se queda cargando, la invitación se abre igual.
       video.play().catch(cerrar);
-      setTimeout(() => { if (video.currentTime < 0.1) cerrar(); }, 4000);
-      setTimeout(() => { if (!mostrada) cerrar(); }, 9500);
+      setTimeout(() => { if (actual === intento && video.currentTime < 0.1) cerrar(); }, 4000);
+      setTimeout(() => { if (actual === intento && !mostrada) cerrar(); }, 9500);
     };
-    apertura.querySelector('button').addEventListener('click', abrir);
+    if (replay) {
+      replay.type = 'button';
+      replay.dataset.celestePlay = '';
+      replay.textContent = 'Reproducir apertura';
+      apertura.append(replay);
+      replay.addEventListener('click', abrir);
+    } else {
+      originalButton.addEventListener('click', abrir);
+    }
   }
 
   // Señal para bajar: se ve en la portada y desaparece al bajar. Al tocarla, baja a la siguiente sección.
@@ -90,10 +118,11 @@
   // Cuenta regresiva.
   const countdown = document.querySelector('.cuenta');
   if (countdown) {
-    const target = new Date(countdown.dataset.fecha).getTime();
     const cells = ['d', 'h', 'm', 's'].map((u) => countdown.querySelector(`[data-u="${u}"]`));
     const pad = (n) => String(n).padStart(2, '0');
     const tick = () => {
+      const target = new Date(countdown.dataset.fecha).getTime();
+      if (!Number.isFinite(target)) return;
       const s = Math.floor(Math.max(0, target - Date.now()) / 1000);
       [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60]
         .forEach((value, i) => { cells[i].textContent = pad(value); });

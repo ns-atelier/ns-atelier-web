@@ -26,6 +26,20 @@ body { padding-bottom: 72px; }
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="../../assets/web-lienzo.css?v=3">
+  <style>
+    .hoja { background-image: var(--atelier-cover-image, url("./recursos/img/hoja.jpg")); }
+    .crayon { background-image: var(--atelier-cover-image, url("./recursos/img/crayon.jpg")); }
+    .garabatos { background-image: var(--atelier-cover-image, url("./recursos/img/garabatos.jpg")); }
+    .apertura { background-image: var(--atelier-cover-image, url("./recursos/img/crayon.jpg")); }
+    .atelier-web-preview .ap-final { pointer-events: none; }
+    [data-celeste-play] {
+      position: fixed; z-index: 60; bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%; transform: translateX(-50%); border: 1px solid white; border-radius: 999px;
+      padding: 9px 16px; background: #352941; color: white; font: 600 14px system-ui, sans-serif;
+    }
+  </style>
 </head>
 <body>
 
@@ -181,7 +195,8 @@ body { padding-bottom: 72px; }
 </main>
 <audio src="./musica/musica.mp3" preload="metadata" loop></audio>
 <button class="musica-flotante" type="button" aria-label="Música" hidden><span class="icono-play"></span></button>
-<script src="./web.js?v=tpdzho"></script>
+<script src="./web.js?v=demo-studio-1"></script>
+<script src="../../assets/web-content.js?v=demo-studio-1"></script>
 <div class="vlf-barra" role="complementary" aria-label="Pedir esta invitación">
   <p>¿Te gusta este diseño?<small><a href="/catalogo">Ver más diseños</a></small></p>
   <a class="vlf-barra-btn" href="https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Mi%20Cuaderno%20ABC." target="_blank" rel="noopener">💬 Lo quiero</a>

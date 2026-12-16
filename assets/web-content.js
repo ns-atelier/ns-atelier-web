@@ -4,15 +4,21 @@
   const scriptSrc = document.currentScript?.src || new URL('assets/web-content.js', location.href).href;
   const assets = new URL('./', scriptSrc);
   const path = location.pathname;
-  const celeste = /\/demos\/graduacion-primaria-celeste(?:\/|$)/i.test(path);
+  const promotions = {
+    'graduacion-primaria-celeste': 'celeste',
+    'graduacion-inicial-abc': 'abc',
+    'graduacion-olivo-beige': 'olivo'
+  };
+  const slug = path.match(/\/demos\/([^/]+)(?:\/|$)/)?.[1];
+  const promotion = Object.hasOwn(promotions, slug) ? promotions[slug] : '';
   const params = new URLSearchParams(location.search);
   const preview = window.parent !== window && params.get('atelierweb') === '1';
-  const celesteCover = celeste && preview && params.get('seccion') === 'apertura';
-  const importedGraduation = celeste || /\/demos\/graduacion-primaria-original(?:\/|$)/i.test(path);
-  const page = celeste ? (celesteCover ? 'celeste-apertura' : 'celeste-interior') : importedGraduation
+  const promotionCover = promotion && preview && params.get('seccion') === 'apertura';
+  const importedGraduation = promotion || slug === 'graduacion-primaria-original';
+  const page = promotion ? promotion + (promotionCover ? '-apertura' : '-interior') : importedGraduation
     ? (/\/invitacion(?:\.html)?\/?$/i.test(path) ? 'graduacion-interior' : 'graduacion-portada')
     : (/\/catalogo(?:\.html)?\/?$/i.test(path) ? 'catalogo' : 'inicio');
-  if (celeste && preview && !celesteCover) {
+  if (promotion && preview && !promotionCover) {
     document.getElementById('apertura')?.remove();
     document.documentElement.classList.remove('bloqueado');
   }
@@ -150,7 +156,7 @@
       return;
     }
     el.textContent = unset ? previous : value;
-    if (celeste && el.localName.toLowerCase() === 'textpath') {
+    if (promotion && el.localName.toLowerCase() === 'textpath') {
       el.closest('h1')?.setAttribute('aria-label', el.textContent);
     }
   }
@@ -306,7 +312,7 @@
     }
     outline.hidden=false;drawOutline();
     const source = importedGraduation && fields.find(field=>field.id===item.field.source);
-    const view = celeste || (source && ['image', 'link'].includes(source.kind)) ? 'content' : undefined;
+    const view = promotion || (source && ['image', 'link'].includes(source.kind)) ? 'content' : undefined;
     notify('atelier-web-select',{key:item.field.source,layout:item.field.id,view});
   }
   addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
@@ -375,7 +381,7 @@
     read('web-fields.json'),
   ]).then(([values, allFields]) => {
     published = values && typeof values === 'object' && !Array.isArray(values) ? values : {};
-    fields = Array.isArray(allFields) ? allFields.filter(field => field && (field.page === page || (celeste && !preview && field.page === 'celeste-apertura'))) : [];
+    fields = Array.isArray(allFields) ? allFields.filter(field => field && (field.page === page || (promotion && !preview && field.page === promotion + '-apertura'))) : [];
     apply(published);
   }).catch(error => {
     initialMedia();
@@ -450,11 +456,11 @@
   document.addEventListener('click', event => {
     if(contextMenu?.contains(event.target))return;
     closeContextMenu();
-    if(celesteCover && event.target.closest('[data-celeste-play]')){
+    if(promotionCover && event.target.closest('[data-celeste-play]')){
       clearSelection();
       return;
     }
-    if(celeste && event.target.closest('.play,.musica-flotante,.barra'))return;
+    if(promotion && event.target.closest('.play,.musica-flotante,.barra'))return;
     if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
       const item=locateItem(event.target);
       if(item){event.preventDefault();event.stopPropagation();pick(item);return;}
