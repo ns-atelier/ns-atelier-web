@@ -28,11 +28,27 @@ body { padding-bottom: 72px; }
 <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../assets/web-lienzo.css?v=3">
   <style>
-    #apertura, #inicio, .frase-sec {
+    #apertura, .sec.cielo, .sec.cuaderno {
       background-image: var(--atelier-cover-image, var(--fondo-original));
     }
-    #apertura, #inicio { --fondo-original: url("./recursos/img/fondo-cielo.jpg"); }
-    .frase-sec { --fondo-original: url("./recursos/img/fondo-cuaderno.jpg"); }
+    #apertura, .sec.cielo { --fondo-original: url("./recursos/img/fondo-cielo.jpg"); }
+    .sec.cuaderno { --fondo-original: url("./recursos/img/fondo-cuaderno.jpg"); }
+    .atelier-web-preview .marco-p .marco { pointer-events: none; }
+    .atelier-web-preview .ap-final { pointer-events: none; }
+    [data-celeste-play] {
+      position: fixed;
+      z-index: 60;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid #fff;
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: var(--marino-oscuro);
+      color: white;
+      font: 600 14px system-ui, sans-serif;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -213,8 +229,8 @@ Joaquín Rojas Medina</p>
 
 </main>
 <button class="musica-flotante" type="button" aria-label="Música" hidden><span class="icono-play"></span></button>
-<script src="./web.js?v=tp62jh"></script>
-<script src="../../assets/web-content.js?v=celeste-editor-1"></script>
+<script src="./web.js?v=celeste-editor-2"></script>
+<script src="../../assets/web-content.js?v=celeste-editor-2"></script>
 <div class="vlf-barra" role="complementary" aria-label="Pedir esta invitación">
   <p>¿Te gusta este diseño?<small><a href="/catalogo">Ver más diseños</a></small></p>
   <a class="vlf-barra-btn" href="https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Cielo%20Escolar." target="_blank" rel="noopener">💬 Lo quiero</a>

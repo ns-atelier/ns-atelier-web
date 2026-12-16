@@ -72,6 +72,7 @@
 
   function snapshot(field, el) {
     const { mode } = field;
+    if (mode === 'countdown') return el.getAttribute('data-fecha');
     if (mode === 'video') return el.getAttribute('src');
     if (['src', 'poster', 'href', 'alt', 'data-wa'].includes(mode)) {
       return el.getAttribute('data-web-' + mode) ?? el.getAttribute(mode);
@@ -87,6 +88,12 @@
   function update(field, el, previous, value) {
     const mode = field.mode;
     const unset = value === undefined;
+    if (mode === 'countdown') {
+      const date = unset ? previous : value;
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:\d{2}|Z)?$/.test(date) &&
+          Number.isFinite(Date.parse(date))) el.dataset.fecha = date;
+      return;
+    }
     if (mode === 'lead' || mode === 'after') {
       if (previous) {
         previous.node.textContent = unset
@@ -143,6 +150,9 @@
       return;
     }
     el.textContent = unset ? previous : value;
+    if (celeste && el.localName.toLowerCase() === 'textpath') {
+      el.closest('h1')?.setAttribute('aria-label', el.textContent);
+    }
   }
 
   const layouts = new Map(), originalGeometry = new WeakMap();
@@ -296,7 +306,7 @@
     }
     outline.hidden=false;drawOutline();
     const source = importedGraduation && fields.find(field=>field.id===item.field.source);
-    const view = source && ['image', 'link'].includes(source.kind) ? 'content' : undefined;
+    const view = celeste || (source && ['image', 'link'].includes(source.kind)) ? 'content' : undefined;
     notify('atelier-web-select',{key:item.field.source,layout:item.field.id,view});
   }
   addEventListener('resize',()=>{for(const item of layouts.values())geometry(item);drawOutline();},{passive:true});
@@ -440,8 +450,11 @@
   document.addEventListener('click', event => {
     if(contextMenu?.contains(event.target))return;
     closeContextMenu();
-    if(celesteCover && event.target.closest('.ap-boton') &&
-        !event.target.closest('.ap-textos, .ap-girasoles, .ap-nubes')) return;
+    if(celesteCover && event.target.closest('[data-celeste-play]')){
+      clearSelection();
+      return;
+    }
+    if(celeste && event.target.closest('.play,.musica-flotante,.barra'))return;
     if(canvasEnabled&&panelOrigin!==undefined&&!event.target.closest('.atelier-web-selection')){
       const item=locateItem(event.target);
       if(item){event.preventDefault();event.stopPropagation();pick(item);return;}
@@ -456,7 +469,12 @@
       }
       const background=fields.find(field=>field.mode==='background'&&event.target.closest(field.selector));
       clearSelection();
-      if(background){notify('atelier-web-background',{key:background.id});return;}
+      if(background){
+        event.preventDefault();
+        event.stopPropagation();
+        notify('atelier-web-background',{key:background.id});
+        return;
+      }
       notify('atelier-web-unavailable',{});
     }
     // Mantener la vista previa en la misma página y evitar abrir contactos reales.
