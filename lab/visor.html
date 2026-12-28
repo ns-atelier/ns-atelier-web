@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratorio de constructor N&S Atelier</title>
+<style>:root{--bg:#fffaf6;--ink:#32251f;--accent:#76502f;--btn-bg:#6a2138;--font-display:Georgia;--inv-layout-vw:3.9px}body{margin:0;background:#eae1d8;font:16px/1.5 system-ui;color:#32251f}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:white;position:sticky;top:0;z-index:1}header button{padding:10px;border:1px solid #ad8d78;background:#fff;border-radius:6px;cursor:pointer}#root{margin:20px auto;width:min(100%,390px);box-shadow:0 4px 25px #0002}#root.desktop{width:min(100%,620px)}#root .np-page{min-height:100vh}small{display:block}</style>
+<link rel="stylesheet" href="../inv/diseno-personalizado.css">
+<header><strong>Invitación ficticia · Laboratorio</strong><button id="guest">Como invitado</button><button id="editor">Como editor</button><button id="mobile">Celular</button><button id="desktop">Escritorio</button><button id="reorder">Mover programa al inicio</button><button id="duplicate">Duplicar estacionamiento</button><button id="hide">Ocultar estacionamiento</button></header>
+<div id="root"></div>
+<script src="../inv/diseno-personalizado.js"></script><script>
+const root=document.getElementById('root'),data={nombre1:'Marina',tipo:'Cumpleaños',fecha:'2027-08-21T18:00:00-05:00',fechaCorta:'21 de agosto de 2027',lugar:'Salón ficticio',direccion:'Dirección de prueba',cronograma:[{hora:'18:00',nombre:'Recepción'},{hora:'19:00',nombre:'Celebración'}],despedida:'¡Gracias por acompañarnos!',rsvpMetodo:'integrado'};
+const design={apertura:'directa',bloques:[
+{id:'portada',tipo:'portada',titulo:'Una celebración especial',fondo:'#f4e7da',tamanoTitulo:54,texto:'Celebremos juntos'},
+{id:'programa',tipo:'programa',titulo:'Programa',tamanoTitulo:24},
+{id:'cuenta',tipo:'cuenta',titulo:'Faltan pocos días'},
+{id:'parking',tipo:'texto',titulo:'Estacionamiento',texto:'Entrada por el jardín',tamanoTitulo:22,color:'#6a2138'},
+{id:'regalos',tipo:'texto',titulo:'Regalos (oculto)',texto:'Este bloque no debe verse por invitados',oculto:true},
+{id:'rsvp',tipo:'confirmacion',titulo:'Confirma tu asistencia',etiqueta:'Responder'},
+{id:'cierre',tipo:'cierre',titulo:'¡Te esperamos!'}]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let editor=false;const draw=()=>renderDisenoPersonalizado(root,design,data,{}, {esc,safeUrl:()=>'',preview:editor,simulation:true});draw();
+document.getElementById('guest').onclick=()=>{editor=false;draw()};document.getElementById('editor').onclick=()=>{editor=true;draw()};
+document.getElementById('mobile').onclick=()=>root.classList.remove('desktop');document.getElementById('desktop').onclick=()=>root.classList.add('desktop');
+document.getElementById('reorder').onclick=()=>{let i=design.bloques.findIndex(b=>b.id==='programa');design.bloques.unshift(...design.bloques.splice(i,1));draw()};
+document.getElementById('duplicate').onclick=()=>{if(!design.bloques.some(b=>b.id==='parking-copia')){let i=design.bloques.findIndex(b=>b.id==='parking');design.bloques.splice(i+1,0,{...design.bloques[i],id:'parking-copia',titulo:'Estacionamiento alternativo'});draw()}};
+document.getElementById('hide').onclick=()=>{design.bloques.find(b=>b.id==='parking').oculto=true;draw()};
+</script></html>
