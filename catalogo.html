@@ -13,6 +13,7 @@
   <link rel="icon" type="image/webp" href="assets/logo-ns-monograma.webp">
   <link rel="stylesheet" href="assets/atelier.css?v=catalogo-compacto-8" />
   <link rel="stylesheet" href="assets/web-lienzo.css?v=3">
+  <link rel="stylesheet" href="assets/catalogo-favoritos.css?v=1">
 </head>
 <body class="atelier-site">
   <a class="skip-link" href="#catalogo-contenido">Saltar al catálogo</a>
@@ -67,6 +68,20 @@
             <span class="catalog-count" id="catalogCount" aria-live="polite"></span>
           </div>
           <div class="catalog-filters" id="catalogFilters" role="group" aria-label="Filtrar por categoría" hidden></div>
+          <div class="catalog-personal-tools">
+            <button class="catalog-filter-pill catalog-favorites-filter" id="catalogFavorites" type="button" aria-pressed="false">
+              <span aria-hidden="true">♡</span> <span>Mis favoritos</span> <span id="catalogFavoriteCount" aria-hidden="true">(0)</span>
+            </button>
+            <label class="catalog-sort-label" for="catalogSort"><span>Ordenar</span>
+              <select id="catalogSort">
+                <option value="published">Orden del catálogo</option>
+                <option value="az">Nombre: A–Z</option>
+                <option value="za">Nombre: Z–A</option>
+              </select>
+            </label>
+            <button class="catalog-reset" id="catalogReset" type="button" hidden>Limpiar filtros</button>
+          </div>
+          <p class="catalog-sr-only" id="catalogFavoriteNotice" role="status" aria-live="polite"></p>
         </div>
         <p id="catalogStatus" role="status">Cargando modelos publicados…</p>
         <button class="btn btn-outline btn-sm catalog-retry" id="catalogRetry" type="button" hidden>Reintentar carga</button>
@@ -153,7 +168,7 @@
   </a>
 
   <script src="assets/demo-ids.js?v=3"></script>
-  <script src="assets/catalogo.js?v=graduacion-original-5"></script>
+  <script src="assets/catalogo.js?v=favoritos-20261227-1"></script>
   <script src="assets/cover-editor.js?v=encuadre-diferido"></script>
   <script src="assets/web-content.js?v=lienzo-web-4"></script>
   <script src="assets/language.js?v=luxe-3d-2"></script>
