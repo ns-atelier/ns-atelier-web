@@ -1,0 +1,86 @@
+/* Catálogo: controles locales, sin alterar las portadas ni la geometría de las tarjetas. */
+.atelier-site .catalog-personal-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+}
+.atelier-site .catalog-favorites-filter {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.atelier-site .catalog-favorites-filter > span:first-child { font-size: 1.25rem; line-height: 1; }
+.atelier-site .catalog-sort-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font: 600 .82rem var(--sans);
+}
+.atelier-site #catalogSort {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid rgba(148, 101, 52, .28);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.atelier-site .catalog-reset {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--burgundy);
+  text-decoration: underline;
+  font: 600 .82rem var(--sans);
+  cursor: pointer;
+}
+.atelier-site .catalog-reset[hidden] { display: none; }
+.atelier-site .catalog-favorite {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(79, 28, 50, .2);
+  border-radius: 50%;
+  background: #fffdf9;
+  color: var(--burgundy);
+  font: 700 1.6rem/1 system-ui, sans-serif;
+  box-shadow: 0 2px 10px rgba(46, 23, 30, .16);
+  cursor: pointer;
+}
+.atelier-site .catalog-favorite[aria-pressed="true"] {
+  background: var(--burgundy);
+  color: white;
+}
+.atelier-site .catalog-3d-track .design-card:not([data-offset="0"]) .catalog-favorite { pointer-events: none; }
+.atelier-site :is(.catalog-favorite, .catalog-favorites-filter, #catalogSort, .catalog-reset):focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 3px;
+}
+.atelier-site .catalog-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 420px) {
+  .atelier-site .catalog-personal-tools { gap: 8px; }
+  .atelier-site .catalog-sort-label { gap: 5px; }
+  .atelier-site .catalog-favorite { top: 6px; right: 6px; }
+}

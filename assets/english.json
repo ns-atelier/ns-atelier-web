@@ -346,5 +346,19 @@
   "Siguiente modelo": "Next design",
   "Modo de visualización": "View mode",
   "Filtrar por categoría": "Filter by category",
-  "Explora nuestros modelos en 3D": "Explore our designs in 3D"
+  "Explora nuestros modelos en 3D": "Explore our designs in 3D",
+  "Mis favoritos": "My favorites",
+  "Ordenar": "Sort by",
+  "Orden del catálogo": "Catalog order",
+  "Nombre: A–Z": "Name: A–Z",
+  "Nombre: Z–A": "Name: Z–A",
+  "Limpiar filtros": "Clear filters",
+  "Favorito": "Favorite",
+  "Quitar de favoritos": "Remove from favorites",
+  "Guardar en favoritos": "Save to favorites",
+  "Has alcanzado el límite de favoritos.": "You have reached the favorites limit.",
+  "Modelo guardado en favoritos.": "Design saved to favorites.",
+  "Modelo eliminado de favoritos.": "Design removed from favorites.",
+  "Favoritos disponibles solo durante esta visita.": "Favorites are available only during this visit.",
+  "Aún no tienes favoritos publicados. Pulsa el corazón de un modelo para guardarlo.": "No published favorites yet. Tap the heart on a design to save it."
 }
