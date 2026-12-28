@@ -4,18 +4,22 @@
   const color = value => /^#[a-f\d]{6}$/i.test(value || '') ? value : '';
   const number = (value, min, max) => Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : null;
   const alignment = {izquierda:'left',centro:'center',derecha:'right'};
+  // Un único reloj por visor, aunque cambie de diseño durante la edición.
+  const countdownTimers = new WeakMap();
 
   window.renderDisenoPersonalizado = (root, design, event, media, helpers) => {
-    const {esc, safeUrl, preview} = helpers;
+    const {esc, safeUrl, preview, simulation = false} = helpers;
     const labels = event.textos || {};
-    const names = [event.nombre1,event.nombre2].filter(Boolean).join(' & ') || 'Nuestra boda';
+    const names = [event.nombre1,event.nombre2].filter(Boolean).join(' & ') || 'Invitación';
     const text = (tag,value,cls='',dynamic=false) => value ? `<${tag} class="${cls}"${dynamic ? ' data-atelier-variable' : ''}>${esc(value)}</${tag}>` : '';
     const image = (url,alt,own=false) => url ? `<img class="np-image"${own ? ' data-block-file' : ''} src="${esc(url)}" alt="${esc(alt || '')}" loading="lazy" decoding="async">` : '';
-    const video = (url,alt,own=false) => url ? `<video class="np-image"${own ? ' data-block-file' : ''} src="${esc(url)}" aria-label="${esc(alt || 'Video de la invitación')}" controls playsinline preload="metadata"></video>` : '';
+    const video = (url,alt,own=false) => url ? `<video class="np-image"${own ? ' data-block-file' : ''} src="${esc(url)}" aria-label="${esc(alt || 'Video de la invitación')}" controls playsinline preload="none"></video>` : '';
     const link = (url,label) => url && label ? `<a class="np-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : '';
     const phone = String(event.whatsapp || '').replace(/\D/g,'');
     const whatsapp = /^[1-9]\d{7,14}$/.test(phone) ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hola, confirmo mi asistencia a la celebración de ' + names + '.') : '';
     const contacts = [safeUrl(event.googleFormUrl),whatsapp];
+    const integrated = event.rsvpMetodo === 'integrado';
+    const integratedUrl = integrated && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(?:[?#]|$)/.test(contacts[0]) ? contacts[0] : '';
     const eventText = ['subtitulo','mensaje','vestimenta','regalos','despedida','rsvpLimite'];
     const isBound = b => eventText.includes(b.origenTexto);
     const copy = b => (isBound(b) ? event[b.origenTexto] : '') || b.texto;
@@ -35,7 +39,7 @@
           paragraph(b);
       },
       programa(b) {
-        const rows = Array.isArray(event.cronograma) ? event.cronograma : [];
+        const rows = Array.isArray(event.cronograma) ? event.cronograma.filter(row=>row && typeof row==='object') : [];
         const items = rows.map(item=>`<li><strong>${esc(item.hora || '')}</strong><span>${esc(item.nombre || '')}${text('small',item.detalle)}</span></li>`).join('');
         return text('h2',b.titulo || labels.tituloPrograma || 'Programa') + (items ? '<ol class="np-programa">'+items+'</ol>' : '') + paragraph(b);
       },
@@ -48,25 +52,33 @@
           link(safeUrl(b.enlace || event.mapaUrl),b.etiqueta || 'Abrir el mapa');
       },
       galeria(b) {
-        const photos = ['foto1','foto2','foto3','foto4'].map(key=>safeUrl(media[key])).filter(Boolean);
-        if (b.archivo) photos.unshift(safeUrl(b.archivo));
+        const own = safeUrl(b.archivo);
+        const photos = Array.from({length:9},(_,i)=>safeUrl(media['foto'+(i+1)])).filter(Boolean);
+        if (own) photos.unshift(own);
         return text('h2',b.titulo || 'Nuestros recuerdos') + (photos.length ?
-          '<div class="np-photos">'+photos.map((src,i)=>image(src,i===0 && b.alt ? b.alt : 'Fotografía ' + (i+1),i===0 && Boolean(b.archivo))).join('')+'</div>' : '') +
+          '<div class="np-photos">'+photos.map((src,i)=>image(src,i===0 && own && b.alt ? b.alt : 'Fotografía ' + (i+1),i===0 && Boolean(own))).join('')+'</div>' : '') +
           paragraph(b);
       },
       confirmacion(b) {
         const custom=safeUrl(b.enlace);
-        const links = custom ? link(custom,b.etiqueta || 'Confirmar asistencia') :
-          link(contacts[0],b.etiqueta || 'Confirmar asistencia') + link(contacts[1],'Confirmar por WhatsApp');
+        const label=b.etiqueta || 'Confirmar asistencia';
+        // En el modo integrado, el enlace de este invitado lo emite el servidor.
+        // Un botón personalizado nunca debe enviar a otro evento.
+        const links = simulation ? '' : integrated ? link(integratedUrl,label) :
+          custom ? link(custom,label) : link(contacts[0],label) + link(contacts[1],'Confirmar por WhatsApp');
         return text('h2',b.titulo || labels.tituloRsvp || 'Confirma tu asistencia') +
           paragraph(b,labels.textoRsvp || event.rsvpLimite,true) +
-          (links || (preview ? '<button type="button" class="np-link" disabled>Confirmar asistencia</button>' : ''));
+          (links || ((preview || simulation) ? '<button type="button" class="np-link" disabled>'+esc(label)+'</button><small class="np-simulation" data-atelier-variable>Vista de prueba · no envía respuestas</small>' : ''));
       },
       separador(b) { return image(safeUrl(b.archivo),b.alt,true) + (copy(b) ? paragraph(b) : '<span class="np-divider" aria-hidden="true"></span>'); },
       cierre(b) { return image(safeUrl(b.archivo || media.fotoCierre),b.alt,Boolean(b.archivo)) + text('h2',b.titulo || '¡Te esperamos!') + paragraph(b,event.despedida,true); }
     };
 
     if (!Array.isArray(design?.bloques) || !design.bloques.length) return false;
+    if (countdownTimers.has(root)) {
+      window.clearInterval(countdownTimers.get(root));
+      countdownTimers.delete(root);
+    }
     root.innerHTML='<main class="np-page">' + design.bloques.map(b=>{
       if (!b || !Object.hasOwn(markup,b.tipo) || !/^[a-z0-9][a-z0-9-]{0,29}$/.test(b.id) || (b.oculto && !preview)) return '';
       const props = {};
@@ -89,7 +101,7 @@
         link(safeUrl(b.enlace),b.etiqueta || 'Ver más') : '');
       const empty = preview && !content.trim() ? '<p class="np-empty">Agrega el contenido de este bloque desde el panel.</p>' : '';
       return `<section id="ns-block-${b.id}" data-diseno-bloque="${b.id}" class="np-block np-${b.tipo} np-${width} np-border-${border}${b.ajuste==='contener' ? ' np-contain' : ''}${b.oculto ? ' np-hidden-preview' : ''}" style="${esc(style)}">
-        <div class="np-inner">${content || empty}</div></section>`;
+        <div class="np-inner">${preview && b.oculto ? '<span class="np-hidden-label" data-atelier-variable>Oculto para invitados</span>' : ''}${content || empty}</div></section>`;
     }).join('')+'</main>';
     const target=Date.parse(event.fecha || '');
     const displays=[...root.querySelectorAll('.np-count')].map(node=>node.querySelectorAll('strong'));
@@ -100,7 +112,16 @@
         for (const display of displays) display.forEach((out,i)=>out.textContent=String(units[i]).padStart(i===0?1:2,'0'));
       }
       tick();
-      if (Date.now()<target) window.setInterval(tick,1000);
+      if (Date.now()<target) {
+        const timer=window.setInterval(()=>{
+          tick();
+          if (Date.now()>=target) {
+            window.clearInterval(timer);
+            countdownTimers.delete(root);
+          }
+        },1000);
+        countdownTimers.set(root,timer);
+      }
     }
     return true;
   };

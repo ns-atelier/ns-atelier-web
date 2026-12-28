@@ -1236,7 +1236,7 @@
             if (!b.titulo) addFields('tx_tituloUbicacion');
             if (!b.archivo) addMedia('lugar');
           }
-          if (b.tipo === 'galeria') addMedia('foto1 foto2 foto3 foto4');
+          if (b.tipo === 'galeria') addMedia('foto1 foto2 foto3 foto4 foto5 foto6 foto7 foto8 foto9');
           if (b.tipo === 'confirmacion') {
             if (!b.titulo) addFields('tx_tituloRsvp');
             if (!b.texto) addFields('tx_textoRsvp rsvpLimite');
@@ -3407,7 +3407,7 @@
       theatre: ['theatre.css','theatre-original.js?v=es','theatre.js?v=es'],
       'blossom-oud': ['blossom-oud.css?v=columna-390-1','blossom-oud.js'],
       'ana-diego': ['ana-diego.css?v=columna-390-1','ana-diego.js'],
-      personalizado: ['diseno-personalizado.css?v=columna-390-1','diseno-personalizado.js']
+      personalizado: ['diseno-personalizado.css?v=constructor-5','diseno-personalizado.js?v=constructor-5']
     };
 
     const modelLoads = new Map();
@@ -3532,7 +3532,7 @@
       const blossomOud = id === 'blossom-oud' || style === 'blossom-oud';
       let model = 'universal';
       if (style === 'personalizado') await loadModelAssets(style);
-      if (style === 'personalizado' && typeof window.renderDisenoPersonalizado === 'function' && window.renderDisenoPersonalizado($('root'),m._diseno,d,m,{esc,safeUrl,preview:canEditPreview()})) {
+      if (style === 'personalizado' && typeof window.renderDisenoPersonalizado === 'function' && window.renderDisenoPersonalizado($('root'),m._diseno,d,m,{esc,safeUrl,preview:canEditPreview(),simulation:editingView})) {
         model = 'personalizado';
         m.__personalizadoDirecto = m._diseno.apertura === 'directa';
         if (m.__personalizadoDirecto && !canEditPreview()) m.video='';
