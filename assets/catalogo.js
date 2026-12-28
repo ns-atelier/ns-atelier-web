@@ -71,6 +71,11 @@
   const catalogSearch = document.getElementById('catalogSearch');
   const catalogFilters = document.getElementById('catalogFilters');
   const catalogCount = document.getElementById('catalogCount');
+  const catalogFavorites = document.getElementById('catalogFavorites');
+  const catalogFavoriteCount = document.getElementById('catalogFavoriteCount');
+  const catalogFavoriteNotice = document.getElementById('catalogFavoriteNotice');
+  const catalogSort = document.getElementById('catalogSort');
+  const catalogReset = document.getElementById('catalogReset');
   const viewMode3d = document.getElementById('viewMode3d');
   const viewModeGrid = document.getElementById('viewModeGrid');
   const catalog3dShell = document.getElementById('catalog3dShell');
@@ -328,6 +333,25 @@
       quote.href = 'index.html?modelo=' + encodeURIComponent(item.id) + '#cotizador';
       quote.setAttribute('aria-label', 'Cotizar el diseño ' + item.nombre);
     }
+    const media = card.querySelector('.design-media');
+    if (media) {
+      const favorite = document.createElement('button');
+      favorite.type = 'button';
+      favorite.className = 'catalog-favorite';
+      favorite.setAttribute('aria-label', 'Favorito');
+      const glyph = document.createElement('span');
+      glyph.setAttribute('aria-hidden', 'true');
+      favorite.append(glyph);
+      favorite.addEventListener('click', event => {
+        // Clicking a side card in 3D still selects it instead of saving it.
+        if (viewMode === '3d' && card.dataset.offset !== '0') return;
+        if (Date.now() < suppressCardClickUntil) { event.preventDefault(); return; }
+        event.stopPropagation();
+        toggleFavorite(card.dataset.modelId);
+      });
+      media.append(favorite);
+      syncFavoriteButton(card);
+    }
     return card;
   }
 
@@ -347,6 +371,70 @@
 
   const CACHE_KEY = 'ns-atelier-catalog-swr-v1';
   const VIEW_KEY = 'ns-atelier-catalog-view';
+  const FAVORITES_KEY = 'ns-atelier-catalog-favorites-v1';
+
+  function parseFavorites(raw) {
+    try {
+      const ids = JSON.parse(raw || '[]');
+      if (!Array.isArray(ids)) return new Set();
+      return new Set(ids.filter(id => typeof id === 'string' && /^[a-z0-9-]{3,60}$/i.test(id)).slice(0, 500));
+    } catch { return new Set(); }
+  }
+  let favorites = new Set();
+  try { favorites = parseFavorites(localStorage.getItem(FAVORITES_KEY)); } catch { /* Session-only fallback. */ }
+  let favoritesOnly = false;
+  let sortMode = 'published';
+
+  function syncFavoriteButton(card) {
+    const btn = card.querySelector('.catalog-favorite');
+    if (!btn) return;
+    const saved = favorites.has(card.dataset.modelId);
+    btn.setAttribute('aria-pressed', String(saved));
+    btn.title = saved ? 'Quitar de favoritos' : 'Guardar en favoritos';
+    btn.querySelector('span').textContent = saved ? '♥' : '♡';
+  }
+
+  function syncFavoriteControls() {
+    allCards.forEach(syncFavoriteButton);
+    if (catalogFavoriteCount) catalogFavoriteCount.textContent = '(' + new Set(allCards.filter(c => favorites.has(c.dataset.modelId)).map(c => c.dataset.modelId)).size + ')';
+    catalogFavorites?.setAttribute('aria-pressed', String(favoritesOnly));
+  }
+
+  function toggleFavorite(id) {
+    if (!/^[a-z0-9-]{3,60}$/i.test(id || '')) return;
+    const saved = !favorites.has(id);
+    if (saved && favorites.size >= 500) {
+      if (catalogFavoriteNotice) catalogFavoriteNotice.textContent = 'Has alcanzado el límite de favoritos.';
+      return;
+    }
+    if (saved) favorites.add(id);
+    else favorites.delete(id);
+    let persistent = true;
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); } catch { persistent = false; }
+    syncFavoriteControls();
+    if (catalogFavoriteNotice) catalogFavoriteNotice.textContent = persistent
+      ? saved ? 'Modelo guardado en favoritos.' : 'Modelo eliminado de favoritos.'
+      : 'Favoritos disponibles solo durante esta visita.';
+    if (favoritesOnly) {
+      renderVisibleCatalog();
+      // The pressed card may have been removed; restore a useful focus target.
+      catalogFavorites?.focus();
+    }
+  }
+
+  const nameOrder = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+  function selectCatalogCards(cards, term, category, onlyFavorites, savedIds, sort) {
+    const tokens = normalizeText(term).trim().split(/\s+/).filter(Boolean);
+    const filtered = cards.filter(card =>
+      (category === 'all' || card.dataset.category === category) &&
+      (!onlyFavorites || savedIds.has(card.dataset.modelId)) &&
+      tokens.every(token => (card.dataset.search || '').includes(token)));
+    if (sort === 'az' || sort === 'za') {
+      const dir = sort === 'az' ? 1 : -1;
+      filtered.sort((a, b) => dir * nameOrder.compare(a.dataset.modelName || '', b.dataset.modelName || ''));
+    }
+    return filtered;
+  }
   try { sessionStorage.removeItem('ns-atelier-catalogo-v2'); } catch { /* Almacenamiento opcional. */ }
 
   let allCards = [];
@@ -543,14 +631,11 @@
     }
 
     const term = normalizeText(catalogSearch?.value.trim() || '');
-    filteredCards = allCards.filter(card => {
-      const catOk = activeCategory === 'all' || card.dataset.category === activeCategory;
-      const searchOk = !term || (card.dataset.search || '').includes(term);
-      return catOk && searchOk;
-    });
+    filteredCards = selectCatalogCards(allCards, term, activeCategory, favoritesOnly, favorites, sortMode);
+    if (catalogReset) catalogReset.hidden = !term && activeCategory === 'all' && !favoritesOnly && sortMode === 'published';
 
     if (catalogCount) {
-      if (term || activeCategory !== 'all') {
+      if (term || activeCategory !== 'all' || favoritesOnly) {
         catalogCount.textContent = `${filteredCards.length} de ${allCards.length} modelos`;
       } else {
         catalogCount.textContent = allCards.length === 1
@@ -562,8 +647,12 @@
     if (!filteredCards.length) {
       if (catalog3dShell) catalog3dShell.hidden = true;
       catalogGrid.hidden = true;
+      catalogGrid.replaceChildren();
+      catalog3dTrack?.replaceChildren();
       catalogStatus.hidden = false;
-      catalogStatus.textContent = 'No encontramos modelos que coincidan con tu búsqueda.';
+      catalogStatus.textContent = favoritesOnly && !term && activeCategory === 'all'
+        ? 'Aún no tienes favoritos publicados. Pulsa el corazón de un modelo para guardarlo.'
+        : 'No encontramos modelos que coincidan con tu búsqueda.';
       return;
     }
 
@@ -599,7 +688,8 @@
       filteredCards.forEach((card, index) => {
         loadCover(card, index === 0 ? 'eager' : 'lazy', index === 0 ? 'high' : 'auto');
       });
-      catalogGrid.replaceChildren(...allCards);
+      // Only attach matching cards, in their chosen order. Detached cards retain their state.
+      catalogGrid.replaceChildren(...filteredCards);
     }
   }
 
@@ -615,6 +705,32 @@
   viewMode3d?.addEventListener('click', () => setViewMode('3d'));
   viewModeGrid?.addEventListener('click', () => setViewMode('grid'));
   catalogSearch?.addEventListener('input', renderVisibleCatalog);
+  catalogFavorites?.addEventListener('click', () => {
+    favoritesOnly = !favoritesOnly;
+    syncFavoriteControls();
+    renderVisibleCatalog();
+  });
+  catalogSort?.addEventListener('change', () => {
+    sortMode = ['az', 'za'].includes(catalogSort.value) ? catalogSort.value : 'published';
+    renderVisibleCatalog();
+  });
+  catalogReset?.addEventListener('click', () => {
+    favoritesOnly = false;
+    activeCategory = 'all';
+    sortMode = 'published';
+    if (catalogSearch) catalogSearch.value = '';
+    if (catalogSort) catalogSort.value = sortMode;
+    buildCategoryFilters(allCards);
+    syncFavoriteControls();
+    renderVisibleCatalog();
+    catalogSearch?.focus();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== FAVORITES_KEY && event.key !== null) return;
+    favorites = parseFavorites(event.newValue);
+    syncFavoriteControls();
+    if (favoritesOnly) renderVisibleCatalog();
+  });
 
   catalogFilters?.addEventListener('click', event => {
     const pill = event.target.closest('.catalog-filter-pill');
@@ -707,6 +823,7 @@
       catalogSearchWrap.hidden = allCards.length < 1;
     }
     buildCategoryFilters(allCards);
+    syncFavoriteControls();
     updateViewButtons();
     renderVisibleCatalog();
   }
