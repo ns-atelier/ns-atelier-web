@@ -1,6 +1,6 @@
 (() => {
   const toggle = document.querySelector('.language-link');
-  const dictionaryURL = new URL('english.json?v=editorial-3', document.currentScript.src);
+  const dictionaryURL = new URL('english.json?v=editorial-4', document.currentScript.src);
   const originalLanguage = document.documentElement.lang;
   const original = new WeakMap();
   const attributes = ['aria-label', 'placeholder', 'alt', 'title'];
