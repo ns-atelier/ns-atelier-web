@@ -111,7 +111,9 @@ window.consultarPanel = (() => {
     });
   }
 
-  return async function consultarPanel(query) {
+  const pendingPublicReads = new Map();
+
+  async function consultarPanel(query) {
     if (query.tipo === 'evento') {
       try {
         const response = await requestPublicPanel(query, 22000);
@@ -140,5 +142,17 @@ window.consultarPanel = (() => {
       await new Promise(resolve => setTimeout(resolve, 650));
       return verify(await request(query, timeout));
     }
+  }
+
+  // Compartir únicamente lecturas públicas simultáneas; nunca guardar credenciales,
+  // vistas previas ni invitaciones individuales.
+  return function consultarPanelCompartido(query) {
+    if (!query || !['catalogo', 'contacto'].includes(query.tipo) ||
+        Object.keys(query).some(key => key !== 'tipo')) return consultarPanel(query);
+    const key = query.tipo;
+    if (pendingPublicReads.has(key)) return pendingPublicReads.get(key);
+    const pending = consultarPanel(query).finally(() => pendingPublicReads.delete(key));
+    pendingPublicReads.set(key, pending);
+    return pending;
   };
 })();

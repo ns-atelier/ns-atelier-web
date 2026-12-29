@@ -535,6 +535,40 @@
     window.addEventListener('pageshow', syncQuoteQuestions);
     syncQuoteQuestions();
 
+    // Mantener una alternativa por si el navegador no abre WhatsApp.
+    const handoff = document.createElement('div');
+    handoff.className = 'quote-handoff';
+    handoff.hidden = true;
+    const handoffText = document.createElement('p');
+    handoffText.setAttribute('role', 'status');
+    const openAgain = document.createElement('a');
+    openAgain.className = 'btn btn-primary';
+    openAgain.target = '_blank';
+    openAgain.rel = 'noopener noreferrer';
+    const copyMessage = document.createElement('button');
+    copyMessage.type = 'button';
+    copyMessage.className = 'btn btn-outline';
+    handoff.append(handoffText, openAgain, copyMessage);
+    form.append(handoff);
+    let preparedMessage = '';
+    function clearHandoff() {
+      handoff.hidden = true;
+      preparedMessage = '';
+      openAgain.removeAttribute('href');
+    }
+    form.addEventListener('input', clearHandoff);
+    form.addEventListener('change', clearHandoff);
+    copyMessage.addEventListener('click', async () => {
+      if (!preparedMessage) return;
+      const english = document.documentElement.lang === 'en';
+      try {
+        await navigator.clipboard.writeText(preparedMessage);
+        handoffText.textContent = english ? 'Message copied.' : 'Mensaje copiado.';
+      } catch {
+        window.prompt(english ? 'Copy your message' : 'Copia tu mensaje', preparedMessage);
+      }
+    });
+
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (music?.value.trim()) {
@@ -569,6 +603,7 @@
       const sections = [...form.querySelectorAll('.quote-section')];
       const lines = sections.length ? sections.flatMap(section => {
         const answers = [...section.querySelectorAll('[name]')].flatMap(control => {
+          if (control.matches(':disabled') || !data.has(control.name)) return [];
           const entries = english && control.tagName === 'SELECT' && control.value
             ? [...control.selectedOptions].map(option => option.textContent) : data.getAll(control.name);
           const values = entries.map(value => String(value).trim()).filter(Boolean);
@@ -580,7 +615,16 @@
         return answers.length ? ['*' + legendText + '*', ...answers, ''] : [];
       }) : [...new Set(data.keys())].flatMap(label =>
         answerLine(label, data.getAll(label).map(value => String(value).trim()).filter(Boolean)));
-      window.open(waUrl([greeting, '', ...lines].join('\n')), '_blank', 'noopener,noreferrer');
+      preparedMessage = [greeting, '', ...lines].join('\n');
+      const url = waUrl(preparedMessage);
+      openAgain.href = url;
+      openAgain.textContent = english ? 'Open WhatsApp again' : 'Abrir WhatsApp nuevamente';
+      copyMessage.textContent = english ? 'Copy message' : 'Copiar mensaje';
+      handoffText.textContent = english
+        ? 'Your message is ready. If WhatsApp did not open, try again or copy it.'
+        : 'Tu mensaje está listo. Si WhatsApp no se abrió, vuelve a intentarlo o cópialo.';
+      handoff.hidden = false;
+      window.open(url, '_blank', 'noopener,noreferrer');
     });
   });
 

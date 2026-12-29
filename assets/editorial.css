@@ -150,3 +150,8 @@ body.atelier-editorial {
 .atelier-editorial .video3d-retry p {margin:0;font-size:.85rem}
 .atelier-editorial .video3d-retry button {padding:9px 14px;min-height:44px;border:1px solid #d8bd96;border-radius:5px;background:#e7d2b4;color:#30232a;font:inherit;cursor:pointer}
 .atelier-editorial .video3d-retry button:focus-visible {outline:2px solid #fff;outline-offset:3px}
+
+.atelier-editorial .quote-handoff {grid-column:1 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px;border:1px solid currentColor;border-radius:8px}
+.atelier-editorial .quote-handoff[hidden] {display:none}
+.atelier-editorial .quote-handoff p {flex-basis:100%;margin:0;font-size:.92rem}
+.atelier-editorial .quote-handoff .btn {white-space:normal;text-align:center;min-height:44px}
