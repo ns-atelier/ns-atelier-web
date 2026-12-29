@@ -325,3 +325,18 @@ html[lang="en"] .atelier-editorial .typed-sizer {display:none}
 .atelier-editorial #preguntas .faq-list summary {min-height:50px}
 .atelier-editorial .final-cta .container {max-width:850px}
 .atelier-editorial .final-cta h2 {text-wrap:balance}
+
+/* Rendimiento y navegación: pausa de fondo sin quitar animaciones visibles. */
+.atelier-editorial button.language-link {min-height:44px;min-width:44px}
+@media(max-width:1080px) {
+  .atelier-editorial .site-header .nav-links {overflow-y:auto;overscroll-behavior:contain}
+  .atelier-editorial .site-header .nav-links a {white-space:normal;overflow-wrap:anywhere}
+}
+.atelier-editorial .atelier-motion-offscreen .marquee-track,
+html.atelier-tab-hidden .atelier-editorial .marquee-track,
+html.atelier-tab-hidden .atelier-editorial .wa-float,
+html.atelier-tab-hidden .atelier-editorial :is(.btn,.header-quote,.quote-toggle,.wa-float)::before,
+html.atelier-tab-hidden .atelier-editorial .wa-float::after,
+.atelier-editorial .atelier-motion-offscreen :is(.btn,.quote-toggle)::before {
+  animation-play-state:paused!important;
+}

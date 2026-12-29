@@ -39,7 +39,19 @@
         menuToggle.focus();
       }
     });
+    // Evita que el menú reaparezca abierto al cambiar la orientación o tamaño.
+    const desktopMenu = window.matchMedia('(min-width: 1081px)');
+    const closeOnDesktop = () => { if (desktopMenu.matches) setMobileMenu(false); };
+    desktopMenu.addEventListener?.('change', closeOnDesktop);
+    document.addEventListener('focusin', event => {
+      if (mainNav.classList.contains('open') && !event.target.closest('.site-header')) setMobileMenu(false);
+    });
   }
+
+  // Las animaciones continuas conservan su fase, pero no trabajan fuera de vista.
+  const syncPageMotion = () => document.documentElement.classList.toggle('atelier-tab-hidden', document.hidden);
+  document.addEventListener('visibilitychange', syncPageMotion);
+  syncPageMotion();
 
   // Barra de progreso fluida (GPU scaleX + requestAnimationFrame) y cabecera elevada
   const scrollBar = document.getElementById('scrollProgress');
@@ -872,7 +884,7 @@
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.01, rootMargin: '0px 0px 120px 0px' });
     reveals.forEach(element => {
       element.classList.add('is-observed');
       io.observe(element);

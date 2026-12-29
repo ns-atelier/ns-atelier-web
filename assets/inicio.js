@@ -81,6 +81,14 @@
       }
     });
 
+    // Evita que el menú reaparezca abierto al cambiar la orientación o tamaño.
+    const desktopMenu = window.matchMedia('(min-width: 1081px)');
+    const closeOnDesktop = () => { if (desktopMenu.matches) setMobileMenu(false); };
+    desktopMenu.addEventListener?.('change', closeOnDesktop);
+    document.addEventListener('focusin', event => {
+      if (mainNav.classList.contains('open') && !event.target.closest('.site-header')) setMobileMenu(false);
+    });
+
     // Indicador activo de sección al desplazarse
     if ('IntersectionObserver' in window) {
       const sectionIds = [...mainNav.querySelectorAll('a[href^="#"]')]
@@ -90,12 +98,20 @@
         .map(id => document.getElementById(id))
         .filter(Boolean);
       if (observedSections.length) {
+        const visibleSections = new Set();
         const navObserver = new IntersectionObserver(entries => {
-          const visible = entries
-            .filter(entry => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-          if (visible?.target?.id) syncNavSelection('#' + visible.target.id);
-        }, { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35] });
+          for (const entry of entries) {
+            if (entry.isIntersecting) visibleSections.add(entry.target);
+            else visibleSections.delete(entry.target);
+          }
+          const readingLine = window.innerHeight * 0.4;
+          const distance = section => {
+            const rect = section.getBoundingClientRect();
+            return Math.max(rect.top - readingLine, readingLine - rect.bottom, 0);
+          };
+          const active = [...visibleSections].sort((a,b) => distance(a) - distance(b))[0];
+          syncNavSelection(active?.id ? '#' + active.id : '');
+        }, { rootMargin: '-25% 0px -45% 0px', threshold: 0 });
         observedSections.forEach(sec => navObserver.observe(sec));
       }
     }
@@ -122,6 +138,17 @@
       if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollUI);
     }, { passive: true });
     updateScrollUI();
+  }
+
+  // Las animaciones continuas conservan su fase, pero no trabajan fuera de vista.
+  const syncPageMotion = () => document.documentElement.classList.toggle('atelier-tab-hidden', document.hidden);
+  document.addEventListener('visibilitychange', syncPageMotion);
+  syncPageMotion();
+  if ('IntersectionObserver' in window) {
+    const motionObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('atelier-motion-offscreen', !entry.isIntersecting);
+    }, { rootMargin: '100px 0px', threshold: 0 });
+    document.querySelectorAll('.hero-actions, .quote-card, .marquee-strip, .final-cta, #preguntas').forEach(el => motionObserver.observe(el));
   }
 
   const goldPhrases = {
@@ -260,6 +287,23 @@
     const tieneObservador = 'IntersectionObserver' in window;
     let videoVisible = false;
     let mutedByAutoplay = false;
+    let userPaused = false;
+    let systemPausePending = false;
+
+    function pauseFromSystem() {
+      if (!videoHistorias.paused) {
+        systemPausePending = true;
+        videoHistorias.pause();
+      }
+    }
+    videoHistorias.addEventListener('pause', () => {
+      if (systemPausePending) {
+        systemPausePending = false;
+      } else if (!videoHistorias.ended && !videoHistorias.error) {
+        userPaused = true;
+      }
+    });
+    videoHistorias.addEventListener('play', () => { userPaused = false; });
 
     function videoPuedeReproducirse() {
       return !document.hidden && (!tieneObservador || videoVisible);
@@ -315,6 +359,8 @@
       videoHistorias.addEventListener('error', () => showRecovery(true));
       retry.addEventListener('click', () => {
         hideRecovery();
+        pauseFromSystem();
+        userPaused = false;
         videoHistorias.load();
         iniciarVideohistoria();
       });
@@ -347,10 +393,11 @@
     videoHistorias.addEventListener('playing', () => {
       if (reproducirConSonido) reproducirConSonido.textContent = 'Activar sonido';
       actualizarBotonSonido();
-      if (!videoPuedeReproducirse()) videoHistorias.pause();
+      if (!videoPuedeReproducirse()) pauseFromSystem();
     });
     videoHistorias.addEventListener('volumechange', actualizarBotonSonido);
     reproducirConSonido?.addEventListener('click', () => {
+      userPaused = false;
       mutedByAutoplay = false;
       videoHistorias.muted = false;
       actualizarBotonSonido();
@@ -358,8 +405,8 @@
     });
 
     function actualizarReproduccion() {
-      if (!videoPuedeReproducirse()) videoHistorias.pause();
-      else if (permitirAutoVideo()) iniciarVideohistoria();
+      if (!videoPuedeReproducirse()) pauseFromSystem();
+      else if (!userPaused && permitirAutoVideo()) iniciarVideohistoria();
     }
 
     document.addEventListener('ns-web-content-updated', actualizarReproduccion);
@@ -384,6 +431,9 @@
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let inView = !('IntersectionObserver' in window);
     let playPreference;
+    // Permite una vista previa manual sin descargar el vídeo en redes lentas.
+    if (!permitirAutoVideo()) heroPreview.preload = 'none';
+    previewToggle.hidden = false;
 
     function updatePreviewButton() {
       const playing = !heroPreview.paused;
@@ -391,7 +441,7 @@
       previewToggle.setAttribute('aria-label', playing ? 'Pausar vista previa' : 'Reproducir vista previa');
     }
     function syncPreview() {
-      if (!heroPreview.currentSrc || heroPreview.error) return;
+      if (heroPreview.error || (!heroPreview.hasAttribute('src') && !heroPreview.querySelector('source[src]'))) return;
       const shouldPlay = (playPreference ?? permitirAutoVideo()) && inView && !document.hidden;
       if (shouldPlay) heroPreview.play().catch(updatePreviewButton);
       else heroPreview.pause();
@@ -410,7 +460,8 @@
       syncPreview();
     });
     document.addEventListener('visibilitychange', syncPreview);
-    motion.addEventListener('change', syncPreview);
+    document.addEventListener('ns-web-content-updated', syncPreview);
+    motion.addEventListener?.('change', syncPreview);
     if (!inView) {
       const observer = new IntersectionObserver(([entry]) => {
         inView = entry.intersectionRatio >= 0.25;
