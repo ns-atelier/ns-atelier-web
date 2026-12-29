@@ -16,3 +16,9 @@
 /inv/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
   Referrer-Policy: no-referrer
+
+/demos/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+
+/lab/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
