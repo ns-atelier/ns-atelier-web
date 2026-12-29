@@ -1043,11 +1043,11 @@
     "id": "inicio.legal",
     "page": "inicio",
     "group": "Pie de página",
-    "label": "Texto del enlace a condiciones y privacidad",
+    "label": "Texto del enlace a condiciones del servicio",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > footer > p > a",
-    "default": "Condiciones del servicio y privacidad"
+    "selector": ".footer-atelier [data-footer=\"terms\"]",
+    "default": "Condiciones del servicio"
   },
   {
     "id": "catalogo.contactoAntetitulo",
@@ -1103,11 +1103,11 @@
     "id": "catalogo.legal",
     "page": "catalogo",
     "group": "Pie de página",
-    "label": "Texto del enlace a condiciones y privacidad",
+    "label": "Texto del enlace a condiciones del servicio",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > footer > p > a",
-    "default": "Condiciones del servicio y privacidad"
+    "selector": ".footer-atelier [data-footer=\"terms\"]",
+    "default": "Condiciones del servicio"
   },
   {
     "id": "inicio.logoPie",
@@ -1116,7 +1116,7 @@
     "label": "Logotipo del pie",
     "kind": "image",
     "mode": "src",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > img",
+    "selector": ".footer-atelier [data-footer=\"logo\"]",
     "default": "assets/logo-ns-monograma.webp"
   },
   {
@@ -1126,7 +1126,7 @@
     "label": "Nombre de la marca",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > div > strong",
+    "selector": ".footer-atelier [data-footer=\"brand\"]",
     "default": "N&S ATELIER"
   },
   {
@@ -1136,7 +1136,7 @@
     "label": "Eslogan",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > div > span",
+    "selector": ".footer-atelier [data-footer=\"tagline\"]",
     "default": "Tus recuerdos, nuestra inspiración."
   },
   {
@@ -1146,8 +1146,8 @@
     "label": "Descripción del estudio",
     "kind": "text",
     "mode": "text",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > p",
-    "default": "Estudio creativo de invitaciones digitales interactivas y videohistorias animadas en 3D para momentos eternos, días especiales y recuerdos inolvidables."
+    "selector": ".footer-atelier [data-footer=\"description\"]",
+    "default": "Invitaciones digitales y videohistorias 3D creadas a medida para tus momentos especiales."
   },
   {
     "id": "catalogo.encuadre.general.visual",
@@ -2594,10 +2594,10 @@
     "id": "inicio.legal.visual",
     "page": "inicio",
     "group": "Pie de página",
-    "label": "Diseño · Texto del enlace a condiciones y privacidad",
+    "label": "Diseño · Texto del enlace a condiciones del servicio",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > p > a",
+    "selector": ".footer-atelier [data-footer=\"terms\"]",
     "default": "0 0 100 none",
     "source": "inicio.legal"
   },
@@ -2649,10 +2649,10 @@
     "id": "catalogo.legal.visual",
     "page": "catalogo",
     "group": "Pie de página",
-    "label": "Diseño · Texto del enlace a condiciones y privacidad",
+    "label": "Diseño · Texto del enlace a condiciones del servicio",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > p > a",
+    "selector": ".footer-atelier [data-footer=\"terms\"]",
     "default": "0 0 100 none",
     "source": "catalogo.legal"
   },
@@ -2663,7 +2663,7 @@
     "label": "Diseño · Logotipo del pie",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > img",
+    "selector": ".footer-atelier [data-footer=\"logo\"]",
     "default": "0 0 100 none",
     "source": "inicio.logoPie"
   },
@@ -2674,7 +2674,7 @@
     "label": "Diseño · Nombre de la marca",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > div > strong",
+    "selector": ".footer-atelier [data-footer=\"brand\"]",
     "default": "0 0 100 none",
     "source": "inicio.marcaPie"
   },
@@ -2685,7 +2685,7 @@
     "label": "Diseño · Eslogan",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > a > div > span",
+    "selector": ".footer-atelier [data-footer=\"tagline\"]",
     "default": "0 0 100 none",
     "source": "inicio.eslogan"
   },
@@ -2696,7 +2696,7 @@
     "label": "Diseño · Descripción del estudio",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "html > body > footer > div > div:nth-of-type(1) > div:nth-of-type(1) > p",
+    "selector": ".footer-atelier [data-footer=\"description\"]",
     "default": "0 0 100 none",
     "source": "inicio.pieTexto"
   },
@@ -9686,5 +9686,47 @@
     "default": "demos/graduacion-olivo-beige/musica/musica.mp3",
     "kind": "audio",
     "mode": "src"
+  },
+  {
+    "id": "inicio.privacidad",
+    "page": "inicio",
+    "group": "Pie de página",
+    "label": "Texto del enlace a política de privacidad",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".footer-atelier [data-footer=\"privacy\"]",
+    "default": "Política de privacidad"
+  },
+  {
+    "id": "inicio.privacidad.visual",
+    "page": "inicio",
+    "group": "Pie de página",
+    "label": "Diseño · Texto del enlace a política de privacidad",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".footer-atelier [data-footer=\"privacy\"]",
+    "default": "0 0 100 none",
+    "source": "inicio.privacidad"
+  },
+  {
+    "id": "catalogo.privacidad",
+    "page": "catalogo",
+    "group": "Pie de página",
+    "label": "Texto del enlace a política de privacidad",
+    "kind": "text",
+    "mode": "text",
+    "selector": ".footer-atelier [data-footer=\"privacy\"]",
+    "default": "Política de privacidad"
+  },
+  {
+    "id": "catalogo.privacidad.visual",
+    "page": "catalogo",
+    "group": "Pie de página",
+    "label": "Diseño · Texto del enlace a política de privacidad",
+    "kind": "text",
+    "mode": "siteLayout",
+    "selector": ".footer-atelier [data-footer=\"privacy\"]",
+    "default": "0 0 100 none",
+    "source": "catalogo.privacidad"
   }
 ]

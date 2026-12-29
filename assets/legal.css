@@ -49,3 +49,32 @@
 }
 @media(max-width:360px){ .legal-site .legal-index{grid-template-columns:1fr;} }
 @media print { .legal-site .site-header,.legal-site .site-footer,.legal-site .legal-index,.legal-site .legal-contact{display:none!important;} .legal-site .legal-layout{display:block;} }
+
+/* Pie de página editorial compartido. */
+.atelier-site .site-footer.footer-atelier {position:relative;background:radial-gradient(ellipse at 12% 0%,#3f2d2c 0,transparent 55%),#231e22;color:#e3d8d2;padding:clamp(2.25rem,5vw,4rem) 0 calc(2.5rem + env(safe-area-inset-bottom,0px));border-top:1px solid #ae906766;}
+.atelier-site .footer-atelier .container {max-width:1240px;}
+.atelier-site .footer-atelier .footer-suite {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2rem,6vw,5.5rem);align-items:start;padding-bottom:clamp(1.5rem,4vw,2.5rem);}
+.atelier-site .footer-atelier .brand {display:flex;align-items:center;gap:.8rem;margin:0 0 1rem;min-width:0;}
+.atelier-site .footer-atelier .brand-logo {width:56px;height:56px;flex:0 0 56px;object-fit:contain;border-radius:9px;background:#fffaf5;padding:3px;}
+.atelier-site .footer-atelier .brand-text {min-width:0;}
+.atelier-site .footer-atelier .brand-text strong {color:#fff9ef;font-size:clamp(1.65rem,3.2vw,2.25rem);line-height:1.12;letter-spacing:.015em;white-space:normal;}
+.atelier-site .footer-atelier .brand-text span {color:#d2c4be;font-size:.85rem;line-height:1.45;}
+.atelier-site .footer-atelier .footer-description {color:#d1c3bf;max-width:34ch;font-size:.96rem;line-height:1.7;margin:0;}
+.atelier-site .footer-atelier .footer-navigation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2.2rem);}
+.atelier-site .footer-atelier .footer-nav-group {min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+.atelier-site .footer-atelier .footer-title {color:#e1c69e;margin:0 0 .65rem;font:700 .69rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.13em;}
+.atelier-site .footer-atelier .footer-nav-group a {color:#e7ddd6;display:flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem 0;font-size:.93rem;line-height:1.4;overflow-wrap:anywhere;transition:color .2s ease;}
+.atelier-site .footer-atelier .footer-nav-group a:hover,.atelier-site .footer-atelier .footer-nav-group a:focus-visible {color:#f7d8a7;}
+.atelier-site .footer-atelier .footer-wa {color:#f0d5a9;font-weight:600;}
+.atelier-site .footer-atelier .footer-wa span {font-size:1.1rem;line-height:1;color:#e1c69e;flex:none;}
+.atelier-site .footer-atelier .footer-colophon {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.75rem 1.4rem;border-top:1px solid #e0c69b33;padding-top:1rem;}
+.atelier-site .footer-atelier .footer-origin {color:#e8ca9e;font-size:.88rem;font-weight:500;}
+.atelier-site .footer-atelier .footer-copyright {color:#b9aaa5;font-size:.78rem;line-height:1.5;}
+.atelier-site .footer-atelier .footer-legal {display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.2rem;padding:0;}
+.atelier-site .footer-atelier .footer-legal a {color:#d8c9c0;font-size:.84rem;line-height:1.5;text-decoration-color:#a88b68;text-underline-offset:4px;padding:.15rem 0;min-height:44px;}
+.atelier-site .footer-atelier .footer-legal a:hover,.atelier-site .footer-atelier a[aria-current="page"] {color:#f0d5a9;}
+.atelier-site .footer-atelier a:focus-visible {outline:2px solid #e9c996;outline-offset:3px;border-radius:3px;}
+@media(max-width:920px){.atelier-site .footer-atelier .footer-suite{grid-template-columns:1fr;gap:1.6rem}.atelier-site .footer-atelier .footer-navigation{column-gap:1.5rem}.atelier-site .footer-atelier .footer-colophon{grid-template-columns:1fr 1fr}.atelier-site .footer-atelier .footer-legal{justify-content:flex-end}.atelier-site .footer-atelier .footer-copyright{grid-column:1/-1}}
+@media(max-width:580px){.atelier-site .site-footer.footer-atelier{padding-top:2rem;padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}.atelier-site.legal-site .site-footer.footer-atelier{padding-bottom:2rem}.atelier-site .footer-atelier .footer-suite{gap:1.45rem;padding-bottom:1.1rem}.atelier-site .footer-atelier .brand-logo{width:48px;height:48px;flex-basis:48px}.atelier-site .footer-atelier .footer-description{max-width:42ch;font-size:.92rem;line-height:1.6}.atelier-site .footer-atelier .footer-navigation{gap:1.1rem}.atelier-site .footer-atelier .footer-nav-group a{font-size:.88rem}.atelier-site .footer-atelier .footer-colophon{grid-template-columns:minmax(0,1fr);gap:.25rem;padding-top:1rem}.atelier-site .footer-atelier .footer-legal{justify-content:flex-start;gap:0 .9rem}.atelier-site .footer-atelier .footer-legal a{font-size:.8rem}.atelier-site .footer-atelier .footer-origin{font-size:.84rem}.atelier-site .footer-atelier .footer-copyright{font-size:.73rem;grid-column:auto}}
+@media(max-width:340px){.atelier-site .footer-atelier .footer-navigation{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.atelier-site .footer-atelier .footer-nav-group a{transition:none}}
