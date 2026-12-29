@@ -389,7 +389,8 @@
     initialMedia();
     const video = document.getElementById('videoHistorias');
     const film = document.querySelector('.editorial-film img');
-    if (film && video?.poster) film.src = video.poster;
+    const gallery = document.querySelector('#video3d .video3d-examples figure:first-child img');
+    if (film && gallery?.getAttribute('src')) film.src = gallery.src;
     if (video && !preview) document.dispatchEvent(new Event('ns-web-content-updated'));
   }
 
