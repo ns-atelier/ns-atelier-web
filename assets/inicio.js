@@ -706,7 +706,7 @@
           io.unobserve(en.target);
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 120px 0px' });
     reveals.forEach(element => {
       element.classList.add('is-observed');
       io.observe(element);
