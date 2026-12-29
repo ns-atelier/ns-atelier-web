@@ -34,6 +34,7 @@
   <meta name="twitter:image" content="https://nysatelier.pages.dev/assets/social-atelier.jpg" />
   <meta name="google-site-verification" content="n-avRJmaOyaWzsTSPtrqvcEVsKYoPr3VogMQIv95i0k" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nysatelier.pages.dev/#atelier","name":"N&S Atelier","url":"https://nysatelier.pages.dev/","logo":"https://nysatelier.pages.dev/assets/logo-ns-monograma.webp","description":"Invitaciones digitales interactivas y videohistorias 3D personalizadas. Descubre nuestras demos para bodas y celebraciones. Hecho desde Cajamarca, Perú.","areaServed":{"@type":"Country","name":"Perú"}},{"@type":"WebSite","@id":"https://nysatelier.pages.dev/#website","url":"https://nysatelier.pages.dev/","name":"N&S Atelier","alternateName":"NyS Atelier","inLanguage":"es-PE","publisher":{"@id":"https://nysatelier.pages.dev/#atelier"}}]}</script>
+  <link rel="stylesheet" href="assets/form-share.css?v=1" />
 </head>
 <body class="atelier-site atelier-editorial">
   <a class="skip-link" href="#inicio">Saltar al contenido principal</a>
@@ -134,7 +135,15 @@
     <section class="section quote-invitation" id="cotizador">
       <div class="container">
         <div class="quote-invitation-inner">
-            <details class="quote-card" data-quote="una invitación digital">
+            <div class="quote-share-tools" data-share-form="formulario-invitacion">
+              <div class="quote-share-controls">
+                <button type="button" class="quote-share-button" data-share-action="share" aria-label="Compartir formulario de invitación"><span aria-hidden="true">↗</span> Compartir formulario</button>
+                <button type="button" class="quote-share-button quote-share-copy" data-share-action="copy" aria-label="Copiar enlace de invitación">Copiar enlace</button>
+              </div>
+              <p class="quote-share-feedback" role="status" aria-live="polite" hidden></p>
+              <div class="quote-share-manual" hidden><label for="formulario-invitacion-enlace">Enlace del formulario</label><input id="formulario-invitacion-enlace" type="url" readonly aria-label="Enlace del formulario"></div>
+            </div>
+            <details id="formulario-invitacion" class="quote-card" data-quote="una invitación digital">
               <summary class="quote-toggle"><span>Cuéntanos sobre tu invitación</span></summary>
               <form class="quote-form">
                 <h3>Cuéntanos sobre tu invitación</h3>
@@ -473,7 +482,15 @@
           </figure>
         </div>
 
-        <details class="quote-card" data-quote="una videohistoria 3D">
+        <div class="quote-share-tools" data-share-form="formulario-videohistoria">
+              <div class="quote-share-controls">
+                <button type="button" class="quote-share-button" data-share-action="share" aria-label="Compartir formulario de videohistoria"><span aria-hidden="true">↗</span> Compartir formulario</button>
+                <button type="button" class="quote-share-button quote-share-copy" data-share-action="copy" aria-label="Copiar enlace de videohistoria">Copiar enlace</button>
+              </div>
+              <p class="quote-share-feedback" role="status" aria-live="polite" hidden></p>
+              <div class="quote-share-manual" hidden><label for="formulario-videohistoria-enlace">Enlace del formulario</label><input id="formulario-videohistoria-enlace" type="url" readonly aria-label="Enlace del formulario"></div>
+            </div>
+        <details id="formulario-videohistoria" class="quote-card" data-quote="una videohistoria 3D">
           <summary class="quote-toggle"><span>Cuéntanos sobre tu videohistoria</span></summary>
           <form class="quote-form">
             <h3>Solicita tu videohistoria personalizada</h3>
@@ -726,7 +743,8 @@
   <script src="assets/panel-api.js?v=luxe-3d-3"></script>
   <script src="assets/inicio.js?v=editorial-6"></script>
   <script src="assets/web-content.js?v=editorial-2"></script>
-  <script src="assets/language.js?v=seo-1"></script>
+  <script src="assets/language.js?v=share-1"></script>
+  <script src="assets/form-share.js?v=1"></script>
   <script src="assets/current-year.js?v=1"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6062f7de4a07481bbebbd6f17af006e4"}'></script>

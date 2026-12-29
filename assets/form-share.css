@@ -1,0 +1,37 @@
+/* N&S Atelier — enlaces de los formularios públicos. */
+.atelier-site .quote-share-tools {
+  display:grid; gap:.45rem; margin:0 0 .65rem; min-width:0;
+}
+.atelier-site .quote-share-controls {
+  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.45rem; min-width:0;
+}
+.atelier-site .quote-share-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+  min-height:44px; padding:.5rem .8rem; border:1px solid #bdab92;
+  border-radius:8px; color:#46303a; background:#faf5ec; line-height:1.3;
+  font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer;
+  transition:background-color .2s ease, border-color .2s ease;
+}
+.atelier-site .quote-share-button span {font-size:1.12em; line-height:1}
+.atelier-site .quote-share-copy {background:transparent}
+.atelier-site .quote-share-button:hover {background:#e7d2b4;border-color:#a5855f}
+.atelier-site .quote-share-button:focus-visible {outline:2px solid #926b39;outline-offset:3px}
+.atelier-site .quote-share-feedback {margin:0;font-size:.84rem;color:#554139;text-align:right}
+.atelier-site .quote-share-manual {max-width:100%;width:min(100%,32rem);justify-self:end}
+.atelier-site .quote-share-manual label {display:block;font-size:.82rem;margin-bottom:.25rem}
+.atelier-site .quote-share-manual input {box-sizing:border-box;width:100%;min-width:0;padding:.65rem;border:1px solid #bdab92;border-radius:8px;color:#30232a;background:#fffaf3;font:inherit}
+.atelier-site .quote-share-tools [hidden] {display:none!important}
+.atelier-site #video3d > .container > .quote-share-tools {margin-top:clamp(1.8rem,4vw,2.8rem)}
+.atelier-site #video3d > .container > .quote-share-tools + .quote-card {margin-top:0}
+.atelier-site #video3d .quote-share-copy {color:#f1e4d1;border-color:#c8ae8b}
+.atelier-site #video3d .quote-share-copy:hover {color:#30232a}
+.atelier-site #video3d .quote-share-feedback,.atelier-site #video3d .quote-share-manual label {color:#f1e4d1}
+.atelier-site .quote-card[id^="formulario-"] {scroll-margin-top:100px}
+@media (max-width:480px) {
+  .atelier-site .quote-share-controls {justify-content:flex-start}
+  .atelier-site .quote-share-feedback {text-align:left}
+  .atelier-site .quote-share-button {flex:0 1 auto}
+}
+@media (prefers-reduced-motion:reduce) {
+  .atelier-site .quote-share-button {transition:none}
+}
