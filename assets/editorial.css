@@ -37,7 +37,7 @@ body.atelier-editorial {
 .atelier-editorial .hero .phone-frame {width:min(100%,227px)}
 .atelier-editorial .hero .phone-stage::after {display:none}
 .atelier-editorial .editorial-film {display:block; align-self:center; min-width:0; padding:9px; background:#33252b; border:1px solid #b79c79; border-radius:12px;box-shadow:0 24px 50px #30231d25; transition:transform .25s ease}
-.atelier-editorial .editorial-film img {display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
+.atelier-editorial .editorial-film img {display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto 4 / 3;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
 .atelier-editorial .editorial-film span {display:block;padding:12px 3px 5px;color:#f9f2e7;font-size:clamp(.76rem,1.4vw,1rem);font-weight:650;line-height:1.45}
 .atelier-editorial .editorial-film:focus-visible {outline:2px solid #896638;outline-offset:4px}
 .atelier-editorial .section {padding-block:clamp(48px,7vw,92px)}
@@ -68,7 +68,7 @@ body.atelier-editorial {
 .atelier-editorial .video3d-figure video {border-radius:5px}
 .atelier-editorial .video3d-examples {gap:18px}
 .atelier-editorial .video3d-examples figure {padding:12px;border:1px solid #8d765456;border-radius:8px;background:#2c2628}
-.atelier-editorial .video3d-examples img {display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;border-radius:6px;background:#211c20}
+.atelier-editorial .video3d-examples img {display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto 4 / 3;object-fit:contain;object-position:center;border-radius:6px;background:#211c20}
 .atelier-editorial .video3d-examples figcaption {color:#eee5d9}
 .atelier-editorial #preguntas {background:#f3ede5}
 .atelier-editorial #preguntas .faq-list details {border-radius:7px;box-shadow:none}
@@ -144,3 +144,9 @@ body.atelier-editorial {
 @media(prefers-reduced-motion:reduce){
   .atelier-editorial .editorial-film {transition:none}
 }
+
+.atelier-editorial .video3d-retry {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px 6px;color:#f2e8dc;text-align:center}
+.atelier-editorial .video3d-retry[hidden] {display:none}
+.atelier-editorial .video3d-retry p {margin:0;font-size:.85rem}
+.atelier-editorial .video3d-retry button {padding:9px 14px;min-height:44px;border:1px solid #d8bd96;border-radius:5px;background:#e7d2b4;color:#30232a;font:inherit;cursor:pointer}
+.atelier-editorial .video3d-retry button:focus-visible {outline:2px solid #fff;outline-offset:3px}

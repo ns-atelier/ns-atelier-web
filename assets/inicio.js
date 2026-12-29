@@ -247,6 +247,62 @@
       return !document.hidden && (!tieneObservador || videoVisible);
     }
 
+    // Recuperación de reproducción sin sustituir la fuente elegida en el panel.
+    if (videoFrame) {
+      const recovery = document.createElement('div');
+      recovery.className = 'video3d-retry';
+      recovery.hidden = true;
+      const message = document.createElement('p');
+      message.setAttribute('role', 'status');
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      recovery.append(message, retry);
+      videoFrame.append(recovery);
+      let waitingTimer = null;
+
+      function clearWaiting() {
+        if (waitingTimer !== null) clearTimeout(waitingTimer);
+        waitingTimer = null;
+      }
+      function hideRecovery() {
+        clearWaiting();
+        recovery.hidden = true;
+      }
+      function showRecovery(failed) {
+        clearWaiting();
+        const english = document.documentElement.lang.toLowerCase().startsWith('en');
+        message.textContent = failed
+          ? (english ? 'The video could not load.' : 'No se pudo cargar el vídeo.')
+          : (english ? 'The video is taking longer than expected.' : 'El vídeo está tardando más de lo esperado.');
+        retry.textContent = english ? 'Retry video' : 'Reintentar vídeo';
+        recovery.hidden = false;
+      }
+      function watchWaiting() {
+        if (waitingTimer !== null || !recovery.hidden || videoHistorias.paused || !videoPuedeReproducirse()) return;
+        waitingTimer = setTimeout(() => {
+          waitingTimer = null;
+          if (!videoHistorias.paused && videoPuedeReproducirse()) showRecovery(false);
+        }, 9000);
+      }
+      for (const event of ['play', 'waiting', 'stalled']) {
+        videoHistorias.addEventListener(event, watchWaiting);
+      }
+      for (const event of ['playing', 'ended', 'emptied']) {
+        videoHistorias.addEventListener(event, hideRecovery);
+      }
+      videoHistorias.addEventListener('pause', () => {
+        if (!videoHistorias.error) hideRecovery();
+        else clearWaiting();
+      });
+      videoHistorias.addEventListener('error', () => showRecovery(true));
+      retry.addEventListener('click', () => {
+        hideRecovery();
+        videoHistorias.load();
+        iniciarVideohistoria();
+      });
+      if (videoHistorias.error) showRecovery(true);
+    }
+
     function actualizarBotonSonido() {
       if (reproducirConSonido) {
         reproducirConSonido.hidden = !mutedByAutoplay || !videoHistorias.muted;
