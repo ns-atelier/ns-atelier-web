@@ -321,17 +321,10 @@
     if (titleEl) titleEl.textContent = item.nombre;
     if (descEl) descEl.textContent = item.descripcion || '';
 
-    if (item.precio) {
-      const price = document.createElement('p');
-      price.textContent = String(item.precio);
-      price.className = 'design-price';
-      card.querySelector('.design-actions')?.before(price);
-    }
-
     const quote = card.querySelector('[data-quote-design]');
     if (quote) {
       quote.href = 'index.html?modelo=' + encodeURIComponent(item.id) + '#cotizador';
-      quote.setAttribute('aria-label', 'Cotizar el diseño ' + item.nombre);
+      quote.setAttribute('aria-label', 'Me interesa el diseño ' + item.nombre);
     }
     const media = card.querySelector('.design-media');
     if (media) {
@@ -888,3 +881,4 @@
     reveals.forEach(r => r.classList.add('visible'));
   }
 })();
+

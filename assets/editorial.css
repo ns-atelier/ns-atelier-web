@@ -1,0 +1,145 @@
+/* N&S Atelier · capa editorial reversible.
+   Solo inicio y catálogo. Respeta las variables y selectores del editor web. */
+body.atelier-editorial {
+  --bg:#faf7f1; --bg-soft:#f0e9df; --surface:#fffdf9; --surface-warm:#f5efe6;
+  --ink:#28221f; --ink-soft:#62574e; --gold:#896638; --gold-light:#dec39b;
+  --burgundy:#4f2935; --burgundy-dark:#33232a; --line:#dcd0c0; --line-strong:#b6a185;
+  --shadow-sm:0 8px 24px #31241b0b; --shadow-md:0 18px 48px #31241b12;
+  --radius:12px;
+}
+.atelier-editorial .container {width:min(1240px,calc(100% - 64px))}
+.atelier-editorial .site-header,.atelier-editorial .site-header.is-scrolled {
+  background:#faf7f1; border-bottom:1px solid #dcd0c0; box-shadow:0 3px 16px #28221f0b;
+}
+.atelier-editorial .nav-bar {min-height:78px; display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:20px}
+.atelier-editorial .nav-bar>.brand {padding:10px 0}
+.atelier-editorial .brand-logo {border:0; background:transparent; box-shadow:none; border-radius:0; width:50px;height:50px;flex-basis:50px;padding:0}
+.atelier-editorial .brand-text strong {font-size:1.45rem;letter-spacing:.045em}
+.atelier-editorial .brand-text span {font-size:.67rem;letter-spacing:.02em}
+.atelier-editorial .site-header .nav-links {grid-column:3; grid-row:1; justify-content:flex-end; gap:3px; background:transparent; box-shadow:none; clip-path:none; padding:0}
+.atelier-editorial .site-header .nav-links a:not(.header-quote) {color:var(--ink); padding-inline:10px; border-radius:4px}
+.atelier-editorial .site-header .nav-links a:not(.header-quote):is(:hover,:focus-visible,[aria-current],.active-link) {color:var(--burgundy); background:#eee4d8; transform:none}
+.atelier-editorial .site-header .nav-links .header-quote {margin-inline-start:8px; background:#33232a;color:#fff8ed;border:1px solid #33232a;box-shadow:none;border-radius:5px}
+.atelier-editorial button.language-link {min-height:40px; border:0; background:transparent; color:var(--ink); border-radius:4px}
+.atelier-editorial .btn {border-radius:5px; font-weight:650; letter-spacing:.01em; box-shadow:none; min-height:46px}
+.atelier-editorial .btn-primary {background:#46303a; color:#fffaf3; border-color:#46303a; box-shadow:none}
+.atelier-editorial .btn-outline {background:#fffdf9e6; color:#392c2a;border-color:#ae987c;box-shadow:none}
+.atelier-editorial .btn-light {color:#35282a;background:#f2e5d1;box-shadow:none;border-color:#d6b98d}
+.atelier-editorial .hero {background-color:#f5ede1; background-image:linear-gradient(95deg,#faf7f1f5 3%,#faf7f1e8 38%,#f1e6d5a8 78%),var(--atelier-cover-image,url("portada/portada-floral-panoramica.webp")); background-size:auto,var(--atelier-cover-background-size,cover);padding-block:clamp(46px,7vw,100px)}
+.atelier-editorial .hero-grid {grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.atelier-editorial .hero h1 {font-size:clamp(2.6rem,4.5vw,4.8rem); line-height:1.06; letter-spacing:-.042em;max-width:13.5ch;margin-bottom:24px;text-wrap:balance}
+.atelier-editorial .hero-gold {font-size:.83em;white-space:normal;color:#8b633b;line-height:1.12; margin-top:.14em}
+.atelier-editorial .hero-lead {font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.8;max-width:44ch;margin-bottom:26px}
+.atelier-editorial .hero-actions {gap:10px}
+.atelier-editorial .hero-actions .btn {white-space:normal;text-align:center;min-height:50px;padding-inline:18px}
+.atelier-editorial .hero .phone-stage {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,28px);padding:18px 8px;min-width:0}
+.atelier-editorial .hero .phone-stage::before {inset:0;background:radial-gradient(ellipse,#fff9eb 0%,#e7cfb955 54%,transparent 72%)}
+.atelier-editorial .hero .phone-frame {width:min(100%,227px)}
+.atelier-editorial .hero .phone-stage::after {display:none}
+.atelier-editorial .editorial-film {display:block; align-self:center; min-width:0; padding:9px; background:#33252b; border:1px solid #b79c79; border-radius:12px;box-shadow:0 24px 50px #30231d25; transition:transform .25s ease}
+.atelier-editorial .editorial-film img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
+.atelier-editorial .editorial-film span {display:block;padding:12px 3px 5px;color:#f9f2e7;font-size:clamp(.76rem,1.4vw,1rem);font-weight:650;line-height:1.45}
+.atelier-editorial .editorial-film:focus-visible {outline:2px solid #896638;outline-offset:4px}
+.atelier-editorial .section {padding-block:clamp(48px,7vw,92px)}
+.atelier-editorial .section-head {max-width:720px;margin-bottom:clamp(28px,4vw,55px)}
+.atelier-editorial .section-head h2 {font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.035em}
+.atelier-editorial .eyebrow {letter-spacing:.17em;font-size:.73rem;font-weight:650}
+.atelier-editorial #funciones {background:var(--bg)}
+.atelier-editorial #funciones .features-grid {gap:16px}
+.atelier-editorial #funciones .feat-card {border-radius:8px;border:1px solid #e0d6ca;box-shadow:none;background:#fffdf9;min-height:0;padding:clamp(18px,2vw,27px)}
+.atelier-editorial #funciones .feat-card::before,.atelier-editorial #funciones .feat-card::after {display:none}
+.atelier-editorial #funciones .feat-card.is-active {background:#f1e6d6; border-color:#a98963;box-shadow:none;transform:none}
+.atelier-editorial #funciones .feat-card.is-active :is(h3,p) {color:var(--ink)}
+.atelier-editorial #funciones .feat-icon {border-radius:50%;background:#f0e7da;color:#705231;box-shadow:none}
+.atelier-editorial #funciones .feat-card h3 {font-size:clamp(1.15rem,1.6vw,1.5rem)}
+.atelier-editorial #funciones .feat-card p {font-size:.88rem;line-height:1.6}
+.atelier-editorial .quote-card {border-radius:10px;box-shadow:none;border-color:#cbb79c}
+.atelier-editorial .quote-card .quote-toggle {border-radius:9px;background:#46303a;box-shadow:none;color:#fffaf3}
+.atelier-editorial .quote-card[open] .quote-toggle {border-radius:9px 9px 0 0}
+.atelier-editorial #video3d .quote-toggle {background:#e7d2b4;color:#30232a}
+.atelier-editorial .quote-section {border-radius:8px}
+.atelier-editorial .marquee-strip {background:#eee4d7;border-block:1px solid #dfd1be}
+.atelier-editorial .marquee-track {animation:none; width:100%;justify-content:center}
+.atelier-editorial .marquee-line {justify-content:center; flex-wrap:wrap; white-space:normal;gap:10px 20px;padding:12px 10px}
+.atelier-editorial .marquee-line[aria-hidden=true] {display:none}
+.atelier-editorial #video3d {background:radial-gradient(ellipse at 76% 25%,#71534033,transparent 55%),#231e22;--cine-gold:#e6cba3}
+.atelier-editorial .video3d-copy h2 {font-size:clamp(2.6rem,5.4vw,4.9rem);letter-spacing:-.04em;line-height:1.09}
+.atelier-editorial .video3d-figure {width:min(100%,420px);padding:8px 8px 0;border-radius:9px;background:#332a2d;border-color:#9e8260;box-shadow:0 20px 55px #100c1077}
+.atelier-editorial .video3d-figure video {border-radius:5px}
+.atelier-editorial .video3d-examples {gap:18px}
+.atelier-editorial .video3d-examples figure {padding:12px;border:1px solid #8d765456;border-radius:8px;background:#2c2628}
+.atelier-editorial .video3d-examples img {border-radius:4px}
+.atelier-editorial .video3d-examples figcaption {color:#eee5d9}
+.atelier-editorial #preguntas {background:#f3ede5}
+.atelier-editorial #preguntas .faq-list details {border-radius:7px;box-shadow:none}
+.atelier-editorial .final-cta {background:#35282d;color:#fbf4e7}
+.atelier-editorial .site-footer {background:#231e22;color:#cbbdc5}
+.atelier-editorial .wa-float {background:#254a3d;box-shadow:0 6px 24px #173b3055;border:1px solid #ffffff7a}
+.atelier-editorial :is(.btn,.header-quote,.quote-toggle,.wa-float)::before,.atelier-editorial .wa-float::after {animation:none!important;display:none}
+.atelier-editorial .wa-float {animation:none!important}
+.atelier-editorial .typed-gold .typed-original {opacity:1!important}
+.atelier-editorial .typed-output {display:none!important}
+.atelier-editorial .catalog-page {background:var(--bg);padding-top:clamp(40px,5vw,76px)}
+.atelier-editorial .catalog-page .section-head h1 {font-size:clamp(2.5rem,5vw,4.35rem);letter-spacing:-.035em}
+.atelier-editorial .catalog-toolbar {padding:18px;border:1px solid #dcd0c0;border-radius:9px;background:#fffdf9;box-shadow:none}
+.atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.atelier-editorial #catalogGrid .design-card {border-radius:9px;border-color:#ded2c2;box-shadow:none}
+.atelier-editorial #catalogGrid .design-media {background:#eee5d9;aspect-ratio:4/5}
+.atelier-editorial #catalogGrid .design-body {padding:16px}
+.atelier-editorial #catalogGrid .design-body h3 {font-size:clamp(1.2rem,1.7vw,1.55rem);line-height:1.2}
+.atelier-editorial #catalogGrid .design-body>p:not(.design-price) {line-height:1.55;line-clamp:3;-webkit-line-clamp:3}
+.atelier-editorial #catalogGrid .design-actions {grid-template-columns:1fr;gap:4px}
+.atelier-editorial #catalogGrid .design-actions .btn {min-height:44px;white-space:normal;text-align:center;font-size:.85rem;padding:8px}
+.atelier-editorial .catalog-3d-track .design-actions .btn {white-space:normal;text-align:center;min-height:44px}
+.atelier-editorial .catalog-3d-track .design-card {border-radius:10px}
+.atelier-editorial .design-price {display:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .atelier-editorial .editorial-film:hover {transform:translateY(-3px)}
+  .atelier-editorial #catalogGrid .design-card:hover {box-shadow:0 13px 30px #392c2316}
+}
+@media(max-width:1080px){
+  .atelier-editorial .nav-bar {grid-template-columns:1fr auto auto;gap:6px;min-height:65px}
+  .atelier-editorial .menu-toggle {display:grid;place-items:center;grid-column:3;grid-row:1;background:#46303a;color:white;border-radius:5px}
+  .atelier-editorial .site-header .nav-links {display:none;grid-column:1/-1;grid-row:2;position:relative;inset:auto;width:100%;max-height:calc(100dvh - 90px);padding:8px 0;flex-direction:column;align-items:stretch;gap:3px;box-shadow:none}
+  .atelier-editorial .site-header .nav-links.open {display:flex}
+  .atelier-editorial .site-header .nav-links .header-quote {margin:4px 0}
+  .atelier-editorial .site-header .nav-links a:not(.header-quote) {min-height:44px}
+  .atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:740px){
+  .atelier-editorial .container {width:calc(100% - 32px)}
+  .atelier-editorial .hero-grid {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:none;gap:24px}
+  .atelier-editorial .hero-copy {display:block;container-type:normal}
+  .atelier-editorial .hero h1 {grid-area:auto;max-width:16ch;font-size:clamp(2.3rem,7.8vw,3.8rem);margin-bottom:14px}
+  .atelier-editorial .hero-lead {grid-area:auto;max-width:60ch;margin:0 0 18px;line-height:1.65;font-size:.98rem}
+  .atelier-editorial .hero-actions {grid-area:auto;display:flex;flex-wrap:wrap;gap:8px}
+  .atelier-editorial .hero-actions .btn {flex:1 1 170px;min-height:48px;justify-content:center;font-size:.85rem;padding-inline:10px}
+  .atelier-editorial .hero .phone-stage {grid-area:auto;max-width:430px;width:100%;margin:auto;padding:3px 12px;gap:20px}
+  .atelier-editorial .hero .phone-frame {width:min(100%,155px)}
+  .atelier-editorial .editorial-film {padding:6px}
+  .atelier-editorial .editorial-film span {padding:7px 2px;font-size:.78rem}
+  .atelier-editorial .section {padding-block:48px}
+  .atelier-editorial #funciones .features-grid {gap:10px}
+  .atelier-editorial #funciones .feat-card {padding:16px 12px}
+  .atelier-editorial .video3d-grid {grid-template-columns:1fr;gap:22px}
+  .atelier-editorial .video3d-figure {width:min(100%,380px)}
+  .atelier-editorial .video3d-examples {grid-template-columns:1fr}
+  .atelier-editorial .video3d-examples figure {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center}
+  .atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .atelier-editorial #catalogGrid .design-body {padding:10px}
+  .atelier-editorial #catalogGrid .design-body h3 {font-size:1.16rem}
+  .atelier-editorial #catalogGrid .design-body>p:not(.design-price) {font-size:.81rem}
+  .atelier-editorial #catalogGrid .design-actions .btn {font-size:.8rem}
+  .atelier-editorial .catalog-toolbar {padding:12px}
+}
+@media(max-width:360px){
+  .atelier-editorial .container {width:calc(100% - 24px)}
+  .atelier-editorial .hero-actions .btn {flex-basis:140px}
+  .atelier-editorial .brand-logo {width:42px;height:42px;flex-basis:42px}
+  .atelier-editorial .brand-text strong {font-size:1.17rem}
+  .atelier-editorial .hero .phone-stage {gap:10px;padding-inline:4px}
+  .atelier-editorial #funciones .feat-card {padding:13px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .atelier-editorial .editorial-film {transition:none}
+}

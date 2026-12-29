@@ -1,6 +1,6 @@
 (() => {
   const toggle = document.querySelector('.language-link');
-  const dictionaryURL = new URL('english.json', document.currentScript.src);
+  const dictionaryURL = new URL('english.json?v=editorial-1', document.currentScript.src);
   const originalLanguage = document.documentElement.lang;
   const original = new WeakMap();
   const attributes = ['aria-label', 'placeholder', 'alt', 'title'];
@@ -9,7 +9,7 @@
     const key = value.trim();
     const label = dictionary[key] || key.replace(/^(\d+) modelos disponibles$/, '$1 designs available')
       .replace(/^(\d+) de (\d+) modelos$/, '$1 of $2 designs')
-      .replace(/^Portada de /, 'Cover of ').replace(/^Ver demo de /, 'View demo of ');
+      .replace(/^Portada de /, 'Cover of ').replace(/^Ver demo de /, 'View demo of ').replace(/^Me interesa el diseño /, 'I am interested in the design ');
     return label === key ? value : value.replace(key, () => label);
   }
   window.atelierEnglish = value => dictionary ? translate(value) : value;
@@ -66,3 +66,4 @@
   toggle.addEventListener('click', () => switchLanguage(!english));
   try { if (localStorage.getItem('atelier-language') === 'en') switchLanguage(true); } catch {}
 })();
+

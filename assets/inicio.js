@@ -191,7 +191,7 @@
     document.addEventListener('visibilitychange', syncTyping);
   }
 
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.body.classList.contains('atelier-editorial') && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('[data-typing]').forEach(animateGoldPhrase);
   }
 
@@ -504,8 +504,8 @@
       const service = form.closest('[data-quote]')?.dataset.quote || 'un servicio';
       const english = document.documentElement.lang === 'en';
       const greeting = english
-        ? (music ? 'Hello NyS Atelier, I would like a digital invitation quote.' : 'Hello NyS Atelier, I would like a 3D video story quote.')
-        : form.dataset.wa || 'Hola N&S ATELIER, quiero cotizar ' + service + '.';
+        ? (music ? 'Hello NyS Atelier, I would like to discuss a digital invitation.' : 'Hello NyS Atelier, I would like to discuss a 3D video story.')
+        : form.dataset.wa || 'Hola N&S ATELIER, me gustaría conversar sobre ' + service + '.';
       const data = new FormData(form);
       function answerLine(label, values) {
         return values.length ? [label.replace(' (opcional)', '') + ': ' + values.join(', ')] : [];
@@ -672,3 +672,4 @@
     setTimeout(() => prewarmCatalog(false), 1600);
   }
 })();
+
