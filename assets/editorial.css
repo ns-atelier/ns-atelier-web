@@ -37,7 +37,7 @@ body.atelier-editorial {
 .atelier-editorial .hero .phone-frame {width:min(100%,227px)}
 .atelier-editorial .hero .phone-stage::after {display:none}
 .atelier-editorial .editorial-film {display:block; align-self:center; min-width:0; padding:9px; background:#33252b; border:1px solid #b79c79; border-radius:12px;box-shadow:0 24px 50px #30231d25; transition:transform .25s ease}
-.atelier-editorial .editorial-film img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
+.atelier-editorial .editorial-film img {display:block;width:100%;height:auto;aspect-ratio:auto 4/3;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
 .atelier-editorial .editorial-film span {display:block;padding:12px 3px 5px;color:#f9f2e7;font-size:clamp(.76rem,1.4vw,1rem);font-weight:650;line-height:1.45}
 .atelier-editorial .editorial-film:focus-visible {outline:2px solid #896638;outline-offset:4px}
 .atelier-editorial .section {padding-block:clamp(48px,7vw,92px)}
@@ -68,7 +68,7 @@ body.atelier-editorial {
 .atelier-editorial .video3d-figure video {border-radius:5px}
 .atelier-editorial .video3d-examples {gap:18px}
 .atelier-editorial .video3d-examples figure {padding:12px;border:1px solid #8d765456;border-radius:8px;background:#2c2628}
-.atelier-editorial .video3d-examples img {border-radius:4px}
+.atelier-editorial .video3d-examples img {display:block;width:100%;height:auto;aspect-ratio:auto 4/3;object-fit:contain;object-position:center;border-radius:6px;background:#211c20}
 .atelier-editorial .video3d-examples figcaption {color:#eee5d9}
 .atelier-editorial #preguntas {background:#f3ede5}
 .atelier-editorial #preguntas .faq-list details {border-radius:7px;box-shadow:none}
@@ -124,7 +124,8 @@ body.atelier-editorial {
   .atelier-editorial .video3d-grid {grid-template-columns:1fr;gap:22px}
   .atelier-editorial .video3d-figure {width:min(100%,380px)}
   .atelier-editorial .video3d-examples {grid-template-columns:1fr}
-  .atelier-editorial .video3d-examples figure {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center}
+  .atelier-editorial .video3d-examples figure {display:block;padding:10px}
+  .atelier-editorial .video3d-examples figcaption {padding:12px 3px 3px}
   .atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
   .atelier-editorial #catalogGrid .design-body {padding:10px}
   .atelier-editorial #catalogGrid .design-body h3 {font-size:1.16rem}
