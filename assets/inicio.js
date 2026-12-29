@@ -12,6 +12,15 @@
     }
   };
 
+  // En conexiones costosas, conserva la reproducción manual y evita descargas silenciosas.
+  function conservarDatos() {
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return Boolean(connection && (connection.saveData || ['slow-2g','2g'].includes(connection.effectiveType)));
+  }
+  function permitirAutoVideo() {
+    return !conservarDatos() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function waUrl(msg, number = SITE_CONFIG.whatsapp) {
     return 'https://wa.me/' + number + '?text=' + encodeURIComponent(msg || '');
   }
@@ -275,8 +284,8 @@
     });
 
     function actualizarReproduccion() {
-      if (videoPuedeReproducirse()) iniciarVideohistoria();
-      else videoHistorias.pause();
+      if (!videoPuedeReproducirse()) videoHistorias.pause();
+      else if (permitirAutoVideo()) iniciarVideohistoria();
     }
 
     document.addEventListener('ns-web-content-updated', actualizarReproduccion);
@@ -309,7 +318,7 @@
     }
     function syncPreview() {
       if (!heroPreview.currentSrc || heroPreview.error) return;
-      const shouldPlay = (playPreference ?? !motion.matches) && inView && !document.hidden;
+      const shouldPlay = (playPreference ?? permitirAutoVideo()) && inView && !document.hidden;
       if (shouldPlay) heroPreview.play().catch(updatePreviewButton);
       else heroPreview.pause();
     }
@@ -622,7 +631,7 @@
   const CATALOG_PREWARM_MS = 5 * 60 * 1000;
   let catalogPrewarmed = false;
   function prewarmCatalog(prefetchCovers) {
-    if (catalogPrewarmed || typeof window.consultarPanel !== 'function') return;
+    if (conservarDatos() || catalogPrewarmed || typeof window.consultarPanel !== 'function') return;
     catalogPrewarmed = true;
     try {
       const raw = localStorage.getItem(CATALOG_CACHE_KEY);
