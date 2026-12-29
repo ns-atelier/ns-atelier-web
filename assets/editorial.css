@@ -37,7 +37,7 @@ body.atelier-editorial {
 .atelier-editorial .hero .phone-frame {width:min(100%,227px)}
 .atelier-editorial .hero .phone-stage::after {display:none}
 .atelier-editorial .editorial-film {display:block; align-self:center; min-width:0; padding:9px; background:#33252b; border:1px solid #b79c79; border-radius:12px;box-shadow:0 24px 50px #30231d25; transition:transform .25s ease}
-.atelier-editorial .editorial-film img {display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:5px;background:#33252b}
+.atelier-editorial .editorial-film img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:5px;background:#33252b}
 .atelier-editorial .editorial-film span {display:block;padding:12px 3px 5px;color:#f9f2e7;font-size:clamp(.76rem,1.4vw,1rem);font-weight:650;line-height:1.45}
 .atelier-editorial .editorial-film:focus-visible {outline:2px solid #896638;outline-offset:4px}
 .atelier-editorial .section {padding-block:clamp(48px,7vw,92px)}
@@ -108,7 +108,7 @@ body.atelier-editorial {
 }
 @media(max-width:740px){
   .atelier-editorial .container {width:calc(100% - 32px)}
-  .atelier-editorial .hero-grid {grid-template:none / minmax(0,1fr);gap:24px}
+  .atelier-editorial .hero-grid {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:none;gap:24px}
   .atelier-editorial .hero-copy {display:block;container-type:normal}
   .atelier-editorial .hero h1 {grid-area:auto;max-width:16ch;font-size:clamp(2.3rem,7.8vw,3.8rem);margin-bottom:14px}
   .atelier-editorial .hero-lead {grid-area:auto;max-width:60ch;margin:0 0 18px;line-height:1.65;font-size:.98rem}
