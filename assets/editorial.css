@@ -217,3 +217,111 @@ html[lang="en"] .atelier-editorial .typed-sizer {display:none}
   .atelier-editorial #funciones .features-grid {grid-template-columns:minmax(0,1fr)}
   .atelier-editorial .hero-actions .btn {flex-basis:100%}
 }
+
+/* Galería boutique y acabado cinematográfico. Conserva posiciones de portadas del panel. */
+.atelier-editorial .hero .phone-stage::after {
+  display:block;bottom:3%;width:min(86%,430px);height:38px;
+  background:radial-gradient(ellipse,#573a4430 0%,#946c4320 34%,transparent 73%);
+}
+.atelier-editorial .hero .phone-stage::before {
+  background:radial-gradient(ellipse at 48% 42%,#fffdf3 0%,#f8e7cb80 42%,transparent 75%);
+}
+.atelier-editorial .editorial-film {
+  background:linear-gradient(155deg,#4b3a40,#30232b 65%);
+  border-color:#bda27e;
+  box-shadow:inset 0 0 0 1px #f1dbb42b,0 18px 40px #35242a26;
+}
+.atelier-editorial .editorial-film span {border-top:1px solid #e4c79d35;margin-top:7px;padding-top:9px}
+.atelier-editorial .editorial-film img {background:transparent}
+.atelier-editorial #video3d {
+  background:radial-gradient(ellipse at 72% 18%,#916d4630,transparent 50%),
+    radial-gradient(ellipse at 6% 92%,#5c374733,transparent 60%),#211c21;
+}
+.atelier-editorial .video3d-figure {
+  background:linear-gradient(140deg,#4b3b3a,#2b2428 45%,#221d22);
+  border-color:#a88d69;
+  box-shadow:inset 0 0 0 1px #ddc29c22,0 24px 56px #08060966;
+}
+.atelier-editorial .video3d-figure figcaption {padding-block:13px}
+.atelier-editorial .video3d-examples figure {
+  border-color:#a78b6555;
+  background:linear-gradient(150deg,#3b2f32,#282126);
+  box-shadow:0 7px 20px #08060930;
+}
+.atelier-editorial .video3d-examples img {aspect-ratio:4/3;object-fit:contain}
+.atelier-editorial .video3d-examples figcaption {
+  margin-top:10px;padding:11px 3px 3px;border-top:1px solid #c4a77c3b;
+  color:#f2e5d3;
+}
+.atelier-editorial .catalog-page {
+  background:radial-gradient(ellipse at top,#e7d4b932,transparent 35rem),var(--bg);
+  padding-top:clamp(30px,4vw,58px)
+}
+.atelier-editorial .catalog-page .section-head {max-width:840px;margin-bottom:clamp(20px,2.6vw,36px)}
+.atelier-editorial .catalog-page .section-head h1 {font-size:clamp(2.4rem,4.4vw,4rem);margin-bottom:12px}
+.atelier-editorial .catalog-page .section-head p {max-width:68ch;margin-inline:auto}
+.atelier-editorial .catalog-toolbar {max-width:none;padding:15px 18px;gap:10px 18px;margin-bottom:24px}
+.atelier-editorial .catalog-toolbar-top {min-width:0;gap:10px 14px}
+.atelier-editorial .catalog-search-input {box-shadow:none;border-radius:8px}
+.atelier-editorial .catalog-view-switch {box-shadow:none;border-radius:8px}
+.atelier-editorial .catalog-view-btn {border-radius:5px;min-height:40px}
+.atelier-editorial .catalog-filter-pill {min-height:44px;box-shadow:none}
+.atelier-editorial .catalog-filter-pill[aria-pressed="true"] {box-shadow:none}
+.atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.atelier-editorial #catalogGrid .design-card {border-radius:10px;border-color:#d5c6b2;background:#fffdf9;box-shadow:0 8px 24px #35271b09}
+.atelier-editorial #catalogGrid .design-media {
+  background:radial-gradient(ellipse at 50% 40%,#fffaf0 0%,#eee5d8 65%,#e7dbca 100%);
+  border-bottom:1px solid #d9cbb8;
+}
+.atelier-editorial #catalogGrid .design-body {padding:clamp(14px,1.6vw,22px)}
+.atelier-editorial #catalogGrid .design-body h3 {font-size:clamp(1.25rem,2vw,1.8rem);line-height:1.18}
+.atelier-editorial #catalogGrid .design-body>p:not(.design-price) {margin-bottom:16px}
+.atelier-editorial #catalogGrid .design-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px}
+.atelier-editorial #catalogGrid .design-actions .btn {min-height:44px}
+.atelier-editorial #catalogGrid .design-actions .btn-outline {
+  text-decoration:none;border:1px solid #d6c6b1;background:#fffdf9;color:#46303a
+}
+.atelier-editorial #catalogGrid .design-actions .btn-outline:only-of-type,
+.atelier-editorial #catalogGrid .design-actions .btn-outline:nth-child(2):last-child {grid-column:1/-1}
+.atelier-editorial .catalog-3d-track .design-card[data-offset="0"] {border-color:#a98b66;box-shadow:0 20px 48px #35241b30}
+.atelier-editorial .catalog-3d-track .design-media {
+  background:radial-gradient(ellipse,#fffaf0 0%,#eee5d8 75%);
+}
+@media(min-width:960px) {
+  .atelier-editorial .catalog-toolbar:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+  .atelier-editorial .catalog-toolbar-top {grid-column:1/-1}
+  .atelier-editorial .catalog-filters {justify-content:flex-start}
+  .atelier-editorial .catalog-personal-tools {justify-content:flex-end;min-width:0}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .atelier-editorial #catalogGrid .design-card:hover {transform:translateY(-4px);border-color:#b99c76;box-shadow:0 16px 34px #392c2320}
+  .atelier-editorial #catalogGrid .design-media-link img {transition:scale .45s ease,filter .35s ease}
+  .atelier-editorial #catalogGrid .design-media-link:hover img {scale:1.025}
+  .atelier-editorial .editorial-film:hover {box-shadow:inset 0 0 0 1px #f1dbb44a,0 22px 46px #35242a35}
+}
+@media(max-width:959px) {
+  .atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atelier-editorial .catalog-toolbar {padding:12px}
+}
+@media(max-width:540px) {
+  .atelier-editorial .catalog-toolbar-top {justify-content:space-between;gap:9px 6px}
+  .atelier-editorial .catalog-search-box {flex-basis:100%;min-width:0}
+  .atelier-editorial .catalog-count {font-size:.68rem;white-space:normal}
+  .atelier-editorial .catalog-view-switch {gap:2px;padding:3px}
+  .atelier-editorial .catalog-view-btn {padding-inline:8px;font-size:.75rem;min-height:40px}
+  .atelier-editorial .catalog-page .section-head h1 {font-size:clamp(2.15rem,8vw,3rem)}
+  .atelier-editorial .catalog-page .section-head p {font-size:.92rem;line-height:1.6}
+  .atelier-editorial #catalogGrid.catalog-grid {gap:10px}
+  .atelier-editorial #catalogGrid .design-body {padding:11px 10px}
+  .atelier-editorial #catalogGrid .design-body h3 {font-size:1.18rem}
+  .atelier-editorial #catalogGrid .design-actions {grid-template-columns:1fr}
+  .atelier-editorial #catalogGrid .design-actions .btn {font-size:.8rem}
+}
+@media(max-width:350px) {
+  .atelier-editorial #catalogGrid.catalog-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+.atelier-editorial #preguntas .faq-list details[open] {border-color:#b69a75;box-shadow:0 8px 24px #3c2b1f0a}
+.atelier-editorial #preguntas .faq-list summary {min-height:50px}
+.atelier-editorial .final-cta .container {max-width:850px}
+.atelier-editorial .final-cta h2 {text-wrap:balance}
