@@ -81,8 +81,12 @@ body.atelier-editorial {
 .atelier-editorial .final-cta {background:#35282d;color:#fbf4e7}
 .atelier-editorial .site-footer {background:#231e22;color:#cbbdc5}
 .atelier-editorial .wa-float {background:#254a3d;box-shadow:0 6px 24px #173b3055;border:1px solid #ffffff7a}
-.atelier-editorial :is(.btn,.header-quote,.quote-toggle,.wa-float)::before,.atelier-editorial .wa-float::after {animation:none!important;display:none}
-.atelier-editorial .wa-float {animation:none!important}
+/* Recuperar el destello satinado y las ondas originales sin sumar recursos. */
+@media (prefers-reduced-motion:no-preference) {
+  .atelier-editorial :is(.btn,.header-quote,.quote-toggle)::before {translate:none}
+  .atelier-editorial .hero-actions .btn-outline:not(:hover)::before {animation:atelier-luxe-sheen 6.8s ease-in-out 1.4s infinite}
+  .atelier-editorial .wa-float::before,.atelier-editorial .wa-float::after {border-color:#4d9473}
+}
 .atelier-editorial .typed-gold {min-width:0;overflow-wrap:break-word}
 .atelier-editorial .typed-sizer {display:grid;visibility:hidden;pointer-events:none}
 .atelier-editorial .typed-sizer > span {grid-area:1/1;min-width:0}
@@ -207,7 +211,7 @@ html[lang="en"] .atelier-editorial .typed-sizer {display:none}
   .atelier-editorial .quote-form {padding:13px}
   .atelier-editorial .quote-section {padding:12px}
   .atelier-editorial .quote-form .quote-send {white-space:normal;min-height:48px}
-  .atelier-editorial .wa-float {bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px))}
+  .atelier-editorial .wa-float {bottom:calc(20px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px))}
 }
 @media (max-width:350px) {
   .atelier-editorial #funciones .features-grid {grid-template-columns:minmax(0,1fr)}
