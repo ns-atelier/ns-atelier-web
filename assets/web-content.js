@@ -93,6 +93,21 @@
 
   function update(field, el, previous, value) {
     const mode = field.mode;
+    if (document.body.classList.contains('atelier-editorial') && typeof value === 'string' &&
+        ['text','lead','data-wa'].includes(mode)) {
+      const contactLabels = {
+        'Cotizar ahora':'WhatsApp',
+        'Cotizar invitación digital':'Cuéntanos sobre tu invitación',
+        'Cotizar videohistoria 3D':'Cuéntanos sobre tu videohistoria',
+        '¡Quiero cotizar mi idea!':'Conversemos por WhatsApp',
+        'Cotizar mi diseño':'Conversemos por WhatsApp',
+        'Cotizador':'Contacto',
+        'Cotizar':'Me interesa'
+      };
+      const normalized = value.replace(/\s*↗\s*$/, '').trim();
+      if (mode === 'data-wa') value = value.replace(/\bcotizar\b/gi, 'conversar sobre');
+      else if (Object.hasOwn(contactLabels, normalized)) value = contactLabels[normalized];
+    }
     const unset = value === undefined;
     if (mode === 'countdown') {
       const date = unset ? previous : value;
@@ -373,6 +388,8 @@
     }
     initialMedia();
     const video = document.getElementById('videoHistorias');
+    const film = document.querySelector('.editorial-film img');
+    if (film && video?.poster) film.src = video.poster;
     if (video && !preview) document.dispatchEvent(new Event('ns-web-content-updated'));
   }
 
@@ -487,3 +504,4 @@
     if (event.target.closest('a')) event.preventDefault();
   }, true);
 })();
+
