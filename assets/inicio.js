@@ -127,7 +127,7 @@
   const goldPhrases = {
     inicio: ['para recuerdos eternos.', 'para días inolvidables.', 'para momentos especiales.'],
     funciones: ['único.', 'a tu medida.', 'inolvidable.', 'creado para sorprender.'],
-    videohistorias: ['una película.']
+    videohistorias: ['una película.', 'un recuerdo eterno.', 'una historia única.']
   };
 
   function animateGoldPhrase(phrase) {
@@ -141,7 +141,19 @@
     output.className = 'typed-output';
     output.setAttribute('aria-hidden', 'true');
     output.textContent = phrases[0].join('');
-    phrase.append(output);
+    // Reservar el espacio de todas las frases para evitar saltos al escribir.
+    const sizer = document.createElement('span');
+    sizer.className = 'typed-sizer';
+    sizer.setAttribute('aria-hidden', 'true');
+    function reserveSpace() {
+      sizer.replaceChildren(...phrases.map(chars => {
+        const line = document.createElement('span');
+        line.textContent = chars.join('');
+        return line;
+      }));
+    }
+    reserveSpace();
+    phrase.append(output, sizer);
 
     let phraseIndex = 0;
     let length = phrases[0].length;
@@ -149,11 +161,13 @@
     let started = false;
     let visible = false;
     let timer;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function step() {
       if (override !== original.dataset.webPhrase) {
         override = original.dataset.webPhrase;
         phrases = getPhrases();
+        reserveSpace();
         phraseIndex = 0;
         length = 0;
         deleting = false;
@@ -175,10 +189,12 @@
 
     function syncTyping() {
       clearTimeout(timer);
-      if (visible && !document.hidden) {
+      if (visible && !document.hidden && !motion.matches && document.documentElement.lang !== 'en') {
         phrase.classList.add('is-typing');
         timer = setTimeout(step, started ? 250 : 1900);
         started = true;
+      } else {
+        phrase.classList.remove('is-typing');
       }
     }
 
@@ -189,9 +205,11 @@
     });
     observer.observe(phrase);
     document.addEventListener('visibilitychange', syncTyping);
+    if (motion.addEventListener) motion.addEventListener('change', syncTyping);
+    if ('MutationObserver' in window) new MutationObserver(syncTyping).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   }
 
-  if (!document.body.classList.contains('atelier-editorial') && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if ('IntersectionObserver' in window) {
     document.querySelectorAll('[data-typing]').forEach(animateGoldPhrase);
   }
 
