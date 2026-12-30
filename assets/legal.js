@@ -29,8 +29,12 @@
   if (year) year.textContent = String(new Date().getFullYear());
   if (typeof window.consultarPanel === 'function') {
     window.consultarPanel({tipo:'contacto'}).then(result => {
-      if (result && /^[1-9]\d{7,14}$/.test(result.whatsapp)) {
-        document.querySelectorAll('[data-legal-contact]').forEach(link => { link.href = 'https://wa.me/' + result.whatsapp; });
+      if (result?.ok && /^[1-9]\d{7,14}$/.test(result.whatsapp)) {
+        document.querySelectorAll('[data-legal-contact]').forEach(link => {
+          const url = new URL('https://wa.me/' + result.whatsapp);
+          if (link.dataset.wa) url.searchParams.set('text', link.dataset.wa);
+          link.href = url.href;
+        });
       }
     }).catch(() => {});
   }

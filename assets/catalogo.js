@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const SITE_CONFIG = {
-    whatsapp: '51964513429'
+    whatsapp: '51955286568'
   };
 
   function waUrl(msg) {
@@ -13,6 +13,16 @@
     el.target = '_blank';
     el.rel = 'noopener noreferrer';
   });
+
+  // El catálogo puede estar en caché; el WhatsApp debe consultarse por separado.
+  if (typeof window.consultarPanel === 'function') {
+    window.consultarPanel({ tipo: 'contacto' }).then(result => {
+      if (result?.ok && /^[1-9]\d{7,14}$/.test(result.whatsapp)) {
+        SITE_CONFIG.whatsapp = result.whatsapp;
+        document.querySelectorAll('[data-wa]').forEach(el => { el.href = waUrl(el.dataset.wa); });
+      }
+    }).catch(() => {});
+  }
 
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -364,10 +374,6 @@
     if (!response || response.ok !== true || !Array.isArray(response.items)) throw new Error();
     const items = response.items.filter(item => item && /^[a-z0-9-]{3,60}$/i.test(item.id) && typeof item.nombre === 'string');
     if (items.length !== response.items.length) throw new Error();
-    if (/^[1-9]\d{7,14}$/.test(response.whatsapp)) {
-      SITE_CONFIG.whatsapp = response.whatsapp;
-      document.querySelectorAll('[data-wa]').forEach(el => { el.href = waUrl(el.dataset.wa); });
-    }
     const routes = window.NS_DEMO_REGISTRY?.catalogRoutes
       ? window.NS_DEMO_REGISTRY.catalogRoutes(items)
       : new Map(items.map(item => [item.id, { rutaDemo: item.id }]));

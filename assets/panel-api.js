@@ -114,6 +114,13 @@ window.consultarPanel = (() => {
   const pendingPublicReads = new Map();
 
   async function consultarPanel(query) {
+    if (query.tipo === 'contacto') {
+      try {
+        const response = await requestPublicPanel(query, 6000);
+        if (response?.ok && /^[1-9]\d{7,14}$/.test(response.whatsapp)) return response;
+      } catch (_) { /* Si la red bloquea JSON, conservar la alternativa JSONP. */ }
+      return requestPanel(query, 12000);
+    }
     if (query.tipo === 'evento') {
       try {
         const response = await requestPublicPanel(query, 22000);

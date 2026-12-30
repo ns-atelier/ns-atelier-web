@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const SITE_CONFIG = {
-    whatsapp: '51964513429',
+    whatsapp: '51955286568',
     precios: {
       fecha: 'A consultar',
       plantilla: 'A consultar',
@@ -33,7 +33,7 @@
 
   if (typeof window.consultarPanel === 'function') {
     window.consultarPanel({ tipo: 'contacto' }).then(res => {
-      if (!res || !/^[1-9]\d{7,14}$/.test(res.whatsapp)) return;
+      if (!res?.ok || !/^[1-9]\d{7,14}$/.test(res.whatsapp)) return;
       SITE_CONFIG.whatsapp = res.whatsapp;
       document.querySelectorAll('a[data-wa]').forEach(el => {
         el.href = waUrl(el.dataset.wa, el.dataset.waNumber);

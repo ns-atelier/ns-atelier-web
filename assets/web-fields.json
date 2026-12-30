@@ -4824,7 +4824,7 @@
     "kind": "link",
     "mode": "href",
     "selector": ".final .botones-rsvp a",
-    "default": "https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Cielo%20Escolar."
+    "default": "https://wa.me/51955286568?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Cielo%20Escolar."
   },
   {
     "id": "celeste-interior.confirmacion-whatsapp.visual",
@@ -7142,7 +7142,7 @@
     "group": "Confirmación",
     "label": "Enlace de Confirmar por WhatsApp",
     "selector": "main.inv > section:nth-of-type(12) > :nth-child(4)",
-    "default": "https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Mi%20Cuaderno%20ABC.",
+    "default": "https://wa.me/51955286568?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Mi%20Cuaderno%20ABC.",
     "kind": "link",
     "mode": "href"
   },
@@ -9527,7 +9527,7 @@
     "group": "Confirmación",
     "label": "Enlace de Confirmar por WhatsApp",
     "selector": "main.inv > section:nth-of-type(14) > :nth-child(5)",
-    "default": "https://wa.me/51964513429?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Olivo%20y%20Beige.",
+    "default": "https://wa.me/51955286568?text=Hola%20NyS%20Atelier%2C%20me%20interesa%20la%20invitaci%C3%B3n%20Promo%20Olivo%20y%20Beige.",
     "kind": "link",
     "mode": "href"
   },
