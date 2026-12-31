@@ -436,7 +436,7 @@
     "label": "Imagen de bodas y aniversarios",
     "kind": "image",
     "mode": "src",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(1) > img",
     "default": "assets/videohistorias/escenas-pareja-alpha.webp"
   },
   {
@@ -446,7 +446,7 @@
     "label": "Descripción para accesibilidad · Bodas y aniversarios",
     "kind": "text",
     "mode": "alt",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(1) > img",
     "default": "Tres escenas animadas de boda, propuesta y aniversario"
   },
   {
@@ -456,7 +456,7 @@
     "label": "Pie de imagen · Bodas y aniversarios",
     "kind": "text",
     "mode": "text",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(1) > figcaption",
     "default": "Bodas, propuestas y aniversarios"
   },
   {
@@ -466,7 +466,7 @@
     "label": "Imagen de familia y viajes",
     "kind": "image",
     "mode": "src",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(2) > img",
     "default": "assets/videohistorias/escenas-familia-alpha.webp"
   },
   {
@@ -476,7 +476,7 @@
     "label": "Descripción para accesibilidad · Familia y viajes",
     "kind": "text",
     "mode": "alt",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(2) > img",
     "default": "Escenas animadas de familia, graduación y un viaje a Machu Picchu"
   },
   {
@@ -486,7 +486,7 @@
     "label": "Pie de imagen · Familia y viajes",
     "kind": "text",
     "mode": "text",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(2) > figcaption",
     "default": "Familia, graduaciones y viajes"
   },
   {
@@ -496,7 +496,7 @@
     "label": "Imagen de diseño de personajes",
     "kind": "image",
     "mode": "src",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(3) > img",
     "default": "assets/videohistorias/estudio-personajes-alpha.webp"
   },
   {
@@ -506,7 +506,7 @@
     "label": "Descripción para accesibilidad · Diseño de personajes",
     "kind": "text",
     "mode": "alt",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(3) > img",
     "default": "Dos personajes y sus expresiones en una interfaz de animación 3D"
   },
   {
@@ -516,7 +516,7 @@
     "label": "Pie de imagen · Diseño de personajes",
     "kind": "text",
     "mode": "text",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(3) > figcaption",
     "default": "Diseño de personajes"
   },
   {
@@ -1970,7 +1970,7 @@
     "label": "Diseño · Imagen de bodas y aniversarios",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(1) > img",
     "default": "0 0 100 none",
     "source": "inicio.ejemplo1"
   },
@@ -1981,7 +1981,7 @@
     "label": "Diseño · Pie de imagen · Bodas y aniversarios",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(1) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(1) > figcaption",
     "default": "0 0 100 none",
     "source": "inicio.ejemploPie1"
   },
@@ -1992,7 +1992,7 @@
     "label": "Diseño · Imagen de familia y viajes",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(2) > img",
     "default": "0 0 100 none",
     "source": "inicio.ejemplo2"
   },
@@ -2003,7 +2003,7 @@
     "label": "Diseño · Pie de imagen · Familia y viajes",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(2) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(2) > figcaption",
     "default": "0 0 100 none",
     "source": "inicio.ejemploPie2"
   },
@@ -2014,7 +2014,7 @@
     "label": "Diseño · Imagen de diseño de personajes",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > img",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(3) > img",
     "default": "0 0 100 none",
     "source": "inicio.ejemplo3"
   },
@@ -2025,7 +2025,7 @@
     "label": "Diseño · Pie de imagen · Diseño de personajes",
     "kind": "text",
     "mode": "siteLayout",
-    "selector": "#video3d > div > div:nth-of-type(2) > figure:nth-of-type(3) > figcaption",
+    "selector": "#video3d .video3d-examples > figure:nth-of-type(3) > figcaption",
     "default": "0 0 100 none",
     "source": "inicio.ejemploPie3"
   },
