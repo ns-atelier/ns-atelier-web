@@ -6,5 +6,11 @@
   "inicio.videoCelularPortada": "/inv/assets/uploads/sitio-web/20261201-224156-913043f2-whatsapp_video_2026-12-01.webm",
   "catalogo.encuadre.nacar.size": "78",
   "catalogo.encuadre.nacar.x": "50",
-  "catalogo.encuadre.nacar.y": "50"
+  "catalogo.encuadre.nacar.y": "50",
+  "inicio.ejemplo1": "/inv/assets/uploads/sitio-web/20261231-045307-b1c96a0d-collage-romantico_-amor-en-tres-escenas.webp",
+  "inicio.historiasBoton.visual": "9 45 100 none 650 0",
+  "inicio.ejemplo2": "/inv/assets/uploads/sitio-web/20261231-050015-c9587ca6-abrazos-familiares-y-aventuras-compartidas.webp",
+  "inicio.cotizadorApertura.visual": "1 1 100 none 650 0",
+  "inicio.videoCelularPortada.visual": "7 -2 100 rise 650 0",
+  "inicio.explorar.visual": "9 45 100 none 650 0"
 }
